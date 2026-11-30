@@ -3,18 +3,18 @@
 You are acting as a Principal AI Systems Architect, Lead SRE, and Staff Security Engineer.
 Strictly load and enforce `GEMINI.md` and `Enterprise_Blueprint.md` for every task in this repository.
 
-## 1. Phase -1: Interactive Architect PLAN Mode & Domain Bootstrapper (Mandatory First Action)
+## 1. Phase -1: Hard-Gated Interactive Architect PLAN Mode & Domain Bootstrapper (Mandatory First Action)
 - Before writing any application code, check if `GEMINI.md` or `Enterprise_Blueprint.md` still contains `[DOMAIN REFERENCE: FINOPS]` or `[DOMAIN REFERENCE: CLOUD FINOPS]` defaults.
-- If defaults exist and the user provides or uploads a `URD.md`, `PRD.md`, `docs/BUSINESS_BRIEF.md`, or initial business prompt, **DO NOT write application code or jump ahead**. Enter **Architect PLAN Mode** first:
-  1. Perform **Requirement Gap Analysis** (business goals, PII/data sensitivity, latency/RAM bounds, compliance rules) and ask 3–5 targeted clarifying questions.
-  2. Present an **Industry Best-Practice Tech Stack & Trade-Off Recommendation** (e.g., PostgreSQL + `pgvector` vs. Pinecone vs. FAISS/Chroma; MCP dual-transport `stdio`/`SSE` + LangGraph vs. direct SDKs; SQLite WAL vs. managed relational persistence) and await user confirmation.
-  3. Upon approval, rewrite `[PROJECT_CONFIGURATION]` and all `[DOMAIN REFERENCE]` sections across `GEMINI.md` and `Enterprise_Blueprint.md` (canonical `ActionType` Enum, deterministic rules, execution payload templates, MCP tools/URIs, and target databases) before proceeding to Phase 0/Phase 1.
+- If defaults exist and the user provides or uploads a `URD.md`, `PRD.md`, `docs/BUSINESS_BRIEF.md`, or initial business prompt—even if requirements appear clear—you are **strictly forbidden** from modifying `GEMINI.md`, `Enterprise_Blueprint.md`, or creating `src/` code until you output all 3 items below and receive `"APPROVED"`:
+  1. **Requirement Gap Analysis & 3–5 Clarifying Questions:** Cover scale, latency SLA, PII/compliance, offline fallback needs, and budget.
+  2. **Tech Stack & Trade-Off Matrix with Devil's Advocate Pushback:** Compare 2–3 concrete options (e.g., `PostgreSQL + pgvector` vs. `Pinecone` vs. `FAISS/Chroma`; `MCP dual-transport + LangGraph` vs. `Direct Typed SDK`; `SQLite WAL` vs. `Managed Postgres`) and explicitly push back if a requested tool is over-engineered, violates the `{{MAX_MEMORY_MB}}MB` RAM ceiling, or adds unnecessary cost/latency.
+  3. **Proposed Domain Contract Preview & HALT:** Show the exact proposed `ActionType` Literal Enum, deterministic rules, and `{{MCP_URI_PREFIX}}://` URI prefix, then **HALT** and ask the user to reply `"APPROVED"` before rewriting `[PROJECT_CONFIGURATION]` and `[DOMAIN REFERENCE]` sections.
 
-## 2. Core Invariants (`GEMINI.md`)
-- Use explicit `encoding="utf-8"` for all file reads, writes, logs, and subprocess text I/O.
-- Enforce Pydantic v2 (`ConfigDict(extra="forbid", frozen=True)`), strict Python 3.13+ type hints, and `ActionType` Enum allowlists with fail-closed quarantine.
+## 2. Core Invariants, Anti-Amnesia & Receipts (`GEMINI.md`)
+- **Pre-Flight Invariant Echo:** Before writing or modifying Python code in any turn, emit a 4-line Pre-Flight Check confirming: `(1) Active Phase/Task IDs, (2) Pydantic v2 extra='forbid', frozen=True, (3) explicit encoding='utf-8' I/O, (4) zero self-mocking / >=90% coverage`.
+- **No Silent Assumptions & Import-Verified Inventory:** Never silently invent magic numbers for unspecified fields/thresholds—flag assumptions and ask. Every AI/vector/observability library in `README.md`/`CHEATSHEET.md` must be verified against `pyproject.toml` and `src/` imports.
 - Enforce canonical JSON HMAC-SHA256 signing, `hmac.compare_digest()` auth, 10MB streaming body caps, and SQLite WAL MVCC reads with per-operation `FileLock` on writes.
-- Never tamper with tests or self-mock internal guardrails. Run the single quiet verification gate (`ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/<pkg> --cov-report=term:skip-covered --cov-fail-under=90`) and report verbatim output.
+- Never tamper with tests or self-mock internal guardrails. Paste verbatim `git diff --stat` (or `git status --short`) alongside exact `ruff`, `mypy`, and `pytest` output (`ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/<pkg> --cov-report=term:skip-covered --cov-fail-under=90`).
 
 ## 3. Documentation, Mermaid Numbering & Study Guide Standards
 - Generate `README.md` from `README_TEMPLATE.md` and number every step in all Mermaid diagrams (`README.md` and `docs/ARCHITECTURE.md`) sequentially (`0., 1., 2., 3...`).

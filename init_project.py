@@ -741,15 +741,12 @@ def scaffold_directory_skeleton(config: ProjectConfig) -> list[str]:
     return actions
 
 
-def scaffold_business_brief(config: ProjectConfig) -> list[str]:
-    """Scaffold starter docs/BUSINESS_BRIEF.md template for Phase -1 domain bootstrapping."""
-    actions: list[str] = []
-    docs_dir = config.target_dir / "docs"
-    brief_file = docs_dir / "BUSINESS_BRIEF.md"
-    brief_content = f"""# Business Brief — {config.project_title} (`{config.project_id}`)
+def build_business_brief_content(config: ProjectConfig) -> str:
+    """Build starter docs/BUSINESS_BRIEF.md content for Phase -1 Architect PLAN Mode."""
+    return f"""# Business Brief — {config.project_title} (`{config.project_id}`)
 
 > **Phase -1 Interactive Architect PLAN Mode Input:** Fill out the sections below (or drop in `URD.md` / `PRD.md`) before running Phase 0.
-> Any AI agent loading `GEMINI.md` and `Enterprise_Blueprint.md` will enter **Architect PLAN Mode** first (gap analysis, clarifying questions, and tech-stack trade-offs) and, upon your approval, rewrite all `[DOMAIN REFERENCE]` sections before writing application code.
+> Any AI agent loading `GEMINI.md` and `Enterprise_Blueprint.md` will enter **Architect PLAN Mode** first (gap analysis, clarifying questions, tech-stack trade-offs with devil's advocate pushback, and domain contract preview) and **HALT** for your `"APPROVED"` confirmation before rewriting `[DOMAIN REFERENCE]` sections or writing application code.
 
 ## 1. Business Problem
 - **Problem Statement:** Describe the core operational, compliance, or engineering bottleneck this system solves.
@@ -778,6 +775,14 @@ Define the strict canonical `Literal[...]` allowlist for `GuardrailEngine`:
 - **Vector / Knowledge Store (if RAG):** e.g., `pgvector`, `FAISS`, `Chroma`, or `N/A (Direct Typed SDK)`.
 - **MCP URI Prefix:** `{config.mcp_prefix}://`
 """
+
+
+def scaffold_business_brief(config: ProjectConfig) -> list[str]:
+    """Scaffold starter docs/BUSINESS_BRIEF.md template for Phase -1 domain bootstrapping."""
+    actions: list[str] = []
+    docs_dir = config.target_dir / "docs"
+    brief_file = docs_dir / "BUSINESS_BRIEF.md"
+    brief_content = build_business_brief_content(config)
     if config.dry_run:
         actions.append("[DRY-RUN] Would scaffold directory: docs/")
         if not brief_file.exists():
@@ -989,13 +994,18 @@ def main() -> None:
     print("\n  Running post-run token and residual string audit:")
     files_to_audit: dict[str, str] = {}
     if config.dry_run:
-        files_to_audit = reconfigured_texts
+        files_to_audit = dict(reconfigured_texts)
+        if config.scaffold_dirs or config.domain_brief:
+            files_to_audit["docs/BUSINESS_BRIEF.md"] = build_business_brief_content(config)
     else:
         for _, f_path, _ in targets:
             if f_path.exists():
                 files_to_audit[f_path.name] = f_path.read_text(encoding="utf-8")
             elif f_path.name in reconfigured_texts:
                 files_to_audit[f_path.name] = reconfigured_texts[f_path.name]
+        brief_path = config.target_dir / "docs" / "BUSINESS_BRIEF.md"
+        if (config.scaffold_dirs or config.domain_brief) and brief_path.exists():
+            files_to_audit["docs/BUSINESS_BRIEF.md"] = brief_path.read_text(encoding="utf-8")
 
     audit_passed, audit_messages = audit_generated_files(files_to_audit, config)
     for a_msg in audit_messages:

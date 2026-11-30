@@ -4,19 +4,20 @@
 
 ## Mandatory Startup & Execution Protocol
 
-1. **Phase -1: Interactive Architect PLAN Mode & Domain Bootstrapper (Mandatory First Action):**
-   - Inspect `GEMINI.md` and `Enterprise_Blueprint.md`. If they still contain `[DOMAIN REFERENCE: FINOPS]` or `[DOMAIN REFERENCE: CLOUD FINOPS]` defaults and the user provides or uploads a `URD.md`, `PRD.md`, `docs/BUSINESS_BRIEF.md`, or initial business prompt, **DO NOT write application code or jump ahead**. You **MUST** enter **Architect PLAN Mode** first:
-     a. **Requirement Gap Analysis & Clarifying Questions:** Extract business goals, data sensitivity/PII, latency/RAM bounds, and compliance rules; ask 3–5 targeted clarifying questions if critical constraints are ambiguous.
-     b. **Industry Best-Practice Tech Stack & Trade-Off Recommendation:** Present a structured trade-off comparison (e.g., PostgreSQL + `pgvector` vs. Pinecone vs. FAISS/Chroma; MCP dual-transport `stdio`/`SSE` + LangGraph vs. direct SDKs; SQLite WAL vs. managed relational persistence) and ask the user to confirm.
-     c. **Automatic Domain Adaptation (Upon Approval):** Rewrite `[PROJECT_CONFIGURATION]` and all `[DOMAIN REFERENCE]` sections across `GEMINI.md` and `Enterprise_Blueprint.md` (canonical `ActionType` Enum, deterministic rules, execution payload templates, MCP tools/URIs, and target databases) before proceeding to Phase 0/Phase 1.
+1. **Phase -1: Hard-Gated Interactive Architect PLAN Mode & Domain Bootstrapper (Mandatory First Action):**
+   - Inspect `GEMINI.md` and `Enterprise_Blueprint.md`. If they still contain `[DOMAIN REFERENCE: FINOPS]` or `[DOMAIN REFERENCE: CLOUD FINOPS]` defaults and the user provides or uploads a `URD.md`, `PRD.md`, `docs/BUSINESS_BRIEF.md`, or initial business prompt—even if requirements appear clear—you are **strictly forbidden** from modifying `GEMINI.md`, `Enterprise_Blueprint.md`, or creating `src/` code until you output all 3 items below and receive `"APPROVED"`:
+     a. **Requirement Gap Analysis & 3–5 Clarifying Questions:** Cover scale, latency SLA, PII/compliance, offline fallback needs, and budget.
+     b. **Tech Stack & Trade-Off Matrix with Devil's Advocate Pushback:** Compare 2–3 concrete options (e.g., `PostgreSQL + pgvector` vs. `Pinecone` vs. `FAISS/Chroma`; `MCP dual-transport + LangGraph` vs. `Direct Typed SDK`; `SQLite WAL` vs. `Managed Postgres`) and explicitly push back if a requested tool is over-engineered, violates the `{{MAX_MEMORY_MB}}MB` RAM ceiling, or adds unnecessary cost/latency.
+     c. **Proposed Domain Contract Preview & HALT:** Show the exact proposed `ActionType` Literal Enum, deterministic rules, and `{{MCP_URI_PREFIX}}://` URI prefix, then **HALT** and ask the user to reply `"APPROVED"` before rewriting `[PROJECT_CONFIGURATION]` and `[DOMAIN REFERENCE]` sections.
 
 2. **Targeted Context Reads (`PROJECT_MAP.md`):**
    - Read `PROJECT_MAP.md` first, then read only the active phase in `Enterprise_Blueprint.md`, the relevant section of `docs/TRD.md`, and the 2–4 target files for the current turn.
 
-3. **Non-Negotiable Engineering & Security Standards (`GEMINI.md`):**
-   - Strict Python 3.13+ type hints, Pydantic v2 (`extra="forbid", frozen=True`), and explicit `encoding="utf-8"` on all file I/O.
+3. **Non-Negotiable Engineering, Anti-Amnesia & Security Standards (`GEMINI.md`):**
+   - **Pre-Flight Invariant Echo:** Before writing/modifying Python code, emit a 4-line Pre-Flight Check: `(1) Active Phase/Task IDs, (2) Pydantic v2 extra='forbid', frozen=True, (3) explicit encoding='utf-8' I/O, (4) zero self-mocking / >=90% coverage`.
+   - **No Silent Assumptions & Import-Verified Inventory:** Never silently invent magic numbers for unspecified fields/thresholds—flag assumptions and ask. Every library in `README.md`/`CHEATSHEET.md` must be verified against `pyproject.toml` and `src/` imports.
    - Canonical JSON HMAC-SHA256 signing (`sort_keys=True, separators=(',', ':')`), timing-safe `hmac.compare_digest()`, 10MB streaming body ceiling, and SQLite WAL MVCC read-bypass with per-operation `FileLock` on writes.
-   - Zero test tampering, zero self-mocking of internal guardrails, and verbatim `pytest` proof before marking any task `[x]`.
+   - Zero test tampering, zero self-mocking of internal guardrails, and verbatim `git diff --stat` (or `git status --short`) + `ruff`/`mypy`/`pytest` terminal output before marking any task `[x]`.
 
 4. **Visual & Study Documentation Standards:**
    - Generate `README.md` from `README_TEMPLATE.md` and keep all Mermaid diagrams in `README.md` and `docs/ARCHITECTURE.md` sequentially numbered (`0., 1., 2., 3...`).
