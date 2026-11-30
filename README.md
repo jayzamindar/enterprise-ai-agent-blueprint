@@ -61,11 +61,28 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 └─────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### The 7 Core Governance Files & How They Work Together
+### Numbered Master Bootstrap & Build Workflow (0–5)
+
+```mermaid
+flowchart LR
+    B0["0. Clone Template<br/>(enterprise-ai-agent-blueprint)"] --> B1["1. Run init_project.py<br/>(--deploy-target, --orchestrator, --domain-brief)"]
+    B1 --> B2["2. Upload URD.md / PRD.md<br/>or Fill docs/BUSINESS_BRIEF.md"]
+    B2 --> B3["3. Phase -1: Architect PLAN Mode<br/>(Gap Analysis, Clarifying Qs & Trade-Offs)"]
+    B3 -->|"User Approves Plan"| B4["4. Phase 0–12 Phased Build<br/>(TDD, 5-Part Handoffs & Verification)"]
+    B4 --> B5["5. Numbered README, CHEATSHEET.md<br/>& v1.0.0 Release"]
+```
+
+### Master Governance & Entrypoint File Inventory
 
 1. **[`README.md`](README.md) (Central Hub & Template Specification):**
    - Serves as the executive navigation root and operational manual for engineers and autonomous agents.
    - Defines the universal `{{...}}` placeholder token matrix and provides turnkey CLI runbooks for cloning new projects.
+
+2. **[`README_TEMPLATE.md`](README_TEMPLATE.md) (Target Project README Blueprint):**
+   - Cloned into new projects as the standardized target `README.md` template featuring sequential `0., 1., 2., 3...` Mermaid diagrams, pipeline tables, and quickstart guides.
+
+3. **[`CLAUDE.md`](CLAUDE.md) & [`.cursorrules`](.cursorrules) (Universal Model Entrypoint Pointers):**
+   - Model-agnostic governance entrypoints instructing Claude, Qwen, DeepSeek, Cline, and Cursor agents to enforce `GEMINI.md`, `Enterprise_Blueprint.md`, Phase -1 Architect PLAN Mode, and the 5-Part Handoff Standard.
 
 2. **[`GEMINI.md`](GEMINI.md) (The Supreme Law / Non-Negotiable Invariants):**
    - Acts as the unyielding system constitution for both human engineers and AI coding agents.
@@ -193,10 +210,11 @@ python init_project.py
 | `--force` | Flag | `False` | Allow in-place modification of current repository |
 | `--git-init` | Flag | `False` | Initialize Git repository on branch `main` with `.gitignore` and stage files |
 | `--scaffold-dirs` | Flag | `False` | Generate starter directory skeleton (`src/`, `tests/`, `docs/`, `prompts/`) |
+| `--domain-brief` | Flag | `False` | Scaffold starter `docs/BUSINESS_BRIEF.md` template for Phase -1 Architect PLAN Mode |
 
 ### What `init_project.py` Automates:
 1. **Input Validation:** Enforces kebab-case project IDs (`^[a-z][a-z0-9-]*[a-z0-9]$`), PEP 8 package identifiers (`^[a-z][a-z0-9_]*$`), and valid port numbers (`1024`–`65535`).
-2. **Safe Isolated Cloning:** Copies [`GEMINI.md`](GEMINI.md), [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md), [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md), [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md), [`README.md`](README.md), [`PROJECT_MAP.md`](PROJECT_MAP.md), and [`init_project.py`](init_project.py) into `--target-dir`, leaving the original template repository pristine (or requires explicit `--force` for in-place modifications).
+2. **Safe Isolated Cloning:** Copies [`GEMINI.md`](GEMINI.md), [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md), [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md), [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md), [`README.md`](README.md), [`README_TEMPLATE.md`](README_TEMPLATE.md), [`CLAUDE.md`](CLAUDE.md), [`.cursorrules`](.cursorrules), [`PROJECT_MAP.md`](PROJECT_MAP.md), and [`init_project.py`](init_project.py) into `--target-dir`, leaving the original template repository pristine (or requires explicit `--force` for in-place modifications).
 3. **Universal Placeholder Reconfiguration:** Replaces `{{PROJECT_ID}}`, `{{PACKAGE_NAME}}`, `{{PROJECT_TITLE}}`, `{{MCP_URI_PREFIX}}`, `{{DB_PREFIX}}`, `{{ENV_PREFIX}}`, `{{DEPLOY_TARGET_LABEL}}`, `{{MAX_MEMORY_MB}}`, `{{MEMORY_WATCH_MB}}`, `{{MAX_OUTPUT_TOKENS}}`, `{{ORCHESTRATION_POLICY}}`, and `{{CLOUD_DEPLOYMENT_GUIDE}}` across all files.
 4. **Task & Checkbox Reset:** Re-initializes all completed tasks (`- [x]`) in [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md) back to open status (`- [ ]`).
 5. **State & Incident Ledger Reset:** Resets Section 2 of [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) to a single clean baseline initialization entry while **100% preserving Section 3 historical architectural loopholes** (`GEM-LH-001` through `GEM-LH-031` and `EBP-LH-001` through `EBP-LH-033`), and resets Section 2 of [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md) to a clean baseline initialization entry.

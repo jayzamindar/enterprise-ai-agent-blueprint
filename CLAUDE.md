@@ -4,8 +4,11 @@
 
 ## Mandatory Startup & Execution Protocol
 
-1. **Phase -1: Automatic Domain Bootstrapper (Check First):**
-   - Inspect `GEMINI.md` and `Enterprise_Blueprint.md`. If they still contain `[DOMAIN REFERENCE: FINOPS]` or `[DOMAIN REFERENCE: CLOUD FINOPS]` placeholders and the user provides a Business Brief, initial domain prompts, `docs/BUSINESS_BRIEF.md`, `docs/URD.md`, or `docs/PRD.md`, your **FIRST action—before writing any application code—must be to automatically rewrite all `[DOMAIN REFERENCE]` sections across `GEMINI.md` and `Enterprise_Blueprint.md`** (canonical `ActionType` Enum, deterministic rules, execution payload templates, MCP tools/URIs, and target vector/relational databases) to match the new domain.
+1. **Phase -1: Interactive Architect PLAN Mode & Domain Bootstrapper (Mandatory First Action):**
+   - Inspect `GEMINI.md` and `Enterprise_Blueprint.md`. If they still contain `[DOMAIN REFERENCE: FINOPS]` or `[DOMAIN REFERENCE: CLOUD FINOPS]` defaults and the user provides or uploads a `URD.md`, `PRD.md`, `docs/BUSINESS_BRIEF.md`, or initial business prompt, **DO NOT write application code or jump ahead**. You **MUST** enter **Architect PLAN Mode** first:
+     a. **Requirement Gap Analysis & Clarifying Questions:** Extract business goals, data sensitivity/PII, latency/RAM bounds, and compliance rules; ask 3–5 targeted clarifying questions if critical constraints are ambiguous.
+     b. **Industry Best-Practice Tech Stack & Trade-Off Recommendation:** Present a structured trade-off comparison (e.g., PostgreSQL + `pgvector` vs. Pinecone vs. FAISS/Chroma; MCP dual-transport `stdio`/`SSE` + LangGraph vs. direct SDKs; SQLite WAL vs. managed relational persistence) and ask the user to confirm.
+     c. **Automatic Domain Adaptation (Upon Approval):** Rewrite `[PROJECT_CONFIGURATION]` and all `[DOMAIN REFERENCE]` sections across `GEMINI.md` and `Enterprise_Blueprint.md` (canonical `ActionType` Enum, deterministic rules, execution payload templates, MCP tools/URIs, and target databases) before proceeding to Phase 0/Phase 1.
 
 2. **Targeted Context Reads (`PROJECT_MAP.md`):**
    - Read `PROJECT_MAP.md` first, then read only the active phase in `Enterprise_Blueprint.md`, the relevant section of `docs/TRD.md`, and the 2–4 target files for the current turn.

@@ -9,6 +9,9 @@
 - `Blueprint_Debug_Log.md` - Incident debugging ledger and forensic loophole registry (`GEM-LH-*`, `EBP-LH-*`).
 - `AUDIT_REMEDIATION_LOG.md` - Standardized chronological ledger of feature additions and security remediations.
 - `README.md` - Root navigation hub, architecture overview, token matrix, and operational quick-start.
+- `README_TEMPLATE.md` - Standardized target project README template with sequential `0., 1., 2...` Mermaid diagrams.
+- `CLAUDE.md` - Model-agnostic entrypoint pointer for Claude, Qwen, DeepSeek, and Cline agents.
+- `.cursorrules` - Model-agnostic governance ruleset for Cursor IDE agents.
 - `PROJECT_MAP.md` - Compact repository symbol and component index for targeted agent reads.
 - `init_project.py` - Zero-dependency project bootstrapper supporting universal frameworks (LangChain, LangGraph, LlamaIndex, CrewAI, AutoGen, Google ADK, direct SDKs), RAG, and MCP server templates.
 

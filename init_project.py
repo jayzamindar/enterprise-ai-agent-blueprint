@@ -278,7 +278,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
     parser.add_argument(
         "--domain-brief",
         action="store_true",
-        help="Scaffold a starter docs/BUSINESS_BRIEF.md template for Phase -1 Automatic Domain Bootstrapping",
+        help="Scaffold a starter docs/BUSINESS_BRIEF.md template for Phase -1 Interactive Architect PLAN Mode & Domain Bootstrapping",
     )
 
     args = parser.parse_args()
@@ -748,9 +748,8 @@ def scaffold_business_brief(config: ProjectConfig) -> list[str]:
     brief_file = docs_dir / "BUSINESS_BRIEF.md"
     brief_content = f"""# Business Brief — {config.project_title} (`{config.project_id}`)
 
-> **Phase -1 Domain Bootstrapper Input:** Fill out the sections below before running Phase 0.
-> Any AI agent loading `GEMINI.md` and `Enterprise_Blueprint.md` will automatically rewrite all
-> `[DOMAIN REFERENCE]` sections to match this specification before writing application code.
+> **Phase -1 Interactive Architect PLAN Mode Input:** Fill out the sections below (or drop in `URD.md` / `PRD.md`) before running Phase 0.
+> Any AI agent loading `GEMINI.md` and `Enterprise_Blueprint.md` will enter **Architect PLAN Mode** first (gap analysis, clarifying questions, and tech-stack trade-offs) and, upon your approval, rewrite all `[DOMAIN REFERENCE]` sections before writing application code.
 
 ## 1. Business Problem
 - **Problem Statement:** Describe the core operational, compliance, or engineering bottleneck this system solves.
@@ -1009,18 +1008,15 @@ def main() -> None:
     print("\n=================================================================")
     print("  Bootstrap Scaffolding Completed Successfully!")
     print("=================================================================")
-    print("\nNext Immediate Steps for Domain Engineers:")
-    print("  1. Customize Domain Safeguards in GEMINI.md:")
-    print("     - Section 3.1: Define canonical `ActionType` Literal Enum allowlist.")
-    print("     - Section 3.2: Map actions to deterministic IAM policies & CLI templates.")
-    print("     - Section 3.8: Replace FinOps reference rules with domain invariants.")
-    print("     - Section 4:   Review registered MCP resource URIs.")
-    print("  2. Customize Domain Milestones in Enterprise_Blueprint.md:")
-    print(f"     - Phase 2.1: Define submodules under src/{config.package_name}/.")
-    print("     - Phase 4.1-4.8: Implement domain-specific heuristics and guardrails.")
-    print("     - Phase 5.5-5.7: Implement domain-specific MCP tools and prompts.")
-    print("  3. Run Phase 0.1 Forensic Baseline Audit:")
-    print(f"     - Execute Phase 0.1 and author Blueprint_Repo_Baseline_AuditReport.md.")
+    print("\nNext Immediate Steps (Phase -1: Interactive Architect PLAN Mode):")
+    print("  1. Drop your URD.md / PRD.md or fill out docs/BUSINESS_BRIEF.md:")
+    print("     - Define business goals, PII/compliance rules, ActionType Enum, and target cloud/DB.")
+    print("  2. Trigger Phase -1 (Architect PLAN Mode) in your AI Coding Agent:")
+    print("     - The agent will perform Requirement Gap Analysis, ask 3-5 clarifying questions,")
+    print("       present a tech-stack trade-off comparison, and await your approval before")
+    print("       rewriting [DOMAIN REFERENCE] sections in GEMINI.md and Enterprise_Blueprint.md.")
+    print("  3. Proceed to Phase 0.1 Forensic Baseline Audit & Phase 1 Modular Build:")
+    print(f"     - Configure .env, author docs/, and scaffold src/{config.package_name}/.")
     print("=================================================================\n")
 
 
