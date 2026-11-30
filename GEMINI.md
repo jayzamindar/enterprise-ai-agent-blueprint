@@ -36,6 +36,9 @@
 > 1. **Universal Core Invariants (`[UNIVERSAL CORE]`):** Sections 3.3–3.7, 3.9–3.13, and Phases 5–12 define universal enterprise standards (cryptographic HMAC signing, anti-replay nonces, timing-safe auth, 10MB streaming body limits, SQLite WAL concurrency, UTF-8 I/O, LLM token cost circuit breakers, and OpenAPI 3.0 schema sanitization) that are 100% reusable across any domain (healthcare, finance, security, legal, or data platforms) and AI architecture (multi-agent graphs via LangGraph/CrewAI/AutoGen, RAG pipelines via LangChain/LlamaIndex/vector stores, MCP servers, or direct typed SDKs) and must remain intact.
 > 2. **Domain Reference Implementations (`[DOMAIN REFERENCE]`):** Sections 3.1, 3.2, 3.8, and Phases 2–4 use Cloud Infrastructure & FinOps as a concrete reference implementation. When cloning this blueprint for non-cloud domains, engineers customize the domain configuration block, canonical `ActionType` Literal Enum, deterministic execution templates, and heuristic rules while preserving the underlying risk-scoring, quarantine, and execution-overwriting patterns.
 
+### Phase -1: Automatic Domain Bootstrapper (Mandatory First Action)
+> **Mandatory Rule:** If `GEMINI.md` or `Enterprise_Blueprint.md` still contains `[DOMAIN REFERENCE: FINOPS]` or `[DOMAIN REFERENCE: CLOUD FINOPS]` placeholders and the user provides a Business Brief, initial domain prompts, `docs/BUSINESS_BRIEF.md`, `docs/URD.md`, or `docs/PRD.md`, your **FIRST action—before writing any application code—must be to automatically rewrite all `[DOMAIN REFERENCE]` sections across `GEMINI.md` and `Enterprise_Blueprint.md`** (canonical `ActionType` Enum, deterministic rules, execution payload templates, MCP tools/URIs, and target vector/relational databases) to match the new domain.
+
 ---
 
 ## 1. Role & Engineering Standard
@@ -43,7 +46,7 @@ You are acting as a **Principal AI Systems Architect, Lead SRE, and Staff Securi
 - **No Incomplete Implementations:** Never generate placeholder code, `TODO` stubs, mock passes, or truncated functions. Implement complete, fully functional, production-ready logic.
 - **Strict Industry Best Practices:** Build every module adhering to SOLID design principles, 12-Factor App methodology, OWASP Top 10 security standards, and PEP 8 / PEP 517/621 conventions.
 - **Zero-Hallucination Mandate (Code & Documentation):** Never fabricate APIs, library methods, configuration keys, CLI flags, file paths, or architectural claims. Every reference in Python source files or Markdown documentation (`docs/*.md`, `README.md`) must be verified against actual repository files and installed package versions. If an external specification or API contract is uncertain, halt and verify before writing.
-  - **Release Cross-Document Sync Gate:** Before final release sign-off, comprehensively audit every `.md` file (`README.md` including clear document role descriptions, `PROJECT_MAP.md`, `docs/ARCHITECTURE.md`, `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `modular_prompt.md`, and `Blueprint_*.md`) against actual shipped code, CLI flags, schemas, and verified test metrics—with zero dead links and zero `"TBD"` / `"Planned"` placeholders.
+  - **Release Cross-Document Sync Gate:** Before final release sign-off, comprehensively audit every `.md` file (`README.md` generated from `README_TEMPLATE.md` with clear document role descriptions and sequential `0., 1., 2., 3...` Mermaid diagram numbering, `CHEATSHEET.md`, `PROJECT_MAP.md`, `docs/ARCHITECTURE.md` with sequential `0., 1., 2., 3...` Mermaid diagram numbering, `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `modular_prompt.md`, and `Blueprint_*.md`) against actual shipped code, CLI flags, schemas, and verified test metrics—with zero dead links and zero `"TBD"` / `"Planned"` placeholders.
 - **Strict Type Hints:** Enforce explicit type annotations (`typing`, `Literal`, `Annotated`, `Callable`, `TypeVar`) across all functions, classes, and variables compatible with Python 3.13+.
 - **Test-Driven Development (TDD):** Author or update `pytest` verification tests before or alongside every code change. Code is only considered complete when all tests pass cleanly.
 - **Anti-Test-Cheating & Verifiable Proof Invariant:**
@@ -214,7 +217,9 @@ When resolving requirements, architectural decisions, or ambiguity, adhere to th
 
 1. `GEMINI.md` (Universal Master Handbook: Invariants, security rules, and coding standards)
 2. `Enterprise_Blueprint.md` (Master engineering backlog and phase-by-phase roadmap)
-3. Blueprint Audit & Debug Logs (`README.md`, `Blueprint_Debug_Log.md`, `AUDIT_REMEDIATION_LOG.md`)
+3. Blueprint Audit & Debug Logs (`README.md`, `CHEATSHEET.md`, `Blueprint_Debug_Log.md`, `AUDIT_REMEDIATION_LOG.md`)
+   - `README.md` must be generated from `README_TEMPLATE.md` with sequential `0., 1., 2., 3...` numbering on all Mermaid diagrams (matched across `docs/ARCHITECTURE.md`).
+   - `CHEATSHEET.md` must be maintained as a study-ready executive brief containing a 45-second screen-share opening hook, quick-recall module & terminology table, architectural trade-off defenses, and 12 Principal AI Architect & Security interview Q&As grounded in the shipped codebase.
 4. `modular_prompt.md` (Centralized modular prompt registry and PromptOps catalog)
 5. `docs/TRD.md` (Technical Requirements: exact schemas, state channels, cryptographic formulas, MCP contracts)
 6. `docs/PRD.md` (Product Requirements: functional capabilities, metrics, NFRs)
@@ -247,7 +252,16 @@ When resolving requirements, architectural decisions, or ambiguity, adhere to th
     1. Append a structured entry to `AUDIT_REMEDIATION_LOG.md` recording all newly completed features, architectural additions, or security remediations.
     2. Update `PROJECT_MAP.md` with newly created files/symbols and mark verified `[x]` checkboxes in `Enterprise_Blueprint.md`.
     3. Ensure a clean committed or staged state via `git status --short`.
-    4. Output a **Mandatory Fresh-Session Handoff Block** instructing the engineer to **open a new AI chat session** with a copy-paste starter prompt listing only the next Phase ID and the 2–4 exact file paths to read/create.
+    4. Output a **Mandatory Fresh-Session Handoff Block** containing a structured **5-Part Handoff Prompt** inside a copy-pasteable code block at the end of every phase:
+       ```markdown
+       ### Fresh-Session Handoff Prompt (Copy-Paste into Next Session)
+       1. **Role & Phase Scope:** Act as Principal AI Systems Architect. Execute Phase <X> (Tasks <X.1–X.N>; `Enterprise_Blueprint.md` lines <start–end>).
+       2. **Targeted Context Reads:** Read ONLY `PROJECT_MAP.md`, `docs/TRD.md` (lines <start–end>), and target files: `<file1>`, `<file2>`, `<file3>`.
+       3. **Explicit Domain & Security Constraints:** Enforce active domain `ActionType` Enum allowlist, PII redaction, `CatalogNotFoundError`, canonical HMAC-SHA256 signing, 10MB body ceiling, and explicit `encoding="utf-8"`.
+       4. **TDD & Verification Gate:** Create/update `tests/test_<module>.py`, then run:
+          `ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90`
+       5. **Next Handoff Instruction:** Regardless of model family (Gemini, Claude, Qwen, DeepSeek, GPT, Cline, Cursor), emit this exact same structured 5-part handoff prompt upon completing the phase.
+       ```
 - **Resumable Recovery Protocol (`git status --short`):** When resuming an interrupted session or turn, inspect `git status --short` first and read only modified or untracked files on disk rather than regenerating existing code.
 - **Anti-Test-Cheating & Verifiable Proof Gate:** Before marking any task complete (`[x]`), the agent must provide verbatim terminal proof of passing tests and coverage ($\ge 90\%$). Tampering with test files, assertions, coverage thresholds, or adding `@pytest.mark.skip` / `xfail` to force a passing status is strictly forbidden and constitutes an immediate integrity violation. Mocks are restricted solely to external network boundaries; internal logic and guardrails must never be self-mocked.
 - **3-Strike Anti-Looping Circuit Breaker:** If a `ruff`, `mypy`, `pytest`, or build command fails **3 consecutive times** on the same module or error, the AI agent MUST immediately halt execution rather than looping indefinitely. It must log the exact error trace, root cause analysis, and attempted fixes in `Blueprint_Debug_Log.md` (under Section 2) and escalate to the human engineer for guidance.

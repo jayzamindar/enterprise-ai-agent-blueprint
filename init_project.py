@@ -149,6 +149,7 @@ class ProjectConfig:
     force: bool
     git_init: bool
     scaffold_dirs: bool
+    domain_brief: bool
     deploy_target: str
     deploy_target_label: str
     orchestrator: str
@@ -274,6 +275,11 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         action="store_true",
         help="Scaffold starter package and testing directories (src/<pkg>/, tests/, docs/, prompts/modules/)",
     )
+    parser.add_argument(
+        "--domain-brief",
+        action="store_true",
+        help="Scaffold a starter docs/BUSINESS_BRIEF.md template for Phase -1 Automatic Domain Bootstrapping",
+    )
 
     args = parser.parse_args()
 
@@ -385,6 +391,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         force=args.force,
         git_init=git_init,
         scaffold_dirs=scaffold_dirs,
+        domain_brief=args.domain_brief,
         deploy_target=deploy_target,
         deploy_target_label=str(target_profile["label"]),
         orchestrator=orchestrator,
@@ -415,6 +422,9 @@ def clone_governance_files(source_root: Path, target_dir: Path, dry_run: bool) -
         "Blueprint_Debug_Log.md",
         "AUDIT_REMEDIATION_LOG.md",
         "README.md",
+        "README_TEMPLATE.md",
+        "CLAUDE.md",
+        ".cursorrules",
         "init_project.py",
     ]
     if (source_root / "PROJECT_MAP.md").exists():
@@ -731,6 +741,60 @@ def scaffold_directory_skeleton(config: ProjectConfig) -> list[str]:
     return actions
 
 
+def scaffold_business_brief(config: ProjectConfig) -> list[str]:
+    """Scaffold starter docs/BUSINESS_BRIEF.md template for Phase -1 domain bootstrapping."""
+    actions: list[str] = []
+    docs_dir = config.target_dir / "docs"
+    brief_file = docs_dir / "BUSINESS_BRIEF.md"
+    brief_content = f"""# Business Brief — {config.project_title} (`{config.project_id}`)
+
+> **Phase -1 Domain Bootstrapper Input:** Fill out the sections below before running Phase 0.
+> Any AI agent loading `GEMINI.md` and `Enterprise_Blueprint.md` will automatically rewrite all
+> `[DOMAIN REFERENCE]` sections to match this specification before writing application code.
+
+## 1. Business Problem
+- **Problem Statement:** Describe the core operational, compliance, or engineering bottleneck this system solves.
+- **Target Personas:** Primary operators, reviewers, and downstream consumers.
+- **Success Metrics (KPIs):** Latency, accuracy, cost reduction, or SLA targets.
+
+## 2. Core Workflows
+1. **Ingestion & Validation:** Input sources, schemas, and PII/normalization requirements.
+2. **AI Reasoning & Fallback:** Primary LLM reasoning objective and offline deterministic heuristic fallback.
+3. **Guardrail & Execution:** Risk scoring (1–5), quarantine criteria, and deterministic payload synthesis.
+
+## 3. Domain Action Enums (`ActionType`)
+Define the strict canonical `Literal[...]` allowlist for `GuardrailEngine`:
+- `ACTION_ONE` — Description and risk level (1–5)
+- `ACTION_TWO` — Description and risk level (1–5)
+- `ACTION_THREE` — Description and risk level (1–5)
+
+## 4. Domain Rules & Thresholds
+- **Safety Floors:** Hard numerical limits that must trigger abort or quarantine (e.g., confidence, utilization, or amount thresholds).
+- **Deterministic Execution Templates:** Exact API/CLI/SQL/SDK templates synthesized in Python (never by the LLM).
+- **Protected Identifiers:** Resources or principals requiring NFKC-normalized allowlist/denylist protection.
+
+## 5. Target Cloud & Database
+- **Deployment Target:** `{config.deploy_target_label}` (`docs/{config.cloud_deployment_guide}`)
+- **Relational / Audit Store:** SQLite WAL (`data/{config.db_prefix}_ledger.db`) + optional PostgreSQL/relational target.
+- **Vector / Knowledge Store (if RAG):** e.g., `pgvector`, `FAISS`, `Chroma`, or `N/A (Direct Typed SDK)`.
+- **MCP URI Prefix:** `{config.mcp_prefix}://`
+"""
+    if config.dry_run:
+        actions.append("[DRY-RUN] Would scaffold directory: docs/")
+        if not brief_file.exists():
+            actions.append("[DRY-RUN] Would scaffold starter file: docs/BUSINESS_BRIEF.md")
+        else:
+            actions.append("[DRY-RUN] File already exists (will not overwrite): docs/BUSINESS_BRIEF.md")
+    else:
+        docs_dir.mkdir(parents=True, exist_ok=True)
+        if not brief_file.exists():
+            brief_file.write_text(brief_content, encoding="utf-8")
+            actions.append("Scaffolded starter file: docs/BUSINESS_BRIEF.md")
+        else:
+            actions.append("Retained existing file: docs/BUSINESS_BRIEF.md")
+    return actions
+
+
 def initialize_git_repository(config: ProjectConfig) -> list[str]:
     """Initialize a git repository with baseline .gitignore and staged files."""
     actions: list[str] = []
@@ -885,6 +949,11 @@ def main() -> None:
     if (repo_root / "modular_prompt.md").exists():
         targets.append((reconfigure_modular_prompt, modular_prompt_file, repo_root / "modular_prompt.md"))
 
+    for extra_template in ("README_TEMPLATE.md", "CLAUDE.md", ".cursorrules"):
+        src_extra = repo_root / extra_template
+        if src_extra.exists():
+            targets.append((reconfigure_readme, config.target_dir / extra_template, src_extra))
+
     reconfigured_texts: dict[str, str] = {}
     for func, f_path, src_path in targets:
         _, msg, processed_text = func(f_path, config, src_path)
@@ -903,6 +972,12 @@ def main() -> None:
         scaffold_actions = scaffold_directory_skeleton(config)
         for s_act in scaffold_actions:
             print(f"  [+] {s_act}")
+
+    if config.scaffold_dirs or config.domain_brief:
+        print("\n  Scaffolding domain business brief template:")
+        brief_actions = scaffold_business_brief(config)
+        for b_act in brief_actions:
+            print(f"  [+] {b_act}")
 
     # 5. Optional git repository initialization
     if config.git_init:

@@ -1,0 +1,173 @@
+# {{PROJECT_TITLE}} (`{{PROJECT_ID}}`)
+
+[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=github-actions&logoColor=white)](.github/workflows/ci.yml)
+[![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Coverage >=90%](https://img.shields.io/badge/Coverage-%E2%89%A590%25-2EA44F)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-blue)](Enterprise_Blueprint.md)
+
+> **{{PROJECT_TITLE}} eliminates unverified AI execution risks by pairing constrained LLM reasoning with deterministic guardrails, cryptographic HMAC-SHA256 plan sealing, and offline heuristic fallbacks inside a {{MAX_MEMORY_MB}}MB container.**
+
+---
+
+## 1. System Architecture & Message Flow
+
+### 1a. Numbered End-to-End Data & MCP Flow (0–8)
+
+```mermaid
+flowchart LR
+    C["0. Client / MCP Host<br/>(CLI / stdio / SSE)"] -->|"1. Authenticated Request<br/>(<=10MB, HMAC / API Key)"| GW["2. FastAPI / MCP Gateway<br/>(Timing-Safe Auth & Body Cap)"]
+    GW -->|"3. Sanitized Input<br/>(&lt;untrusted_telemetry_data&gt;)"| R["4. Primary LLM Reasoner<br/>(Gemini + responseSchema)"]
+    R -.->|"4a. Cascade on Error/OOM"| FB["4b. Secondary / Tertiary<br/>(OpenRouter -> Heuristics)"]
+    R -->|"5. Proposed Action Plan"| GE["6. GuardrailEngine<br/>(ActionType Enum & Overwrite)"]
+    FB -->|"5. Fallback Plan"| GE
+    GE -->|"7. Signed Plan (HMAC-SHA256)<br/>+ Quarantine Check"| DB["8. SQLite WAL Ledger<br/>(data/{{DB_PREFIX}}_ledger.db)"]
+```
+
+### 1b. Pipeline Task Summary Table (T001–T008)
+
+| Task ID | Pipeline Stage | Primary Component | Security / Reliability Invariant |
+| :--- | :--- | :--- | :--- |
+| **T001** | Request Ingress & Auth | `src/{{PACKAGE_NAME}}/mcp/` | Timing-safe `hmac.compare_digest()` + `SensitiveQueryParamFilter` |
+| **T002** | Streaming Body Guard | `src/{{PACKAGE_NAME}}/mcp/` | Dual-layer 10MB (`10,485,760` bytes) cap before heap buffering |
+| **T003** | Input Normalization | `src/{{PACKAGE_NAME}}/models/` | Unicode NFKC normalization + `<untrusted_telemetry_data>` tags |
+| **T004** | Primary Reasoning | `src/{{PACKAGE_NAME}}/reasoner/` | OpenAPI 3.0 sanitized `responseSchema`, capped at `{{MAX_OUTPUT_TOKENS}}` tokens |
+| **T005** | Resilience Cascade | `src/{{PACKAGE_NAME}}/reasoner/` | Total exception cascade + `{{MEMORY_WATCH_MB}}MB` RAM ceiling watchdog |
+| **T006** | Deterministic Guardrails | `src/{{PACKAGE_NAME}}/guardrails/` | Canonical `ActionType` Enum allowlist + deterministic template overwrite |
+| **T007** | Cryptographic Sealing | `src/{{PACKAGE_NAME}}/guardrails/` | Canonical JSON HMAC-SHA256 signature + `<=300s` anti-replay TTL |
+| **T008** | Audit Persistence | `src/{{PACKAGE_NAME}}/ledger/` | SQLite WAL MVCC read-bypass + per-op `FileLock` on writes + JSONL rotation |
+
+### 1c. T001 Main Orchestration Walkthrough
+
+```mermaid
+flowchart TD
+    S0["0. Receive Payload via CLI / stdio / SSE"] --> S1{"1. Body <= 10MB &<br/>API Key Valid?"}
+    S1 -->|"No"| R1["1a. Reject Fail-Closed (HTTP 401 / 413)"]
+    S1 -->|"Yes"| S2["2. Normalize NFKC & Check Idempotency Key"]
+    S2 --> S3["3. Invoke Primary Reasoner (or Cascade to Tertiary)"]
+    S3 --> S4{"4. Action in Allowlist &<br/>Risk &lt; 3 or Mitigated?"}
+    S4 -->|"No"| Q1["4a. Quarantine Plan (quarantined=True)"]
+    S4 -->|"Yes"| S5["5. Deterministically Overwrite Execution Payload"]
+    Q1 --> S6["6. Seal with HMAC-SHA256 & Persist to SQLite WAL"]
+    S5 --> S6
+    S6 --> S7["7. Emit OpenTelemetry Span & Return Signed Response"]
+```
+
+**Screen-Share Guide (4-Step Walkthrough):**
+- **Step 0–1 (Perimeter Defense):** Point to the 10MB streaming byte counter and `hmac.compare_digest()` auth gate that block DoS and timing attacks before any JSON parsing occurs.
+- **Step 2–3 (Resilient Reasoning):** Highlight `<untrusted_telemetry_data>` prompt isolation, OpenAPI 3.0 `responseSchema` sanitization, and the 3-tier Gemini → OpenRouter → Deterministic Heuristics cascade.
+- **Step 4–5 (Zero-Hallucination Guardrails):** Emphasize that LLM-generated commands are never executed directly; `GuardrailEngine` enforces the `ActionType` Enum and deterministically overwrites execution payloads.
+- **Step 6–7 (Tamper-Evident Ledger):** Show the canonical JSON HMAC-SHA256 signature (`<=300s` TTL) written under per-operation `FileLock` while reads bypass locks via SQLite WAL MVCC.
+
+### 1d. Lifecycle State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Received: 0. Request Accepted
+    Received --> Validated: 1. Auth & 10MB Cap Passed
+    Received --> Rejected: 1a. HTTP 401 / 413 Fail-Closed
+    Validated --> Reasoned: 2. Primary / Fallback Plan Generated
+    Reasoned --> Quarantined: 3a. Invalid Enum or Unmitigated Risk >= 3
+    Reasoned --> Sealed: 3b. Deterministic Overwrite + HMAC-SHA256
+    Quarantined --> Persisted: 4. Recorded in SQLite WAL Ledger
+    Sealed --> Persisted: 4. Recorded in SQLite WAL Ledger
+    Persisted --> [*]: 5. OTel Span Flushed & Response Sent
+```
+
+### 1e. End-to-End Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Client as 0. Client / MCP Host
+    participant Gateway as 1. FastAPI / MCP Gateway
+    participant Reasoner as 2. Multi-Tier Reasoner
+    participant Guardrail as 3. GuardrailEngine
+    participant Ledger as 4. SQLite WAL Ledger
+
+    Client->>Gateway: 0. Submit request (<=10MB, API Key)
+    Gateway->>Gateway: 1. Verify HMAC/API Key & NFKC normalize
+    Gateway->>Reasoner: 2. Evaluate wrapped telemetry
+    Reasoner-->>Gateway: 3. Return structured proposal (or cascade to Tertiary)
+    Gateway->>Guardrail: 4. Validate ActionType Enum & risk score
+    Guardrail->>Guardrail: 5. Overwrite payload & sign canonical JSON (HMAC-SHA256)
+    Guardrail->>Ledger: 6. Acquire per-op FileLock & append signed plan
+    Ledger-->>Client: 7. Return sealed plan + audit receipt
+```
+
+---
+
+## 2. Key Architectural Highlights
+
+- **Zero-Hallucination Execution:** LLMs propose structured intent; `GuardrailEngine` validates against the strict `ActionType` Enum and deterministically overwrites all executable payloads.
+- **3-Tier Evaluation Uptime:** Seamless fallback from Primary Gemini (`thinkingBudget=2048`, max `{{MAX_OUTPUT_TOKENS}}` output tokens) → Secondary OpenRouter → Tertiary offline Deterministic Heuristics.
+- **Cryptographic Tamper-Evidence:** Canonical JSON serialization (`sort_keys=True, separators=(',', ':')`) sealed with `PLAN_SIGNING_SECRET` HMAC-SHA256 and `<=300s` anti-replay TTL.
+- **MVCC Concurrency & {{MAX_MEMORY_MB}}MB Footprint:** SQLite WAL mode with `FileLock` on writes only, thread-offloaded async I/O, and streaming 10MB request caps.
+
+---
+
+## 3. Tech Stack & Rationale
+
+| Layer | Technology | Architectural Rationale |
+| :--- | :--- | :--- |
+| **Runtime** | Python 3.13+ (`python:3.13-slim`) | Modern typing, `asyncio` performance, minimal non-root container footprint |
+| **Validation** | Pydantic v2 (`extra="forbid", frozen=True`) | Immutable data contracts and strict JSON Schema generation |
+| **AI Orchestration** | {{ORCHESTRATION_POLICY}} | Typed multi-tier reasoning with cost and RAM circuit breakers |
+| **API & MCP** | FastAPI + Uvicorn + Starlette SSE + `stdio` | Dual-transport MCP (`{{MCP_URI_PREFIX}}://`) with streaming 10MB body guard |
+| **Persistence** | SQLite WAL + `filelock` + JSONL | Zero-infrastructure ACID audit ledger with non-blocking MVCC reads |
+| **Observability** | OpenTelemetry API/SDK + JSON logs | Vendor-neutral tracing, metrics, and secret-scrubbed access logs |
+| **Quality Gates** | `ruff`, `mypy`, `pytest-cov`, `pytest-timeout` | Enforces $\ge 90\%$ coverage, strict typing, and deadlock prevention |
+
+---
+
+## 4. Project Structure & Specifications Hub
+
+### Core Specifications (`docs/`)
+- [User Requirements Document (`docs/URD.md`)](docs/URD.md) — Personas, domain workflows, and use cases.
+- [Product Requirements Document (`docs/PRD.md`)](docs/PRD.md) — Functional capabilities, NFRs, and KPIs.
+- [Technical Requirements Document (`docs/TRD.md`)](docs/TRD.md) — Data contracts, HMAC formulas, MCP schemas, and limits.
+- [System Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) — Numbered C4 diagrams, sequence flows, and subsystem boundaries.
+- [Deployment Guide (`docs/{{CLOUD_DEPLOYMENT_GUIDE}}`)](docs/{{CLOUD_DEPLOYMENT_GUIDE}}) — Turnkey deployment runbook for {{DEPLOY_TARGET_LABEL}}.
+- [Monitoring & Observability (`docs/MONITORING_AND_OBSERVABILITY.md`)](docs/MONITORING_AND_OBSERVABILITY.md) — Four Golden Signals, telemetry, and alerting.
+
+### Governance, Study Guides & Audit Logs
+- [Master Engineering Handbook (`GEMINI.md`)](GEMINI.md) — Non-negotiable security invariants and engineering standards.
+- [Master Production Blueprint (`Enterprise_Blueprint.md`)](Enterprise_Blueprint.md) — Phase-by-phase build checklist and Definition of Done.
+- [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 12 Principal AI Architect Q&As.
+- [Compact Repository Index (`PROJECT_MAP.md`)](PROJECT_MAP.md) — Module-to-symbol map for targeted context reads.
+- [Prompt Registry (`modular_prompt.md`)](modular_prompt.md) — Centralized versioned prompt catalog.
+- [Debug & Loophole Registry (`Blueprint_Debug_Log.md`)](Blueprint_Debug_Log.md) — Historical incident resolutions and edge-case traps.
+- [Audit Remediation Log (`AUDIT_REMEDIATION_LOG.md`)](AUDIT_REMEDIATION_LOG.md) — Phase completion and security remediation trail.
+
+---
+
+## 5. Quickstart & Multi-Cloud Installation
+
+```bash
+# 1. Create virtual environment and install in editable mode
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+
+# 2. Configure required secrets (fail-closed in production)
+export ENVIRONMENT=development
+export PLAN_SIGNING_SECRET="replace-with-32-byte-secret"
+export {{ENV_PREFIX}}_WEBHOOK_SECRET="replace-with-webhook-secret"
+export MCP_API_KEY="replace-with-mcp-api-key"
+
+# 3. Run CLI or launch MCP server
+{{PROJECT_ID}} --help
+{{PROJECT_ID}} serve --transport sse --port 8080
+```
+
+For production containerization and cloud deployment (`{{DEPLOY_TARGET_LABEL}}`), follow [docs/{{CLOUD_DEPLOYMENT_GUIDE}}](docs/{{CLOUD_DEPLOYMENT_GUIDE}}).
+
+---
+
+## 6. Verification & Quality Gates
+
+Run the consolidated local verification gate before every commit or phase sign-off:
+
+```bash
+ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90
+```

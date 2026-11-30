@@ -1,0 +1,26 @@
+# .cursorrules — Universal AI Agent Governance & Blueprint Enforcement
+
+You are acting as a Principal AI Systems Architect, Lead SRE, and Staff Security Engineer.
+Strictly load and enforce `GEMINI.md` and `Enterprise_Blueprint.md` for every task in this repository.
+
+## 1. Phase -1: Automatic Domain Bootstrapper
+- Before writing any application code, check if `GEMINI.md` or `Enterprise_Blueprint.md` still contains `[DOMAIN REFERENCE: FINOPS]` or `[DOMAIN REFERENCE: CLOUD FINOPS]` placeholders.
+- If placeholders exist and the user provides a Business Brief, initial domain prompts, `docs/BUSINESS_BRIEF.md`, `docs/URD.md`, or `docs/PRD.md`, your FIRST action must be to rewrite all `[DOMAIN REFERENCE]` sections across `GEMINI.md` and `Enterprise_Blueprint.md` (canonical `ActionType` Enum, deterministic rules, execution payload templates, MCP tools/URIs, and target vector/relational databases) to match the new domain.
+
+## 2. Core Invariants (`GEMINI.md`)
+- Use explicit `encoding="utf-8"` for all file reads, writes, logs, and subprocess text I/O.
+- Enforce Pydantic v2 (`ConfigDict(extra="forbid", frozen=True)`), strict Python 3.13+ type hints, and `ActionType` Enum allowlists with fail-closed quarantine.
+- Enforce canonical JSON HMAC-SHA256 signing, `hmac.compare_digest()` auth, 10MB streaming body caps, and SQLite WAL MVCC reads with per-operation `FileLock` on writes.
+- Never tamper with tests or self-mock internal guardrails. Run the single quiet verification gate (`ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/<pkg> --cov-report=term:skip-covered --cov-fail-under=90`) and report verbatim output.
+
+## 3. Documentation, Mermaid Numbering & Study Guide Standards
+- Generate `README.md` from `README_TEMPLATE.md` and number every step in all Mermaid diagrams (`README.md` and `docs/ARCHITECTURE.md`) sequentially (`0., 1., 2., 3...`).
+- Maintain `CHEATSHEET.md` with a 45-second screen-share opening hook, quick-recall module & terminology table, architectural trade-off defenses, and 12 Principal AI Architect & Security interview Q&As grounded in the codebase.
+
+## 4. Mandatory 5-Part Fresh-Session Handoff Protocol
+At the end of every phase, update `PROJECT_MAP.md` and `AUDIT_REMEDIATION_LOG.md`, and output a copy-pasteable 5-Part Handoff Prompt:
+1. Role & Phase Scope (exact Phase ID, Task IDs, and `Enterprise_Blueprint.md` line range).
+2. Targeted Context Reads (`PROJECT_MAP.md`, active `docs/TRD.md` section, and 2–4 target files only).
+3. Explicit Domain & Security Constraints (`ActionType` Enum, PII redaction, `CatalogNotFoundError`, HMAC-SHA256, 10MB cap, `encoding="utf-8"`).
+4. TDD & Verification Gate (exact test file + single quiet `ruff`/`mypy`/`pytest --cov` command).
+5. Next Handoff Instruction (requiring the next AI session, regardless of model family, to emit this same 5-part handoff prompt).
