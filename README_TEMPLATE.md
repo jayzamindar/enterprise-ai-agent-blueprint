@@ -170,6 +170,7 @@ flowchart TD
 - [System Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) — Numbered C4 diagrams, sequence flows, and subsystem boundaries.
 - [Deployment Guide (`docs/{{CLOUD_DEPLOYMENT_GUIDE}}`)](docs/{{CLOUD_DEPLOYMENT_GUIDE}}) — Turnkey deployment runbook for {{DEPLOY_TARGET_LABEL}}.
 - [Monitoring & Observability (`docs/MONITORING_AND_OBSERVABILITY.md`)](docs/MONITORING_AND_OBSERVABILITY.md) — Four Golden Signals, telemetry, and alerting.
+- [Manual Testing & Live Data Guide](docs/MANUAL_TESTING_GUIDE.md) — Copy-pasteable PowerShell/Bash commands, sample JSON payloads, and end-to-end live walkthroughs.
 
 ### Governance, Study Guides & Audit Logs
 - [Master Engineering Handbook (`GEMINI.md`)](GEMINI.md) — Non-negotiable security invariants and engineering standards.

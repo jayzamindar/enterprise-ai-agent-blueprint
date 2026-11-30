@@ -22,6 +22,7 @@ Strictly load and enforce `GEMINI.md` and `Enterprise_Blueprint.md` for every ta
 - Generate `README.md` from `README_TEMPLATE.md` and number every step in all Mermaid diagrams (`README.md` and `docs/ARCHITECTURE.md`) sequentially (`0., 1., 2., 3...`).
 - Generate `README.md` Section `1f. Architecture & Agent Execution Graph Walkthrough (Color-Coded N-Tier HITL Governance)` by inspecting the actual `src/` risk tiers (`models/`, `guardrails/risk_scorer.py`, `guardrails/quarantine.py`), `ActionType` Enum, and orchestration graph so the tier count (`N` = 3, 4, or 5 tiers) and Mermaid `classDef` color legend always match the real code.
 - Maintain `CHEATSHEET.md` with a 45-second screen-share opening hook, quick-recall module & terminology table, architectural trade-off defenses, and 12 Principal AI Architect & Security interview Q&As grounded in the codebase.
+- Author `docs/MANUAL_TESTING_GUIDE.md` grounded in shipped `src/` schemas, CLI flags, HTTP endpoints, and `samples/` fixtures, with copy-pasteable Windows PowerShell & POSIX Bash commands, concrete sample JSON payloads, and CI-safe placeholder secrets (`local-demo-key`, `local-demo-secret`).
 
 ## 4. Mandatory Phase Token Logging & 5-Part Fresh-Session Handoff Protocol
 At the end of every phase, update `PROJECT_MAP.md` and `AUDIT_REMEDIATION_LOG.md` (including **Section 3: Build Token & Cost FinOps Ledger** with measured or `[Est. chars//4]` tokens and the updated **Cumulative Total** row), and output a copy-pasteable 5-Part Handoff Prompt:
