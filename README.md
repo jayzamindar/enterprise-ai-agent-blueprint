@@ -136,6 +136,8 @@ This template repository is 100% parameter-driven using universal double-brace `
 
 A zero-dependency, production-grade Python 3.13+ standard library bootstrapper is built directly into [`init_project.py`](init_project.py) to automate the entire cloning and customization lifecycle.
 
+> **100% Universal Project Applicability:** While `init_project.py` provides `--orchestrator` presets for `orchestrated`, `rag-mcp`, and `zero-bloat`, this master blueprint is **100% universal** and can bootstrap any Python/AI backend, microservice, data pipeline, or agentic system.
+
 ### 1. Turnkey Production Bootstrapping (Recommended)
 Clone, reconfigure, scaffold starter directories, initialize Git repository, and verify zero residual strings in a single command:
 

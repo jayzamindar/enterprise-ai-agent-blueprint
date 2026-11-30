@@ -99,6 +99,8 @@ sequenceDiagram
 
 ## 2. Key Architectural Highlights
 
+<!-- Mandatory Inventory Rule: Explicitly highlight the concrete AI frameworks, orchestration libraries, vector stores, databases, and observability tools actually installed in pyproject.toml and imported in src/. Never list any tool not used in the repository. -->
+
 - **Zero-Hallucination Execution:** LLMs propose structured intent; `GuardrailEngine` validates against the strict `ActionType` Enum and deterministically overwrites all executable payloads.
 - **3-Tier Evaluation Uptime:** Seamless fallback from Primary Gemini (`thinkingBudget=2048`, max `{{MAX_OUTPUT_TOKENS}}` output tokens) → Secondary OpenRouter → Tertiary offline Deterministic Heuristics.
 - **Cryptographic Tamper-Evidence:** Canonical JSON serialization (`sort_keys=True, separators=(',', ':')`) sealed with `PLAN_SIGNING_SECRET` HMAC-SHA256 and `<=300s` anti-replay TTL.
@@ -108,13 +110,15 @@ sequenceDiagram
 
 ## 3. Tech Stack & Rationale
 
-| Layer | Technology | Architectural Rationale |
+<!-- Mandatory Inventory Rule: List every concrete AI framework, orchestration library, vector store, database, and observability tool actually installed in pyproject.toml and imported in src/ (e.g., LangGraph, LangChain, LangSmith, CrewAI, AutoGen, Google ADK, MCP SDK, PostgreSQL + pgvector, Pinecone, Chroma, FAISS, OpenTelemetry), explaining why each was chosen over alternatives. Strictly forbid listing unused tools. -->
+
+| Layer | Technology (Verified in `pyproject.toml` & `src/`) | Architectural Rationale (Why Chosen Over Alternatives) |
 | :--- | :--- | :--- |
 | **Runtime** | Python 3.13+ (`python:3.13-slim`) | Modern typing, `asyncio` performance, minimal non-root container footprint |
 | **Validation** | Pydantic v2 (`extra="forbid", frozen=True`) | Immutable data contracts and strict JSON Schema generation |
 | **AI Orchestration** | {{ORCHESTRATION_POLICY}} | Typed multi-tier reasoning with cost and RAM circuit breakers |
 | **API & MCP** | FastAPI + Uvicorn + Starlette SSE + `stdio` | Dual-transport MCP (`{{MCP_URI_PREFIX}}://`) with streaming 10MB body guard |
-| **Persistence** | SQLite WAL + `filelock` + JSONL | Zero-infrastructure ACID audit ledger with non-blocking MVCC reads |
+| **Persistence / Vector** | SQLite WAL + `filelock` + JSONL | Zero-infrastructure ACID audit ledger with non-blocking MVCC reads |
 | **Observability** | OpenTelemetry API/SDK + JSON logs | Vendor-neutral tracing, metrics, and secret-scrubbed access logs |
 | **Quality Gates** | `ruff`, `mypy`, `pytest-cov`, `pytest-timeout` | Enforces $\ge 90\%$ coverage, strict typing, and deadlock prevention |
 
