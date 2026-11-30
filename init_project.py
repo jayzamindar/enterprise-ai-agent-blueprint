@@ -608,7 +608,27 @@ def reconfigure_audit_remediation_log(file_path: Path, config: ProjectConfig, so
             f"| {today_str} / `v1.0.0` | Phase 0.0 (Project Initialized) | "
             f"Initialized project governance suite from universal template for `{config.project_id}`. | "
             "`GEMINI.md`, `Enterprise_Blueprint.md`, `README.md` | "
-            "Master constitutional invariants, 12-phase roadmap, and remediation ledger seeded; ready for Phase 0.1 Forensic Audit. |\n"
+            "Master constitutional invariants, 12-phase roadmap, and remediation ledger seeded; ready for Phase -1 & Phase 0.1. |\n\n"
+            "---\n\n"
+            "## 3. Build Token & Cost FinOps Ledger\n\n"
+            "> **Protocol:** Populated upfront in **Phase -1** after confirming active coding model(s) and per-1M input/output token rates (`[User-Confirmed Rate]` or `[Estimated Planning Rate]`). Updated at the end of every phase alongside the 5-Part Fresh-Session Handoff Block using exact IDE/API dashboard numbers or deterministic `chars // 4` file-I/O measurements (`[Est. chars//4]`), and finalized in **Phase 12.5** (*Initial Estimate vs. Final Cumulative Tokens & USD Cost*).\n\n"
+            "| Phase | Active Model | Est. Input Tokens | Est. Output Tokens | Actual/Measured Tokens | Rate ($/1M In / Out) | Est. Cost (USD) | Actual Cost (USD) | Source (Measured vs. Est.) |\n"
+            "|---|---|---|---|---|---|---|---|---|\n"
+            "| Phase -1 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 0 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 1 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 2 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 3 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 4 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 5 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 6 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 7 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 8 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 9 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 10 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 11 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| Phase 12 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |\n"
+            "| **Cumulative Total** | **All Phases** | **0** | **0** | **0** | **—** | **$0.00** | **$0.00** | **Initial Est. vs. Final Actual** |\n"
         )
         text = before_sec2 + clean_sec2_table
 
@@ -616,7 +636,7 @@ def reconfigure_audit_remediation_log(file_path: Path, config: ProjectConfig, so
         file_path.write_text(text, encoding="utf-8")
 
     action_label = "[DRY-RUN] Previewed" if config.dry_run else "Reconfigured"
-    return replacements + 1, f"{action_label} {file_path.name} (Section 2 reset to baseline initialization entry)", text
+    return replacements + 1, f"{action_label} {file_path.name} (Section 2 reset; Section 3 FinOps ledger initialized)", text
 
 
 def reconfigure_project_map(file_path: Path, config: ProjectConfig, source_path: Path) -> tuple[int, str, str]:

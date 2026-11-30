@@ -39,3 +39,28 @@ This document serves as the standardized, permanent audit and remediation ledger
 | 2026-11-22 / `v1.1.1` | Phase 0.0 (Adversarial Grill-Me Audit) | Executed comprehensive adversarial Grill-Me audit across all 8 repository files: verified zero token drift, reinforced cross-platform environment copy commands (`Copy-Item` / `cp`), verified relative markdown links, confirmed zero project-specific leakage, and registered new loopholes. | `README.md`, `Enterprise_Blueprint.md`, `Blueprint_Debug_Log.md`, `AUDIT_REMEDIATION_LOG.md` | `GEM-LH-032`, `EBP-LH-034`, Dry-Run Verification Passed |
 | 2026-11-22 / `v1.1.2` | Orchestration & Framework Universality | Made `orchestrated` the default profile and added dedicated `rag-mcp` profile supporting LangChain, LangGraph, LlamaIndex, CrewAI, AutoGen, Google ADK, vector stores (pgvector/FAISS/Chroma), and direct typed SDKs with Pydantic v2 validation (`extra='forbid', frozen=True`) and deterministic GuardrailEngine wrappers; synchronized governance suite and CLI references. | `init_project.py`, `README.md`, `GEMINI.md`, `Enterprise_Blueprint.md`, `PROJECT_MAP.md`, `AUDIT_REMEDIATION_LOG.md` | Dry-run verification test passed |
 | 2026-11-29 / `v1.2.0` | Phase -1 (Architect PLAN Mode, Handoffs & Visual Standard) | Upgraded template to 100% model-agnostic self-bootstrapping standard: added mandatory **Phase -1 Interactive Architect PLAN Mode & Domain Bootstrapper** (gap analysis, clarifying questions, tech-stack trade-offs, and automatic `[DOMAIN REFERENCE]` adaptation), standardized the **5-Part Fresh-Session Handoff Prompt**, created `README_TEMPLATE.md` with sequential `0., 1., 2., 3...` Mermaid numbering and `CHEATSHEET.md` interview standard, added `CLAUDE.md` and `.cursorrules` entrypoints, and upgraded `init_project.py` with `--domain-brief` and full template cloning. | `GEMINI.md`, `Enterprise_Blueprint.md`, `README_TEMPLATE.md`, `CLAUDE.md`, `.cursorrules`, `init_project.py`, `README.md`, `PROJECT_MAP.md`, `AUDIT_REMEDIATION_LOG.md` | `py_compile`, `--help`, and `--dry-run` verification passed |
+| 2026-11-30 / `v1.3.0` | Phase -1, 8, 12.5 / Smart Build FinOps Ledger | Added **Smart Model-Aware Build Token & Cost Estimation + Phase-by-Phase Tracking**: Phase -1 active coding model selection, per-1M pricing confirmation (`[User-Confirmed Rate]` / `[Estimated Planning Rate]`), upfront `Phase -1`–`Phase 12` budget table, end-of-phase token logging (`[Est. chars//4]` or IDE/API dashboard), Phase 12.5 final summary sync, and `init_project.py` Section 3 scaffolding. | `GEMINI.md`, `Enterprise_Blueprint.md`, `CLAUDE.md`, `.cursorrules`, `init_project.py`, `AUDIT_REMEDIATION_LOG.md`, `README.md` | `py_compile`, `--dry-run`, and link/token audit passed |
+
+---
+
+## 3. Build Token & Cost FinOps Ledger
+
+> **Protocol:** Populated upfront in **Phase -1** after confirming active coding model(s) and per-1M input/output token rates (`[User-Confirmed Rate]` or `[Estimated Planning Rate]`). Updated at the end of every phase alongside the 5-Part Fresh-Session Handoff Block using exact IDE/API dashboard numbers or deterministic `chars // 4` file-I/O measurements (`[Est. chars//4]`), and finalized in **Phase 12.5** (*Initial Estimate vs. Final Cumulative Tokens & USD Cost*).
+
+| Phase | Active Model | Est. Input Tokens | Est. Output Tokens | Actual/Measured Tokens | Rate ($/1M In / Out) | Est. Cost (USD) | Actual Cost (USD) | Source (Measured vs. Est.) |
+|---|---|---|---|---|---|---|---|---|
+| Phase -1 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 0 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 1 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 2 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 3 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 4 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 5 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 6 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 7 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 8 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 9 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 10 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 11 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| Phase 12 | _Pending Phase -1_ | 0 | 0 | — | — | $0.00 | — | `[Pending]` |
+| **Cumulative Total** | **All Phases** | **0** | **0** | **0** | **—** | **$0.00** | **$0.00** | **Initial Est. vs. Final Actual** |

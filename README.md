@@ -130,6 +130,12 @@ This template repository is 100% parameter-driven using universal double-brace `
 | `{{ORCHESTRATION_POLICY}}` | AI framework governance clause (`orchestrated` multi-agent/RAG/MCP vs. `rag-mcp` vs. `zero-bloat` direct SDK) | Governed universal framework allowance (LangChain, LangGraph, LlamaIndex, CrewAI, AutoGen, Google ADK, direct SDKs) or zero-bloat standard | [`GEMINI.md`](GEMINI.md), [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md) |
 | `{{CLOUD_DEPLOYMENT_GUIDE}}` | Target cloud deployment runbook filename (`AWS_Deployment_Guide.md`, `Azure_Deployment_Guide.md`, `Cloud_Deployment_Guide.md`) | `AWS_Deployment_Guide.md`, `Cloud_Deployment_Guide.md` | [`GEMINI.md`](GEMINI.md), [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md) |
 
+### Smart Build Token & Cost FinOps Ledger
+
+Every bootstrapped project initializes **Section 3: Build Token & Cost FinOps Ledger** inside [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md):
+- **Phase -1 Upfront Budget:** Before writing code, the agent confirms your active coding model(s) and per-1M input/output token pricing (`[User-Confirmed Rate]` or `[Estimated Planning Rate]`) and emits a phase-by-phase token/cost budget (`Phase -1` through `Phase 12`).
+- **Phase-by-Phase Tracking & Release Summary:** At the end of each phase (alongside the 5-Part Fresh-Session Handoff Block), the agent logs actual IDE/API token counts or deterministic `chars // 4` measurements (`[Est. chars//4]`), updates the **Cumulative Total**, and finalizes the *Initial Estimate vs. Final Cumulative* tally in **Phase 12.5** (`Blueprint_Production_Readiness_Report.md` and `CHEATSHEET.md`).
+
 ---
 
 ## 3. Quick-Start: Automated Bootstrapper (`init_project.py`)
