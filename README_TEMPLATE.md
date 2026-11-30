@@ -95,6 +95,43 @@ sequenceDiagram
     Ledger-->>Client: 7. Return sealed plan + audit receipt
 ```
 
+### 1f. Architecture & Agent Execution Graph Walkthrough (Color-Coded N-Tier HITL Governance)
+
+<!-- Adaptive N-Tier Governance Instruction: Before finalizing README.md, the AI agent MUST inspect src/{{PACKAGE_NAME}}/ (specifically models/, guardrails/risk_scorer.py, guardrails/quarantine.py, and any multi-agent graph or MCP orchestrator) to dynamically determine the exact number of governance/execution tiers (N = 3, 4, or 5 tiers) required by the domain. Never blindly hardcode a fixed tier count if the domain defines 4 or 5 distinct risk/approval paths. Update the Mermaid flowchart nodes, classDef legend, and Tier-by-Tier Governance Matrix Table below so N and every ActionType/risk threshold match the real shipped code. -->
+
+```mermaid
+flowchart TD
+    N0["0. Ingress & Perimeter Gate<br/>(Auth, 10MB Cap, NFKC, Idempotency)"] --> N1["1. Multi-Tier Reasoner & Context Graph<br/>(Gemini -> OpenRouter -> Heuristics)"]
+    N1 --> N2{"2. GuardrailEngine Risk &<br/>ActionType Enum Classifier"}
+    N2 -->|"Tier 1: Risk 1 (Low / Read-Only)"| T1["3. Tier 1: Auto-Approved Execution<br/>(Deterministic Overwrite + HMAC Seal)"]
+    N2 -->|"Tier 2: Risk 2 (Bounded / Reversible)"| T2["4. Tier 2: Automated Policy & Math Gate<br/>(Safety Floors + Deterministic Rollback)"]
+    N2 -->|"Tier 3+: Risk 3-4 (High Impact / Mitigated)"| T3["5. Tier 3+: Human-in-the-Loop Sign-Off<br/>(HITL Approval Token + <=300s TTL)"]
+    N2 -->|"Fail-Closed: Invalid Enum / Risk 5 / Unmitigated"| T4["6. Fail-Closed Quarantine / Hard Reject<br/>(quarantined=True, Zero Execution)"]
+    T1 --> N7["7. SQLite WAL Ledger & OTel Audit Trail<br/>(Per-Op FileLock + JSONL Receipt)"]
+    T2 --> N7
+    T3 --> N7
+    T4 --> N7
+
+    classDef ingress fill:#263238,stroke:#90a4ae,stroke-width:2px,color:#ffffff;
+    classDef tier1 fill:#1b5e20,stroke:#66bb6a,stroke-width:2px,color:#ffffff;
+    classDef tier2 fill:#0d47a1,stroke:#42a5f5,stroke-width:2px,color:#ffffff;
+    classDef tier3 fill:#e65100,stroke:#ffa726,stroke-width:2px,color:#ffffff;
+    classDef tier4 fill:#b71c1c,stroke:#ef5350,stroke-width:2px,color:#ffffff;
+
+    class N0,N1,N2,N7 ingress;
+    class T1 tier1;
+    class T2 tier2;
+    class T3 tier3;
+    class T4 tier4;
+```
+
+| Governance Tier | Color Legend | Trigger Condition (`src/{{PACKAGE_NAME}}/`) | Automated vs. Human Gate | Audit Trail & Persistence |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 1: Auto-Approved** | Green (`#1b5e20`) | Valid `ActionType` Enum, Safety Risk Score `1`, read-only or zero-blast-radius intent | **100% Automated** — Deterministic payload overwrite & canonical HMAC-SHA256 seal | Sealed plan + OTel span written to SQLite WAL ledger |
+| **Tier 2: Policy & Math Gate** | Blue (`#0d47a1`) | Valid `ActionType` Enum, Safety Risk Score `2`, reversible mutation passing domain safety floors | **Automated Policy Gate** — Verified against heuristic thresholds & deterministic rollback | Signed plan (`<=300s` TTL) + rollback script persisted |
+| **Tier 3+: HITL Sign-Off** | Amber (`#e65100`) | Safety Risk Score `3–4` (or domain-specific N-tier escalation) with validated mitigation & rollback | **Human-in-the-Loop (HITL)** — Blocks execution until operator approval & anti-replay nonce check | Pending/approved HITL state + operator identity logged |
+| **Fail-Closed Quarantine** | Red (`#b71c1c`) | Unlisted `ActionType` Enum, Risk Score `5`, missing mitigation/rollback, or `CatalogNotFoundError` | **Hard Rejection** — `quarantined=True`, zero command execution, fail-closed response | Quarantine reason code + raw proposal sealed in ledger |
+
 ---
 
 ## 2. Key Architectural Highlights
