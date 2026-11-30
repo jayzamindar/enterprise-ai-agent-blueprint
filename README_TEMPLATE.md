@@ -132,6 +132,13 @@ flowchart TD
 | **Tier 3+: HITL Sign-Off** | Amber (`#e65100`) | Safety Risk Score `3–4` (or domain-specific N-tier escalation) with validated mitigation & rollback | **Human-in-the-Loop (HITL)** — Blocks execution until operator approval & anti-replay nonce check | Pending/approved HITL state + operator identity logged |
 | **Fail-Closed Quarantine** | Red (`#b71c1c`) | Unlisted `ActionType` Enum, Risk Score `5`, missing mitigation/rollback, or `CatalogNotFoundError` | **Hard Rejection** — `quarantined=True`, zero command execution, fail-closed response | Quarantine reason code + raw proposal sealed in ledger |
 
+> **Semantic Color-Harmony Guardrail (Traffic-Light Override Rule):**
+> Preserve the default 4-tier palette above (`#1b5e20` Green, `#0d47a1` Blue, `#e65100` Amber, `#b71c1c` Red) for numeric/policy tiers. However, whenever a domain's governance tiers explicitly use Traffic-Light color names (`GREEN` / `YELLOW` / `RED` + `QUARANTINE`), the Mermaid `classDef` fills **MUST** match the named color 1:1—never rendering a `YELLOW` label in Blue or a `RED` label in Orange:
+> - `classDef tier1Green fill:#1b5e20,stroke:#4caf50,color:#ffffff;`
+> - `classDef tier2Yellow fill:#b26a00,stroke:#fbc02d,color:#ffffff;`
+> - `classDef tier3Red fill:#c62828,stroke:#ef5350,color:#ffffff;`
+> - `classDef quarantine fill:#4a0007,stroke:#d32f2f,color:#ffffff;`
+
 ---
 
 ## 2. Key Architectural Highlights
