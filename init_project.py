@@ -147,6 +147,7 @@ class ProjectConfig:
     target_dir: Path
     dry_run: bool
     force: bool
+    retrofit: bool
     git_init: bool
     scaffold_dirs: bool
     domain_brief: bool
@@ -232,6 +233,11 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
     parser = argparse.ArgumentParser(
         description="Scaffold and clone the Universal Master Governance Framework for a new enterprise project.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "1-Command PowerShell Bootstrapper (from parent folder):\n"
+            "  gh repo create jayzamindar/<new-repo> --template jayzamindar/enterprise-ai-agent-blueprint "
+            '--private --clone; Set-Location <new-repo>; .\\bootstrap.ps1 -ProjectId "<new-repo>"'
+        ),
     )
     parser.add_argument("--project-id", type=str, help="Kebab-case project ID (e.g. 'healthcare-claims-sentinel')")
     parser.add_argument("--package-name", type=str, help="Python package name (e.g. 'healthcare_claims_sentinel')")
@@ -265,6 +271,14 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         "--dry-run", action="store_true", help="Preview all transformations and replacements without writing to disk"
     )
     parser.add_argument("--force", action="store_true", help="Allow in-place modification of existing repository")
+    parser.add_argument(
+        "--retrofit",
+        action="store_true",
+        help=(
+            "Non-destructive brownfield retrofit mode: preserves existing src/, tests/, pyproject.toml, "
+            "README.md, [x] checklist progress, and historical ledger entries while adding/updating governance files"
+        ),
+    )
     parser.add_argument(
         "--git-init",
         action="store_true",
@@ -389,6 +403,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         target_dir=target_path,
         dry_run=args.dry_run,
         force=args.force,
+        retrofit=args.retrofit,
         git_init=git_init,
         scaffold_dirs=scaffold_dirs,
         domain_brief=args.domain_brief,
@@ -403,7 +418,9 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
     )
 
 
-def clone_governance_files(source_root: Path, target_dir: Path, dry_run: bool) -> list[str]:
+def clone_governance_files(
+    source_root: Path, target_dir: Path, dry_run: bool, retrofit: bool = False
+) -> list[str]:
     """Clone master governance documents and blueprint files to target directory."""
     actions: list[str] = []
 
@@ -423,24 +440,54 @@ def clone_governance_files(source_root: Path, target_dir: Path, dry_run: bool) -
         "AUDIT_REMEDIATION_LOG.md",
         "README.md",
         "README_TEMPLATE.md",
+        "CHEATSHEET_TEMPLATE.md",
         "CLAUDE.md",
         ".cursorrules",
         "init_project.py",
     ]
-    if (source_root / "PROJECT_MAP.md").exists():
-        core_files.append("PROJECT_MAP.md")
-    if (source_root / ".gitignore").exists():
-        core_files.append(".gitignore")
-    if (source_root / "modular_prompt.md").exists():
-        core_files.append("modular_prompt.md")
+    optional_files = [
+        "PROJECT_MAP.md",
+        ".gitignore",
+        "modular_prompt.md",
+        ".pre-commit-config.yaml",
+        "QUICKSTART_INSTRUCTIONS.md",
+        "bootstrap.ps1",
+        "bootstrap.sh",
+        "evals/golden_cases.json",
+    ]
+    for opt_file in optional_files:
+        if (source_root / opt_file).exists():
+            core_files.append(opt_file)
+
+    preserved_in_retrofit = {
+        "Enterprise_Blueprint.md",
+        "Blueprint_Debug_Log.md",
+        "AUDIT_REMEDIATION_LOG.md",
+        "PROJECT_MAP.md",
+    }
 
     for f_name in core_files:
         src = source_root / f_name
         dst = target_dir / f_name
-        if src.exists():
-            actions.append(f"Copy: {f_name} -> {dst}")
+        if not src.exists():
+            continue
+
+        if retrofit and f_name == "README.md" and dst.exists():
+            template_dst = target_dir / "README_TEMPLATE.md"
+            actions.append("Preserved existing README.md; updated README_TEMPLATE.md")
             if not dry_run:
-                shutil.copy2(src, dst)
+                template_dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, template_dst)
+            continue
+
+        if retrofit and f_name in preserved_in_retrofit and dst.exists():
+            actions.append(f"Preserved existing {f_name} for non-destructive retrofit")
+            continue
+
+        actions.append(f"Copy: {f_name} -> {dst}")
+        if not dry_run:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
 
     return actions
 
@@ -510,31 +557,51 @@ def reconfigure_gemini_md(file_path: Path, config: ProjectConfig, source_path: P
 
 
 def reconfigure_blueprint_md(file_path: Path, config: ProjectConfig, source_path: Path) -> tuple[int, str, str]:
-    """Reconfigure Enterprise_Blueprint.md, reset checklist boxes, and update paths."""
-    read_path = source_path if source_path.exists() else file_path
+    """Reconfigure Enterprise_Blueprint.md, reset checklist boxes (unless --retrofit), and update paths."""
+    read_path = file_path if (config.retrofit and file_path.exists()) else (source_path if source_path.exists() else file_path)
     if not read_path.exists():
         return 0, f"File not found: {read_path}", ""
 
     text = read_path.read_text(encoding="utf-8")
     text, replacements = replace_placeholder_tokens(text, config)
 
-    # Reset checklist checkboxes [x] -> [ ]
-    text, checkbox_matches = re.subn(r"- \[x\]", "- [ ]", text)
-    replacements += checkbox_matches
+    checkbox_matches = 0
+    if not config.retrofit:
+        # Reset checklist checkboxes [x] -> [ ]
+        text, checkbox_matches = re.subn(r"- \[x\]", "- [ ]", text)
+        replacements += checkbox_matches
 
     if not config.dry_run:
         file_path.write_text(text, encoding="utf-8")
 
     action_label = "[DRY-RUN] Previewed" if config.dry_run else "Reconfigured"
+    if config.retrofit:
+        detail = f"{replacements} replacements; preserved [x] checklist progress"
+    else:
+        detail = f"{replacements} replacements; {checkbox_matches} tasks reset"
     return (
         replacements,
-        f"{action_label} {file_path.name} ({replacements} replacements; {checkbox_matches} tasks reset)",
+        f"{action_label} {file_path.name} ({detail})",
         text,
     )
 
 
 def reconfigure_readme(file_path: Path, config: ProjectConfig, source_path: Path) -> tuple[int, str, str]:
-    """Reconfigure README.md with new project details."""
+    """Reconfigure README.md with new project details (preserving existing README.md in --retrofit)."""
+    if config.retrofit and file_path.name == "README.md" and file_path.exists():
+        read_path = source_path if source_path.exists() else file_path
+        text = read_path.read_text(encoding="utf-8")
+        text, replacements = replace_placeholder_tokens(text, config)
+        out_path = file_path.parent / "README_TEMPLATE.md"
+        if not config.dry_run:
+            out_path.write_text(text, encoding="utf-8")
+        prefix = "[DRY-RUN] " if config.dry_run else ""
+        return (
+            replacements,
+            f"{prefix}Preserved existing README.md; updated README_TEMPLATE.md ({replacements} replacements)",
+            text,
+        )
+
     read_path = source_path if source_path.exists() else file_path
     if not read_path.exists():
         return 0, f"File not found: {read_path}", ""
@@ -549,9 +616,22 @@ def reconfigure_readme(file_path: Path, config: ProjectConfig, source_path: Path
     return replacements, f"{action_label} {file_path.name} ({replacements} replacements)", text
 
 
+def _append_markdown_table_row(section_body: str, new_row: str) -> str:
+    """Append a markdown table row after the last '|' row inside a section body."""
+    lines = section_body.splitlines()
+    last_table_idx = -1
+    for idx, line in enumerate(lines):
+        if line.lstrip().startswith("|"):
+            last_table_idx = idx
+    if last_table_idx >= 0:
+        lines.insert(last_table_idx + 1, new_row)
+        return "\n".join(lines)
+    return section_body.rstrip() + "\n" + new_row + "\n"
+
+
 def reconfigure_debug_log(file_path: Path, config: ProjectConfig, source_path: Path) -> tuple[int, str, str]:
-    """Reset Section 2 incident log while permanently preserving Section 3 historical loopholes."""
-    read_path = source_path if source_path.exists() else file_path
+    """Reset Section 2 incident log (or append in --retrofit) while preserving Section 3 historical loopholes."""
+    read_path = file_path if (config.retrofit and file_path.exists()) else (source_path if source_path.exists() else file_path)
     if not read_path.exists():
         return 0, f"File not found: {read_path}", ""
 
@@ -562,6 +642,35 @@ def reconfigure_debug_log(file_path: Path, config: ProjectConfig, source_path: P
     # Locate Section 2 boundary
     sec2_header = "## 2. Structured Incident & Debugging Log"
     sec3_header = "## 3. Historical Architectural Delta & Forensic Loophole Registry"
+
+    if config.retrofit:
+        retrofit_marker = f"Retrofitted project governance suite for `{config.project_id}`"
+        retrofit_row = (
+            f"| {today_str} / Phase 0.0 (Brownfield Retrofit) | `GEMINI.md`, `Enterprise_Blueprint.md` | "
+            f"{retrofit_marker} via `init_project.py --retrofit`. | "
+            "Non-destructive brownfield governance retrofit. | "
+            "Existing `src/`, `tests/`, `README.md`, and historical logs preserved; ready for `CR-GUARD` / Phase -1. |"
+        )
+        if retrofit_marker not in text and sec2_header in text:
+            if sec3_header in text:
+                before_sec2, rest = text.split(sec2_header, 1)
+                sec2_body, after_sec3 = rest.split(sec3_header, 1)
+                sec2_body = _append_markdown_table_row(sec2_body, retrofit_row)
+                text = before_sec2 + sec2_header + sec2_body + sec3_header + after_sec3
+            else:
+                before_sec2, sec2_body = text.split(sec2_header, 1)
+                sec2_body = _append_markdown_table_row(sec2_body, retrofit_row)
+                text = before_sec2 + sec2_header + sec2_body
+
+        if not config.dry_run:
+            file_path.write_text(text, encoding="utf-8")
+
+        action_label = "[DRY-RUN] Previewed" if config.dry_run else "Reconfigured"
+        return (
+            replacements + 1,
+            f"{action_label} {file_path.name} (Retrofit: preserved Section 2 & Section 3 history)",
+            text,
+        )
 
     if sec2_header in text and sec3_header in text:
         before_sec2 = text.split(sec2_header)[0]
@@ -589,8 +698,8 @@ def reconfigure_debug_log(file_path: Path, config: ProjectConfig, source_path: P
 
 
 def reconfigure_audit_remediation_log(file_path: Path, config: ProjectConfig, source_path: Path) -> tuple[int, str, str]:
-    """Reset Section 2 feature/remediation log to a clean baseline initialization entry."""
-    read_path = source_path if source_path.exists() else file_path
+    """Reset Section 2 feature/remediation log (or append in --retrofit preserving Section 2 & 3)."""
+    read_path = file_path if (config.retrofit and file_path.exists()) else (source_path if source_path.exists() else file_path)
     if not read_path.exists():
         return 0, f"File not found: {read_path}", ""
 
@@ -599,6 +708,37 @@ def reconfigure_audit_remediation_log(file_path: Path, config: ProjectConfig, so
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     sec2_header = "## 2. Chronological Feature & Remediation Ledger"
+    sec3_header = "## 3. Build Token & Cost FinOps Ledger"
+
+    if config.retrofit:
+        retrofit_marker = f"Retrofitted project governance suite for `{config.project_id}`"
+        retrofit_row = (
+            f"| {today_str} / `v1.4.0` | Phase 0.0 (Brownfield Retrofit) | "
+            f"{retrofit_marker} via `init_project.py --retrofit`. | "
+            "`GEMINI.md`, `Enterprise_Blueprint.md`, `README_TEMPLATE.md` | "
+            "Preserved existing `src/`, `tests/`, `README.md`, and historical Section 2/3 ledgers. |"
+        )
+        if retrofit_marker not in text and sec2_header in text:
+            if sec3_header in text:
+                before_sec2, rest = text.split(sec2_header, 1)
+                sec2_body, after_sec3 = rest.split(sec3_header, 1)
+                sec2_body = _append_markdown_table_row(sec2_body, retrofit_row)
+                text = before_sec2 + sec2_header + sec2_body + sec3_header + after_sec3
+            else:
+                before_sec2, sec2_body = text.split(sec2_header, 1)
+                sec2_body = _append_markdown_table_row(sec2_body, retrofit_row)
+                text = before_sec2 + sec2_header + sec2_body
+
+        if not config.dry_run:
+            file_path.write_text(text, encoding="utf-8")
+
+        action_label = "[DRY-RUN] Previewed" if config.dry_run else "Reconfigured"
+        return (
+            replacements + 1,
+            f"{action_label} {file_path.name} (Retrofit: preserved Section 2 & Section 3 ledgers)",
+            text,
+        )
+
     if sec2_header in text:
         before_sec2 = text.split(sec2_header)[0]
         clean_sec2_table = (
@@ -640,7 +780,23 @@ def reconfigure_audit_remediation_log(file_path: Path, config: ProjectConfig, so
 
 
 def reconfigure_project_map(file_path: Path, config: ProjectConfig, source_path: Path) -> tuple[int, str, str]:
-    """Reconfigure PROJECT_MAP.md with new project details if present."""
+    """Reconfigure PROJECT_MAP.md with new project details if present (preserving existing in --retrofit)."""
+    read_path = file_path if (config.retrofit and file_path.exists()) else (source_path if source_path.exists() else file_path)
+    if not read_path.exists():
+        return 0, f"File not found: {read_path}", ""
+
+    text = read_path.read_text(encoding="utf-8")
+    text, replacements = replace_placeholder_tokens(text, config)
+
+    if not config.dry_run:
+        file_path.write_text(text, encoding="utf-8")
+
+    action_label = "[DRY-RUN] Previewed" if config.dry_run else "Reconfigured"
+    return replacements, f"{action_label} {file_path.name} ({replacements} replacements)", text
+
+
+def reconfigure_text_file(file_path: Path, config: ProjectConfig, source_path: Path) -> tuple[int, str, str]:
+    """Reconfigure a generic text, JSON, or Markdown file by replacing {{...}} tokens."""
     read_path = source_path if source_path.exists() else file_path
     if not read_path.exists():
         return 0, f"File not found: {read_path}", ""
@@ -649,6 +805,7 @@ def reconfigure_project_map(file_path: Path, config: ProjectConfig, source_path:
     text, replacements = replace_placeholder_tokens(text, config)
 
     if not config.dry_run:
+        file_path.parent.mkdir(parents=True, exist_ok=True)
         file_path.write_text(text, encoding="utf-8")
 
     action_label = "[DRY-RUN] Previewed" if config.dry_run else "Reconfigured"
@@ -669,6 +826,38 @@ def reconfigure_modular_prompt(file_path: Path, config: ProjectConfig, source_pa
 
     action_label = "[DRY-RUN] Previewed" if config.dry_run else "Reconfigured"
     return replacements, f"{action_label} {file_path.name} ({replacements} replacements)", text
+
+
+def promote_template_docs(config: ProjectConfig, repo_root: Path) -> list[str]:
+    """Promote rendered *_TEMPLATE.md files into README.md and CHEATSHEET.md for fresh child repos."""
+    actions: list[str] = []
+    if config.retrofit:
+        actions.append("Retained existing README.md / CHEATSHEET.md and *_TEMPLATE.md (--retrofit mode)")
+        return actions
+
+    if config.dry_run:
+        actions.append(
+            "[DRY-RUN] Would promote README_TEMPLATE.md -> README.md and CHEATSHEET_TEMPLATE.md -> CHEATSHEET.md (removing *_TEMPLATE.md)"
+        )
+        return actions
+
+    if config.target_dir == repo_root and not config.force:
+        return actions
+
+    promotions = (
+        ("README_TEMPLATE.md", "README.md"),
+        ("CHEATSHEET_TEMPLATE.md", "CHEATSHEET.md"),
+    )
+    for src_name, dst_name in promotions:
+        src_path = config.target_dir / src_name
+        dst_path = config.target_dir / dst_name
+        if src_path.exists():
+            content = src_path.read_text(encoding="utf-8")
+            dst_path.write_text(content, encoding="utf-8")
+            src_path.unlink()
+            actions.append(f"Promoted {src_name} -> {dst_name} (removed {src_name})")
+
+    return actions
 
 
 def purge_old_audit_reports(target_dir: Path, dry_run: bool) -> list[str]:
@@ -850,17 +1039,49 @@ def initialize_git_repository(config: ProjectConfig) -> list[str]:
         git_dir = config.target_dir / ".git"
         if not git_dir.exists():
             init_cmd = [git_bin, "init", "-b", "main"]
-            res = subprocess.run(init_cmd, cwd=config.target_dir, capture_output=True, text=True, check=False)
+            res = subprocess.run(
+                init_cmd,
+                cwd=config.target_dir,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
             if res.returncode != 0:
                 # Fallback for legacy git versions lacking -b
-                subprocess.run([git_bin, "init"], cwd=config.target_dir, capture_output=True, text=True, check=False)
-                subprocess.run([git_bin, "checkout", "-b", "main"], cwd=config.target_dir, capture_output=True, text=True, check=False)
+                subprocess.run(
+                    [git_bin, "init"],
+                    cwd=config.target_dir,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    check=False,
+                )
+                subprocess.run(
+                    [git_bin, "checkout", "-b", "main"],
+                    cwd=config.target_dir,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    check=False,
+                )
             actions.append("Initialized Git repository on branch 'main'")
         else:
             actions.append("Existing Git repository detected; retaining active history")
 
         # 4. Stage files
-        add_res = subprocess.run([git_bin, "add", "."], cwd=config.target_dir, capture_output=True, text=True, check=False)
+        add_res = subprocess.run(
+            [git_bin, "add", "."],
+            cwd=config.target_dir,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
         if add_res.returncode == 0:
             actions.append("Staged initial governance and configuration files (git add .)")
         else:
@@ -933,6 +1154,7 @@ def main() -> None:
     print(f"  Target Destination Path: {config.target_dir}")
     print(f"  Initialize Git Repo:     {'Yes (branch: main)' if config.git_init else 'No'}")
     print(f"  Scaffold Skeleton Dirs:  {'Yes (src/, tests/, docs/, prompts/)' if config.scaffold_dirs else 'No'}")
+    print(f"  Retrofit Mode:           {'Yes (non-destructive brownfield)' if config.retrofit else 'No'}")
     print(f"  Execution Mode:          {'[DRY-RUN PREVIEW]' if config.dry_run else '[LIVE APPLICATION]'}")
     print("-----------------------------------------------------------------\n")
 
@@ -943,7 +1165,7 @@ def main() -> None:
         sys.exit(1)
 
     # 1. Clone files if destination is different
-    clone_actions = clone_governance_files(repo_root, config.target_dir, config.dry_run)
+    clone_actions = clone_governance_files(repo_root, config.target_dir, config.dry_run, retrofit=config.retrofit)
     for act in clone_actions:
         print(f"  [+] {act}")
 
@@ -973,16 +1195,22 @@ def main() -> None:
     if (repo_root / "modular_prompt.md").exists():
         targets.append((reconfigure_modular_prompt, modular_prompt_file, repo_root / "modular_prompt.md"))
 
-    for extra_template in ("README_TEMPLATE.md", "CLAUDE.md", ".cursorrules"):
+    for extra_template in ("README_TEMPLATE.md", "CHEATSHEET_TEMPLATE.md", "CLAUDE.md", ".cursorrules"):
         src_extra = repo_root / extra_template
         if src_extra.exists():
             targets.append((reconfigure_readme, config.target_dir / extra_template, src_extra))
+
+    for extra_text in ("QUICKSTART_INSTRUCTIONS.md", "evals/golden_cases.json"):
+        src_extra = repo_root / extra_text
+        if src_extra.exists():
+            targets.append((reconfigure_text_file, config.target_dir / extra_text, src_extra))
 
     reconfigured_texts: dict[str, str] = {}
     for func, f_path, src_path in targets:
         _, msg, processed_text = func(f_path, config, src_path)
         print(f"  [*] {msg}")
-        reconfigured_texts[f_path.name] = processed_text
+        rel_key = str(f_path.relative_to(config.target_dir)).replace("\\", "/")
+        reconfigured_texts[rel_key] = processed_text
 
     # 3. Purge old audit deliverables if cloning
     if config.target_dir != repo_root or config.force:
@@ -1003,6 +1231,13 @@ def main() -> None:
         for b_act in brief_actions:
             print(f"  [+] {b_act}")
 
+    # 4b. Promote rendered *_TEMPLATE.md files into README.md / CHEATSHEET.md
+    promote_actions = promote_template_docs(config, repo_root)
+    if promote_actions:
+        print("\n  Promoting target documentation templates:")
+        for p_act in promote_actions:
+            print(f"  [+] {p_act}")
+
     # 5. Optional git repository initialization
     if config.git_init:
         print("\n  Initializing Git repository and staging files:")
@@ -1019,13 +1254,17 @@ def main() -> None:
             files_to_audit["docs/BUSINESS_BRIEF.md"] = build_business_brief_content(config)
     else:
         for _, f_path, _ in targets:
+            rel_key = str(f_path.relative_to(config.target_dir)).replace("\\", "/")
             if f_path.exists():
-                files_to_audit[f_path.name] = f_path.read_text(encoding="utf-8")
-            elif f_path.name in reconfigured_texts:
-                files_to_audit[f_path.name] = reconfigured_texts[f_path.name]
+                files_to_audit[rel_key] = f_path.read_text(encoding="utf-8")
+            elif rel_key in reconfigured_texts:
+                files_to_audit[rel_key] = reconfigured_texts[rel_key]
         brief_path = config.target_dir / "docs" / "BUSINESS_BRIEF.md"
         if (config.scaffold_dirs or config.domain_brief) and brief_path.exists():
             files_to_audit["docs/BUSINESS_BRIEF.md"] = brief_path.read_text(encoding="utf-8")
+        cheatsheet_path = config.target_dir / "CHEATSHEET.md"
+        if cheatsheet_path.exists():
+            files_to_audit["CHEATSHEET.md"] = cheatsheet_path.read_text(encoding="utf-8")
 
     audit_passed, audit_messages = audit_generated_files(files_to_audit, config)
     for a_msg in audit_messages:

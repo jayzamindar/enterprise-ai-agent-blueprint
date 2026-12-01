@@ -10,6 +10,47 @@
 
 ---
 
+## 0. Plain-English Overview & Real-World Use Cases
+
+### What This System Does
+`{{PROJECT_TITLE}}` is an enterprise AI decision-and-execution service that evaluates incoming operational requests and recommends safe, policy-compliant actions. Instead of letting an AI model run commands directly, every proposal passes through deterministic safety checks, is sealed with a tamper-evident cryptographic signature, and falls back to offline rules if external AI services are unavailable.
+
+### Who It Is Built For & Real-World Use Cases
+- **Operations & Domain Operators:** Submit requests via CLI, HTTP, or MCP and receive clear, risk-scored action plans with built-in rollback steps and human approval gates for high-impact changes.
+- **Platform & Reliability Engineers:** Run `{{PROJECT_TITLE}}` inside a strict `{{MAX_MEMORY_MB}}MB` memory footprint with automatic 3-tier AI fallback, non-blocking concurrent reads, and OpenTelemetry tracing.
+- **Security & Compliance Reviewers:** Inspect a tamper-evident, append-only audit ledger where every approved or quarantined decision is cryptographically signed (`<=300s` expiry) and traced end-to-end.
+
+### Concrete Input → Signed Output Example
+<!-- Domain Adaptation Note: Replace the sample input/output values below with a realistic domain-specific request and signed/quarantined response matching your ActionType Enum. -->
+
+**Sample Request (`POST /evaluate` or MCP tool call):**
+```json
+{
+  "request_id": "req-2026-0042",
+  "actor": "operator@example.com",
+  "intent": "Evaluate target resource for safe optimization",
+  "telemetry": {
+    "resource_id": "res-01928374",
+    "utilization_pct": 4.2,
+    "environment": "staging"
+  }
+}
+```
+
+**Deterministic, HMAC-Sealed Response:**
+```json
+{
+  "plan_id": "plan-9f8e7d6c",
+  "action_type": "ALLOWED_DOMAIN_ACTION",
+  "risk_score": 2,
+  "quarantined": false,
+  "expires_at": "2026-12-01T00:10:00Z",
+  "plan_signature": "7b9c2e4a8f10d3b5c6e1a2f4d8b0c9e7a1f3d5b7c9e2a4f6d8b0c1e3a5f7d9b1"
+}
+```
+
+---
+
 ## 1. System Architecture & Message Flow
 
 ### 1a. Numbered End-to-End Data & MCP Flow (0–8)
@@ -37,7 +78,9 @@ flowchart LR
 | **T007** | Cryptographic Sealing | `src/{{PACKAGE_NAME}}/guardrails/` | Canonical JSON HMAC-SHA256 signature + `<=300s` anti-replay TTL |
 | **T008** | Audit Persistence | `src/{{PACKAGE_NAME}}/ledger/` | SQLite WAL MVCC read-bypass + per-op `FileLock` on writes + JSONL rotation |
 
-### 1c. T001 Main Orchestration Walkthrough
+### 1c. T001 Main Workflow Orchestration Walkthrough (<Domain Workflow Name>)
+
+<!-- Domain Adaptation Note: Replace <Domain Workflow Name> with the project's primary workflow name (e.g., "Cloud FinOps Remediation" or "Clinical Triage Evaluation"). -->
 
 ```mermaid
 flowchart TD
@@ -59,7 +102,7 @@ flowchart TD
 - **Step 4–5 (Zero-Hallucination Guardrails):** Emphasize that LLM-generated commands are never executed directly; `GuardrailEngine` enforces the `ActionType` Enum and deterministically overwrites execution payloads.
 - **Step 6–7 (Tamper-Evident Ledger):** Show the canonical JSON HMAC-SHA256 signature (`<=300s` TTL) written under per-operation `FileLock` while reads bypass locks via SQLite WAL MVCC.
 
-### 1d. Lifecycle State Machine
+### 1d. <Domain Entity> Lifecycle State Machine
 
 ```mermaid
 stateDiagram-v2
@@ -150,11 +193,23 @@ flowchart TD
 - **Cryptographic Tamper-Evidence:** Canonical JSON serialization (`sort_keys=True, separators=(',', ':')`) sealed with `PLAN_SIGNING_SECRET` HMAC-SHA256 and `<=300s` anti-replay TTL.
 - **MVCC Concurrency & {{MAX_MEMORY_MB}}MB Footprint:** SQLite WAL mode with `FileLock` on writes only, thread-offloaded async I/O, and streaming 10MB request caps.
 
+### 2a. AI Failure Modes & Guardrail Defense Matrix
+
+| Failure Mode / Attack Vector | Deterministic Guardrail Defense | Verified Enforcement Location |
+| :--- | :--- | :--- |
+| **Hallucinated Action / Command** | Strict `ActionType` Enum allowlist validation, fail-closed quarantine on unknown actions, and deterministic payload template overwriting | `src/{{PACKAGE_NAME}}/guardrails/` |
+| **Prompt Injection & Homoglyph Bypass** | Unicode NFKC normalization, control-character stripping, and `<untrusted_telemetry_data>` XML delimiter isolation | `src/{{PACKAGE_NAME}}/models/` & `src/{{PACKAGE_NAME}}/reasoner/` |
+| **Frontier LLM Outage / Rate Limit / OOM** | Total exception cascade (Gemini → OpenRouter → Deterministic Heuristics), `{{MAX_OUTPUT_TOKENS}}` output cap, and `{{MEMORY_WATCH_MB}}MB` RAM ceiling watchdog | `src/{{PACKAGE_NAME}}/reasoner/` & `src/{{PACKAGE_NAME}}/heuristics/` |
+| **Payload Replay or Tampering** | Canonical JSON HMAC-SHA256 sealing, constant-time `hmac.compare_digest()` verification, `<=300s` TTL, and monotonic `plan_id` idempotency check | `src/{{PACKAGE_NAME}}/guardrails/` & `src/{{PACKAGE_NAME}}/mcp/` |
+| **Concurrent SQLite Write Contention** | SQLite WAL MVCC lock-free reads combined with per-operation `filelock.FileLock` on writes offloaded via `asyncio.to_thread()` | `src/{{PACKAGE_NAME}}/ledger/` |
+
 ---
 
 ## 3. Tech Stack & Rationale
 
 <!-- Mandatory Inventory Rule: List every concrete AI framework, orchestration library, vector store, database, and observability tool actually installed in pyproject.toml and imported in src/ (e.g., LangGraph, LangChain, LangSmith, CrewAI, AutoGen, Google ADK, MCP SDK, PostgreSQL + pgvector, Pinecone, Chroma, FAISS, OpenTelemetry), explaining why each was chosen over alternatives. Strictly forbid listing unused tools. -->
+
+### 3a. Runtime AI, Data & Infrastructure Stack
 
 | Layer | Technology (Verified in `pyproject.toml` & `src/`) | Architectural Rationale (Why Chosen Over Alternatives) |
 | :--- | :--- | :--- |
@@ -166,11 +221,55 @@ flowchart TD
 | **Observability** | OpenTelemetry API/SDK + JSON logs | Vendor-neutral tracing, metrics, and secret-scrubbed access logs |
 | **Quality Gates** | `ruff`, `mypy`, `pytest-cov`, `pytest-timeout` | Enforces $\ge 90\%$ coverage, strict typing, and deadlock prevention |
 
+### 3b. Production Engineering, Governance & Quality Toolchain
+
+| Toolchain Component | Role in Production Pipeline | Engineering Justification |
+| :--- | :--- | :--- |
+| **Gemini 3.8 Flash + OpenRouter Cascade** | Primary constrained reasoner + secondary/tertiary fallback | Prevents single-provider outages, rate limits, and OOMs with deterministic offline heuristics |
+| **Pydantic v2 + OpenAPI 3.0 Sanitizer** | Schema enforcement & `responseSchema` normalization | Strips unsupported JSON Schema keywords before Gemini decoding while keeping frozen contracts |
+| **SQLite WAL + Per-Op FileLock** | Concurrent audit persistence (`data/{{DB_PREFIX}}_ledger.db`) | Eliminates Windows/Linux FD lock conflicts on writes while allowing lock-free MVCC reads |
+| **OpenTelemetry API/SDK** | Distributed spans, golden metrics, and structured JSON logs | Provides vendor-neutral observability with deterministic `.shutdown()` teardown in tests |
+| **`ruff` + `mypy` + `pytest-cov` ($\ge 90\%$) + `pytest-timeout`** | Static analysis, strict typing, coverage & hang protection | Catches type regressions, formatting drift, and hung async/SQLite threads in CI/CD |
+| **Cross-Model Red-Team & Golden Evals** | Adversarial prompt/bypass testing & `evals/golden_cases.json` | Verifies guardrail determinism, zero regressions, and fail-closed quarantine behavior |
+
 ---
 
 ## 4. Project Structure & Specifications Hub
 
-### Core Specifications (`docs/`)
+### 4a. Annotated Repository Structure
+
+```text
+.
+├── src/{{PACKAGE_NAME}}/
+│   ├── config.py                  # Fail-closed settings, secrets & resource limits
+│   ├── models/                    # Frozen Pydantic v2 contracts & NFKC normalization
+│   ├── guardrails/                # ActionType Enum allowlist, payload overwrite, HMAC & quarantine
+│   ├── heuristics/                # Deterministic offline SRE/domain fallback engine
+│   ├── reasoner/                  # Primary Gemini + OpenRouter cascade & RAM watchdog
+│   ├── ledger/                    # SQLite WAL + per-op FileLock writes & JSONL rotation
+│   ├── mcp/                       # FastAPI/SSE + stdio JSON-RPC 2.0 gateway & 10MB cap
+│   ├── observability.py           # OpenTelemetry spans/metrics & secret-scrubbed JSON logs
+│   └── cli.py                     # Typer/Click CLI entrypoint ({{PROJECT_ID}})
+├── tests/                         # Unit, integration, concurrency & security test suites
+├── evals/
+│   └── golden_cases.json          # Deterministic golden evaluation & regression cases
+├── prompts/
+│   └── modules/                   # Versioned, path-traversal-guarded prompt modules
+├── docs/                          # URD, PRD, TRD, Architecture, Deployment & Testing guides
+├── deploy/                        # Containerfile / Dockerfile & cloud deployment manifests
+├── GEMINI.md                      # Master engineering & security handbook
+├── Enterprise_Blueprint.md        # Phase-by-phase production build blueprint
+├── CHEATSHEET.md                  # Executive study guide & architect Q&A
+├── CHEATSHEET_TEMPLATE.md         # Parameterized executive & interview study guide template
+├── PROJECT_MAP.md                 # Compact module-to-symbol repository index
+├── modular_prompt.md              # Centralized prompt registry
+├── AUDIT_REMEDIATION_LOG.md       # Phase completion, FinOps & security remediation trail
+└── Blueprint_Debug_Log.md         # Historical incident resolutions & edge-case traps
+```
+
+### 4b. Core Specifications & Governance Hub
+
+#### Core Specifications (`docs/`)
 - [User Requirements Document (`docs/URD.md`)](docs/URD.md) — Personas, domain workflows, and use cases.
 - [Product Requirements Document (`docs/PRD.md`)](docs/PRD.md) — Functional capabilities, NFRs, and KPIs.
 - [Technical Requirements Document (`docs/TRD.md`)](docs/TRD.md) — Data contracts, HMAC formulas, MCP schemas, and limits.
@@ -179,14 +278,16 @@ flowchart TD
 - [Monitoring & Observability (`docs/MONITORING_AND_OBSERVABILITY.md`)](docs/MONITORING_AND_OBSERVABILITY.md) — Four Golden Signals, telemetry, and alerting.
 - [Manual Testing & Live Data Guide](docs/MANUAL_TESTING_GUIDE.md) — Copy-pasteable PowerShell/Bash commands, sample JSON payloads, and end-to-end live walkthroughs.
 
-### Governance, Study Guides & Audit Logs
+#### Governance, Study Guides, Evals & Audit Logs
 - [Master Engineering Handbook (`GEMINI.md`)](GEMINI.md) — Non-negotiable security invariants and engineering standards.
 - [Master Production Blueprint (`Enterprise_Blueprint.md`)](Enterprise_Blueprint.md) — Phase-by-phase build checklist and Definition of Done.
-- [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 12 Principal AI Architect Q&As.
+- [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 12 Principal AI Architect Q&As (generated from [`CHEATSHEET_TEMPLATE.md`](CHEATSHEET_TEMPLATE.md)).
 - [Compact Repository Index (`PROJECT_MAP.md`)](PROJECT_MAP.md) — Module-to-symbol map for targeted context reads.
 - [Prompt Registry (`modular_prompt.md`)](modular_prompt.md) — Centralized versioned prompt catalog.
+- [Golden Evaluation Dataset (`evals/golden_cases.json`)](evals/golden_cases.json) — Deterministic regression and guardrail verification cases.
 - [Debug & Loophole Registry (`Blueprint_Debug_Log.md`)](Blueprint_Debug_Log.md) — Historical incident resolutions and edge-case traps.
 - [Audit Remediation Log (`AUDIT_REMEDIATION_LOG.md`)](AUDIT_REMEDIATION_LOG.md) — Phase completion and security remediation trail.
+- [Forensics Audit Report (`Forensics.md`)](Forensics.md) — On-demand read-only security and compliance forensics report.
 
 ---
 

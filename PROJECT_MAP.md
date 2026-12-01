@@ -10,10 +10,18 @@
 - `AUDIT_REMEDIATION_LOG.md` - Standardized chronological ledger of feature additions and security remediations.
 - `README.md` - Root navigation hub, architecture overview, token matrix, and operational quick-start.
 - `README_TEMPLATE.md` - Standardized target project README template with sequential `0., 1., 2...` Mermaid diagrams.
+- `CHEATSHEET_TEMPLATE.md` - Parameter-driven executive/interview study guide template (45s hook, trade-offs, 12 Q&As).
 - `CLAUDE.md` - Model-agnostic entrypoint pointer for Claude, Qwen, DeepSeek, and Cline agents.
 - `.cursorrules` - Model-agnostic governance ruleset for Cursor IDE agents.
 - `PROJECT_MAP.md` - Compact repository symbol and component index for targeted agent reads.
-- `init_project.py` - Zero-dependency project bootstrapper supporting universal frameworks (LangChain, LangGraph, LlamaIndex, CrewAI, AutoGen, Google ADK, direct SDKs), RAG, and MCP server templates.
+- `modular_prompt.md` - 6-section operator prompt registry (Refiner, Autopilot, `AUDIT ONLY`, `CR-GUARD`, Runtime, Red-Team).
+- `QUICKSTART_INSTRUCTIONS.md` - 1-command onboarding runbook & Daily Operator Trigger Matrix.
+- `INTERVIEW.md` - Live screen-share interview playbook (90s hook, plain-English table, 3 role pivots, 8 Q&As).
+- `bootstrap.ps1` & `bootstrap.sh` - Cross-platform 1-command `.venv`, pre-commit, `init_project.py` (`--retrofit`), and VS Code wrappers.
+- `.pre-commit-config.yaml` - Local pre-commit hooks (`ruff`, `mypy`, secret-hygiene, UTF-8 checks).
+- `evals/golden_cases.json` - 5-case domain-adaptable deterministic evaluation dataset (`EVAL-001`–`EVAL-005`).
+- `Forensics.md` - On-demand read-only audit report generated only during `AUDIT ONLY` runs.
+- `init_project.py` - Zero-dependency bootstrapper (`--retrofit`, `--domain-brief`, `--scaffold-dirs`, `--git-init`).
 
 ## Scaffold Target Layout (`src/{{PACKAGE_NAME}}/`)
 - `config.py` - Pydantic settings, model identifiers, memory/token thresholds, secrets.
