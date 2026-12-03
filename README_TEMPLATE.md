@@ -265,6 +265,7 @@ flowchart TD
 ├── CHEATSHEET_TEMPLATE.md         # Parameterized executive & interview study guide template
 ├── PROJECT_MAP.md                 # Compact module-to-symbol repository index
 ├── modular_prompt.md              # Centralized prompt registry
+├── BUILD_PROMPT.md                # Replayable Phase -1 to Phase 12 build prompt chain
 ├── AUDIT_REMEDIATION_LOG.md       # Phase completion, FinOps & security remediation trail
 └── Blueprint_Debug_Log.md         # Historical incident resolutions & edge-case traps
 ```
@@ -286,6 +287,7 @@ flowchart TD
 - [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 12 Principal AI Architect Q&As (generated from [`CHEATSHEET_TEMPLATE.md`](CHEATSHEET_TEMPLATE.md)).
 - [Compact Repository Index (`PROJECT_MAP.md`)](PROJECT_MAP.md) — Module-to-symbol map for targeted context reads.
 - [Prompt Registry (`modular_prompt.md`)](modular_prompt.md) — Centralized versioned prompt catalog.
+- [Build Prompt Chain (`BUILD_PROMPT.md`)](BUILD_PROMPT.md) — Replayable Phase -1 to Phase 12 build prompt chain.
 - [Golden Evaluation Dataset (`evals/golden_cases.json`)](evals/golden_cases.json) — Deterministic regression and guardrail verification cases.
 - [Debug & Loophole Registry (`Blueprint_Debug_Log.md`)](Blueprint_Debug_Log.md) — Historical incident resolutions and edge-case traps.
 - [Audit Remediation Log (`AUDIT_REMEDIATION_LOG.md`)](AUDIT_REMEDIATION_LOG.md) — Phase completion and security remediation trail.
