@@ -5,6 +5,7 @@ param(
     [string]$Orchestrator = "orchestrated",
     [string]$PrimaryModel = "gemini-3.8-flash-high",
     [int]$Port = 8080,
+    [string]$BriefFile = "",
     [switch]$Retrofit
 )
 
@@ -25,6 +26,7 @@ $initArgs = @(
     "--git-init"
 )
 if ($Retrofit) { $initArgs += "--retrofit" }
+if (-not [string]::IsNullOrWhiteSpace($BriefFile)) { $initArgs += @("--brief-file", $BriefFile) }
 
 python @initArgs
 if ($LASTEXITCODE -ne 0) { throw "init_project.py failed with exit code $LASTEXITCODE" }

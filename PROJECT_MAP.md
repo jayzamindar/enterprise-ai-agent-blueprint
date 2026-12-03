@@ -21,7 +21,7 @@
 - `.pre-commit-config.yaml` - Local pre-commit hooks (`ruff`, `mypy`, secret-hygiene, UTF-8 checks).
 - `evals/golden_cases.json` - 5-case domain-adaptable deterministic evaluation dataset (`EVAL-001`–`EVAL-005`).
 - `Forensics.md` - On-demand read-only audit report generated only during `AUDIT ONLY` runs.
-- `init_project.py` - Zero-dependency bootstrapper (`--retrofit`, `--domain-brief`, `--scaffold-dirs`, `--git-init`).
+- `init_project.py` - Zero-dependency bootstrapper (`--retrofit`, `--brief-file`, `--domain-brief`, `--scaffold-dirs`, `--git-init`).
 
 ## Scaffold Target Layout (`src/{{PACKAGE_NAME}}/`)
 - `config.py` - Pydantic settings, model identifiers, memory/token thresholds, secrets.

@@ -1,10 +1,37 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator]}"
-DEPLOY_TARGET="${2:-standard-cloud}"
-ORCHESTRATOR="${3:-orchestrated}"
-RETROFIT_FLAG="${4:-}"
+PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator] [--retrofit] [--brief-file <path>]}"
+shift
+DEPLOY_TARGET="standard-cloud"
+ORCHESTRATOR="orchestrated"
+RETROFIT_FLAG=""
+BRIEF_FILE=""
+
+POSITIONAL_IDX=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --retrofit)
+      RETROFIT_FLAG="--retrofit"
+      shift
+      ;;
+    --brief-file)
+      BRIEF_FILE="${2:?Error: --brief-file requires a file path}"
+      shift 2
+      ;;
+    *)
+      if [[ $POSITIONAL_IDX -eq 0 ]]; then
+        DEPLOY_TARGET="$1"
+      elif [[ $POSITIONAL_IDX -eq 1 ]]; then
+        ORCHESTRATOR="$1"
+      elif [[ $POSITIONAL_IDX -eq 2 && -z "${BRIEF_FILE}" ]]; then
+        BRIEF_FILE="$1"
+      fi
+      POSITIONAL_IDX=$((POSITIONAL_IDX + 1))
+      shift
+      ;;
+  esac
+done
 
 echo "=== Bootstrapping Enterprise AI Project: ${PROJECT_ID} ==="
 
@@ -21,6 +48,9 @@ ARGS=(
 )
 if [[ "${RETROFIT_FLAG}" == "--retrofit" ]]; then
   ARGS+=("--retrofit")
+fi
+if [[ -n "${BRIEF_FILE}" ]]; then
+  ARGS+=("--brief-file" "${BRIEF_FILE}")
 fi
 
 python3 "${ARGS[@]}"

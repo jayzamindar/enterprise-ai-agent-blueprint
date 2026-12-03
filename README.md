@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Pydantic-v2.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Dual--Transport-blueviolet?style=for-the-badge" alt="MCP Dual-Transport" />
   <img src="https://img.shields.io/badge/Security-Cryptographic%20HMAC-success?style=for-the-badge" alt="Cryptographic HMAC" />
-  <img src="https://img.shields.io/badge/Governance-v1.4.0%20Enterprise-blue?style=for-the-badge" alt="v1.4.0 Enterprise Standard" />
+  <img src="https://img.shields.io/badge/Governance-v1.5.0%20Enterprise-blue?style=for-the-badge" alt="v1.5.0 Enterprise Standard" />
   <img src="https://img.shields.io/badge/Coverage-≥90%25-brightgreen?style=for-the-badge" alt="Coverage ≥90%" />
 </p>
 
@@ -23,6 +23,9 @@
 > **Status:** Turnkey Standalone Template Repository with `{{...}}` Universal Parameter Tokens.  
 > **Runtime:** Python 3.13+ Standard Library (Zero External Dependencies for Bootstrapping).  
 > **Forensic Memory:** 66 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`032` & `EBP-LH-001`–`034`).
+
+> **v1.5.0 Production Hardening Highlights (Field-Tested on `veritas-claims-rag-mcp`):**
+> Incorporates 13 battle-tested enhancements: **Blank-Brief Guardrail** in Phase -1, **`--brief-file`** spin-up injection (`init_project.py` & `bootstrap.*`), strict **`1a–1f` Mermaid diagram preservation** in Task 0.7, zero-warning `asyncio_mode="auto"` + `datetime.now(timezone.utc)`, non-restrictive `>=` dependency floors (`pip-audit` resilience), **Idempotent Phase-Skip Guardrail**, CIS non-root `HEALTHCHECK` Docker defaults, synthetic 32-char prod secret CI/local rule, end-of-phase Git checkpoints, post-push `gh run list` green CI verification, and multi-cloud AWS/Azure/GCP deployment manifests.
 
 ---
 
@@ -165,7 +168,7 @@ Create a new repository from this template, clone it, create `.venv`, install de
 ```powershell
 gh repo create jayzamindar/<new-repo> --template jayzamindar/enterprise-ai-agent-blueprint --private --clone; Set-Location <new-repo>; .\bootstrap.ps1 -ProjectId "<new-repo>"
 ```
-*(For existing brownfield repositories, pass `-Retrofit` to `bootstrap.ps1` or `--retrofit` to `bootstrap.sh` / `init_project.py` to preserve existing `src/`, `tests/`, `pyproject.toml`, `README.md`, `CHEATSHEET.md`, `[x]` progress, and ledger history.)*
+*(Optional: pass `-BriefFile "..\my-brief.md"` to `bootstrap.ps1` or `--brief-file ../my-brief.md` to `bootstrap.sh` / `init_project.py` to pre-populate `docs/BUSINESS_BRIEF.md` during spin-up. For existing brownfield repositories, pass `-Retrofit` to `bootstrap.ps1` or `--retrofit` to `bootstrap.sh` / `init_project.py` to preserve existing `src/`, `tests/`, `pyproject.toml`, `README.md`, `CHEATSHEET.md`, `[x]` progress, and ledger history.)*
 
 > **Clean-Start Child Workspace Behavior:** On fresh spin-ups (without `--retrofit` / `-Retrofit`), `init_project.py` automatically promotes rendered `README_TEMPLATE.md` → `README.md` and `CHEATSHEET_TEMPLATE.md` → `CHEATSHEET.md`, and `bootstrap.ps1` / `bootstrap.sh` remove template-only installer scripts and playbooks (`init_project.py`, `bootstrap.*`, `QUICKSTART_INSTRUCTIONS.md`, `INTERVIEW.md`) once `.venv` is ready. In `--retrofit` / `-Retrofit` mode, existing `README.md`, `CHEATSHEET.md`, and `*_TEMPLATE.md` files are preserved.
 
@@ -246,6 +249,7 @@ python init_project.py --retrofit --project-id my-existing-service --target-dir 
 | `--git-init` | Flag | `False` | Initialize Git repository on branch `main` with `.gitignore` and stage files |
 | `--scaffold-dirs` | Flag | `False` | Generate starter directory skeleton (`src/`, `tests/`, `docs/`, `prompts/`) |
 | `--domain-brief` | Flag | `False` | Scaffold starter `docs/BUSINESS_BRIEF.md` template for Phase -1 Architect PLAN Mode |
+| `--brief-file` | `path \| None` | `None` | Copy and render a pre-written business brief Markdown file directly into `docs/BUSINESS_BRIEF.md` during spin-up |
 
 ### What `init_project.py` Automates:
 1. **Input Validation:** Enforces kebab-case project IDs (`^[a-z][a-z0-9-]*[a-z0-9]$`), PEP 8 package identifiers (`^[a-z][a-z0-9_]*$`), and valid port numbers (`1024`–`65535`).

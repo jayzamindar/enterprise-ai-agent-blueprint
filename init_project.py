@@ -151,6 +151,7 @@ class ProjectConfig:
     git_init: bool
     scaffold_dirs: bool
     domain_brief: bool
+    brief_file: Path | None
     deploy_target: str
     deploy_target_label: str
     orchestrator: str
@@ -294,6 +295,12 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         action="store_true",
         help="Scaffold a starter docs/BUSINESS_BRIEF.md template for Phase -1 Interactive Architect PLAN Mode & Domain Bootstrapping",
     )
+    parser.add_argument(
+        "--brief-file",
+        type=str,
+        default=None,
+        help="Optional path to a pre-written business brief Markdown file to copy directly into docs/BUSINESS_BRIEF.md during spin-up",
+    )
 
     args = parser.parse_args()
 
@@ -344,6 +351,15 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         target_str = prompt_user("Enter Target Destination Directory", f"../{project_id}")
 
     target_path = Path(target_str).resolve()
+
+    # Optional pre-written brief file validation
+    brief_file_path: Path | None = None
+    if args.brief_file:
+        brief_file_path = Path(args.brief_file).resolve()
+        if not brief_file_path.exists():
+            raise FileNotFoundError(f"Business brief file not found: {brief_file_path}")
+        if not brief_file_path.is_file():
+            raise ValueError(f"Business brief path is not a file: {brief_file_path}")
 
     # Git init resolution
     git_init = args.git_init
@@ -407,6 +423,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         git_init=git_init,
         scaffold_dirs=scaffold_dirs,
         domain_brief=args.domain_brief,
+        brief_file=brief_file_path,
         deploy_target=deploy_target,
         deploy_target_label=str(target_profile["label"]),
         orchestrator=orchestrator,
@@ -951,7 +968,11 @@ def scaffold_directory_skeleton(config: ProjectConfig) -> list[str]:
 
 
 def build_business_brief_content(config: ProjectConfig) -> str:
-    """Build starter docs/BUSINESS_BRIEF.md content for Phase -1 Architect PLAN Mode."""
+    """Build docs/BUSINESS_BRIEF.md content from --brief-file or the starter Phase -1 template."""
+    if config.brief_file is not None:
+        raw_text = config.brief_file.read_text(encoding="utf-8")
+        rendered_text, _ = replace_placeholder_tokens(raw_text, config)
+        return rendered_text
     return f"""# Business Brief — {config.project_title} (`{config.project_id}`)
 
 > **Phase -1 Interactive Architect PLAN Mode Input:** Fill out the sections below (or drop in `URD.md` / `PRD.md`) before running Phase 0.
@@ -987,20 +1008,27 @@ Define the strict canonical `Literal[...]` allowlist for `GuardrailEngine`:
 
 
 def scaffold_business_brief(config: ProjectConfig) -> list[str]:
-    """Scaffold starter docs/BUSINESS_BRIEF.md template for Phase -1 domain bootstrapping."""
+    """Scaffold docs/BUSINESS_BRIEF.md from --brief-file or the starter Phase -1 template."""
     actions: list[str] = []
     docs_dir = config.target_dir / "docs"
     brief_file = docs_dir / "BUSINESS_BRIEF.md"
     brief_content = build_business_brief_content(config)
     if config.dry_run:
         actions.append("[DRY-RUN] Would scaffold directory: docs/")
-        if not brief_file.exists():
+        if config.brief_file is not None:
+            actions.append(
+                f"[DRY-RUN] Would copy & render --brief-file ({config.brief_file}) -> docs/BUSINESS_BRIEF.md"
+            )
+        elif not brief_file.exists():
             actions.append("[DRY-RUN] Would scaffold starter file: docs/BUSINESS_BRIEF.md")
         else:
             actions.append("[DRY-RUN] File already exists (will not overwrite): docs/BUSINESS_BRIEF.md")
     else:
         docs_dir.mkdir(parents=True, exist_ok=True)
-        if not brief_file.exists():
+        if config.brief_file is not None:
+            brief_file.write_text(brief_content, encoding="utf-8")
+            actions.append(f"Populated docs/BUSINESS_BRIEF.md from --brief-file: {config.brief_file}")
+        elif not brief_file.exists():
             brief_file.write_text(brief_content, encoding="utf-8")
             actions.append("Scaffolded starter file: docs/BUSINESS_BRIEF.md")
         else:
@@ -1154,6 +1182,8 @@ def main() -> None:
     print(f"  Target Destination Path: {config.target_dir}")
     print(f"  Initialize Git Repo:     {'Yes (branch: main)' if config.git_init else 'No'}")
     print(f"  Scaffold Skeleton Dirs:  {'Yes (src/, tests/, docs/, prompts/)' if config.scaffold_dirs else 'No'}")
+    if config.brief_file is not None:
+        print(f"  Pre-Written Brief File:  {config.brief_file}")
     print(f"  Retrofit Mode:           {'Yes (non-destructive brownfield)' if config.retrofit else 'No'}")
     print(f"  Execution Mode:          {'[DRY-RUN PREVIEW]' if config.dry_run else '[LIVE APPLICATION]'}")
     print("-----------------------------------------------------------------\n")
@@ -1225,7 +1255,7 @@ def main() -> None:
         for s_act in scaffold_actions:
             print(f"  [+] {s_act}")
 
-    if config.scaffold_dirs or config.domain_brief:
+    if config.scaffold_dirs or config.domain_brief or config.brief_file is not None:
         print("\n  Scaffolding domain business brief template:")
         brief_actions = scaffold_business_brief(config)
         for b_act in brief_actions:
@@ -1250,7 +1280,7 @@ def main() -> None:
     files_to_audit: dict[str, str] = {}
     if config.dry_run:
         files_to_audit = dict(reconfigured_texts)
-        if config.scaffold_dirs or config.domain_brief:
+        if config.scaffold_dirs or config.domain_brief or config.brief_file is not None:
             files_to_audit["docs/BUSINESS_BRIEF.md"] = build_business_brief_content(config)
     else:
         for _, f_path, _ in targets:
@@ -1260,7 +1290,7 @@ def main() -> None:
             elif rel_key in reconfigured_texts:
                 files_to_audit[rel_key] = reconfigured_texts[rel_key]
         brief_path = config.target_dir / "docs" / "BUSINESS_BRIEF.md"
-        if (config.scaffold_dirs or config.domain_brief) and brief_path.exists():
+        if (config.scaffold_dirs or config.domain_brief or config.brief_file is not None) and brief_path.exists():
             files_to_audit["docs/BUSINESS_BRIEF.md"] = brief_path.read_text(encoding="utf-8")
         cheatsheet_path = config.target_dir / "CHEATSHEET.md"
         if cheatsheet_path.exists():

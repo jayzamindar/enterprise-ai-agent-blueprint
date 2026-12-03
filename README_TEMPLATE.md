@@ -53,6 +53,8 @@
 
 ## 1. System Architecture & Message Flow
 
+<!-- STRICT MERMAID DIAGRAM PRESERVATION RULE: When generating README.md from README_TEMPLATE.md, you MUST preserve all 5 Mermaid diagrams (1a End-to-End Data & MCP Flow, 1c Main Workflow Orchestration Walkthrough, 1d Lifecycle State Machine, 1e End-to-End Sequence Diagram, and 1f Color-Coded N-Tier HITL Governance) plus the 1b Pipeline Task Summary Table. Collapsing 1b–1e into bullet points or prose summaries is strictly forbidden. -->
+
 ### 1a. Numbered End-to-End Data & MCP Flow (0–8)
 
 ```mermaid

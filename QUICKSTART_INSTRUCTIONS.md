@@ -1,4 +1,4 @@
-# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.4.0)
+# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.5.0)
 
 > **Purpose:** Your 1-page daily operator manual to spin up a new Tier-1 Enterprise AI project from GitHub into VS Code with `.venv`, refine plain-English ideas into architectural blueprints, run read-only forensic audits (`Forensics.md`), and safely add mid-build requirements (`CR-GUARD`).
 
@@ -12,6 +12,8 @@ Run this from `C:\WWORKING_folder\ProjectFolders` (replace `<new-repo>` with you
 ```powershell
 gh repo create jayzamindar/<new-repo> --template jayzamindar/enterprise-ai-agent-blueprint --private --clone; Set-Location <new-repo>; .\bootstrap.ps1 -ProjectId "<new-repo>"
 ```
+
+*(Optional: pass `-BriefFile "..\my-brief.md"` in PowerShell or `--brief-file ../my-brief.md` in Bash/`init_project.py` to inject a pre-written business brief directly into `docs/BUSINESS_BRIEF.md` during spin-up.)*
 
 **What `bootstrap.ps1` automates automatically:**
 1. Runs `python init_project.py --force --scaffold-dirs --domain-brief --git-init` to replace all `{{...}}` tokens, promote `README_TEMPLATE.md` → `README.md` and `CHEATSHEET_TEMPLATE.md` → `CHEATSHEET.md`, and verify zero residual strings.
@@ -30,9 +32,9 @@ gh repo create jayzamindar/<new-repo> --template jayzamindar/enterprise-ai-agent
    ```
 3. **Run Bootstrapper (Creates `.venv`, Reconfigures Governance & Opens VS Code):**
    ```powershell
-   .\bootstrap.ps1 -ProjectId "<new-repo>" -DeployTarget "standard-cloud" -Orchestrator "orchestrated"
+   .\bootstrap.ps1 -ProjectId "<new-repo>" -DeployTarget "standard-cloud" -Orchestrator "orchestrated" -BriefFile "..\my-brief.md"
    ```
-   *(On macOS/Linux Bash, run: `chmod +x bootstrap.sh && ./bootstrap.sh <new-repo>`)*
+   *(Omit `-BriefFile` to scaffold the starter template; on macOS/Linux Bash, run: `chmod +x bootstrap.sh && ./bootstrap.sh <new-repo> standard-cloud orchestrated --brief-file ../my-brief.md`)*
 
 ---
 
@@ -53,6 +55,8 @@ Refine Prompt: <Describe what you want to build in plain English, who will use i
 ## 3. Initialize Architecture & Build Token Budget (`Phase -1` Gate)
 
 Once `docs/BUSINESS_BRIEF.md` (or `URD.md` / `PRD.md`) is ready, tell your AI agent in VS Code:
+
+> **Blank-Brief Guardrail (`v1.5.0`):** If `docs/BUSINESS_BRIEF.md` still contains template placeholders (`ACTION_ONE`, `Describe the core operational...`), Phase -1 **refuses to guess a domain** from the repository name and automatically prompts `Refine Prompt: <plain English idea>` first.
 
 ```text
 Read GEMINI.md and docs/BUSINESS_BRIEF.md and execute Phase -1 (Interactive Architect PLAN Mode).
@@ -96,7 +100,7 @@ Change Request: <Describe the new feature, schema field, rule, or endpoint>
 
 ### Brownfield Retrofit Mode (`--retrofit`)
 
-To apply the v1.4.0 governance suite to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
+To apply the v1.5.0 governance suite to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
 
 - **Windows PowerShell:**
   ```powershell

@@ -31,21 +31,29 @@ Translate the user's plain-English business idea into a rigorous, hallucination-
 
 ## 2. Step-by-Step Guided Autopilot Progression (`Execute Phase <N>`)
 
-> **Trigger:** When the user initiates or resumes a build phase (`Execute Phase <N>`), execute only the requested phase with strict TDD, verification, and handoff discipline for `{{PROJECT_TITLE}}` (`{{PROJECT_ID}}`).
+> **Trigger & Short-Trigger Parity:** When the user enters a short trigger such as `Execute Phase <N>` (instead of pasting the full 5-part handoff prompt), automatically load `modular_prompt.md` Section 2, `PROJECT_MAP.md`, and the active Phase `<N>` line range in `Enterprise_Blueprint.md` and execute the exact same disciplined workflow for `{{PROJECT_TITLE}}` (`{{PROJECT_ID}}`).
 
 ~~~text
 Act as a Principal AI Systems Architect, Lead SRE, and Staff Security Engineer executing Phase <N> for {{PROJECT_TITLE}} (`{{PROJECT_ID}}`).
 
+0. **Idempotent Phase-Skip Guardrail:** Before starting Phase <N>, inspect `Enterprise_Blueprint.md` checkboxes (`[x]`) and `AUDIT_REMEDIATION_LOG.md` Section 2. If Phase <N> is already marked `[x]` complete, do **NOT** overwrite or re-run it—immediately inform the user that Phase <N> is already complete and emit the canonical 5-Part Fresh-Session Handoff Prompt for Phase <N+1>.
 1. **Context & Scope Loading:** Read `PROJECT_MAP.md` and only the active Phase <N> lines in `Enterprise_Blueprint.md`. Do not load unrelated phases.
 2. **4-Line Pre-Flight Invariant Echo:** Before writing code, emit a concise 4-line echo confirming:
    - Active Phase & Deliverable Scope
-   - Target Pydantic v2 / `ActionType` / API Contracts
-   - Applicable Security, Quarantine & {{MAX_MEMORY_MB}}MB RAM Invariants
-   - Verification Gate (`ruff`, `mypy`, `pytest -q` with >=90% coverage)
-3. **TDD Implementation:** Author or update `pytest` tests alongside production code. Enforce `encoding="utf-8"` on all file I/O, strict type hints, and zero placeholder stubs (`>=90%` test coverage).
-4. **Single Quiet Verification Command:** Run the combined quiet verification suite (`ruff check`, `mypy`, and `pytest -q --cov`) and confirm zero errors and `>=90%` coverage.
-5. **Ledger & Map Synchronization:** Update `AUDIT_REMEDIATION_LOG.md` Section 3 (Build Token & Cost FinOps Ledger) with measured/estimated token usage and update `PROJECT_MAP.md` with newly created or modified modules and phase status.
-6. **5-Part Fresh-Session Handoff Prompt:** End with a copy-pasteable 5-part handoff prompt for the next session covering: (a) Completed Phase Summary, (b) Exact Files Modified/Created, (c) Verbatim Verification Results, (d) Open Risks or Deferred Items, and (e) Exact Next Trigger (`Execute Phase <N+1>`).
+   - Target Pydantic v2 (`extra="forbid", frozen=True`) / `ActionType` / API Contracts
+   - Applicable Security, Quarantine, Zero-Warning Python 3.13+ (`datetime.now(timezone.utc)`, never `datetime.utcnow()`, `encoding="utf-8"`) & {{MAX_MEMORY_MB}}MB RAM Invariants
+   - Verification Gate (`ruff check`, `ruff format --check src/ tests/`, `mypy`, `pytest -q` with 0 warnings and >=90% coverage)
+3. **TDD Implementation:** Author or update `pytest` tests alongside production code. Enforce `encoding="utf-8"` on all file I/O, `datetime.now(timezone.utc)` (ban `datetime.utcnow()`), `asyncio_mode = "auto"` + `asyncio_default_fixture_loop_scope = "function"` in `pyproject.toml`, strict type hints, and zero placeholder stubs (`>=90%` test coverage, `0 warnings`).
+4. **Single Quiet Verification Command:** Run the combined quiet verification suite and confirm zero errors, `0 warnings`, and `>=90%` coverage:
+   `ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90`
+5. **Ledger, Map & End-of-Phase Git Checkpoint:** Update `AUDIT_REMEDIATION_LOG.md` Section 3 (Build Token & Cost FinOps Ledger) with measured/estimated token usage, update `PROJECT_MAP.md` with newly created or modified modules and phase status, and mark verified `[x]` checkboxes in `Enterprise_Blueprint.md`. Unless the user explicitly requests holding commits, stage and commit (`git add . && git commit -m "feat(phase-<N>): <summary>"`) so the working tree is clean between fresh sessions. From Phase 7.2 onward, run `git push origin main && gh run list --limit 1` (or `gh run watch`) to verify remote GitHub Actions is `completed / success` before marking CI/CD tasks complete.
+6. **5-Part Fresh-Session Handoff Prompt:** End with a copy-pasteable 5-part handoff prompt for Phase <N+1>:
+   1. **Role & Phase Scope:** Act as Principal AI Systems Architect. Execute Phase <N+1> (Tasks <X.1–X.M>; `Enterprise_Blueprint.md` lines <start–end>).
+   2. **Targeted Context Reads:** Read ONLY `PROJECT_MAP.md`, `docs/TRD.md` (lines <start–end>), and target files: `<file1>`, `<file2>`, `<file3>`.
+   3. **Explicit Domain & Security Constraints:** Enforce active domain `ActionType` Enum allowlist, PII redaction, `CatalogNotFoundError`, canonical HMAC-SHA256 signing, 10MB body ceiling, `datetime.now(timezone.utc)`, and explicit `encoding="utf-8"`.
+   4. **TDD & Verification Gate:** Create/update `tests/test_<module>.py`, then run:
+      `ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90`
+   5. **Next Handoff Instruction:** Regardless of model family (Gemini, Claude, Qwen, DeepSeek, GPT, Cline, Cursor), emit this exact same structured 5-part handoff prompt upon completing the phase.
 ~~~
 
 ---
@@ -80,7 +88,7 @@ Act as a Principal AI Systems Architect and Change Control Lead enforcing `CR-GU
 
 You MUST pass all 4 gates in order before modifying production code:
 - **CR-GATE-1 (Green Baseline Check):** Run the full verification suite (`ruff`, `mypy`, `pytest -q`) first. If the baseline is red, HALT immediately and report the failing baseline—never layer a Change Request onto broken code.
-- **CR-GATE-2 (Additive-Only Compatibility):** Enforce backward-compatible, additive-only changes for Pydantic v2 contracts (new optional/defaulted fields only), `ActionType` Enum members (never rename or remove existing verbs), and `/v1/` API routes.
+- **CR-GATE-2 (Additive-Only Compatibility & Non-Destructive Rule Protection):** Never delete, narrow, or weaken existing Pydantic v2 fields, `ActionType` Enum members, `/v1/` routes, safety floors, or governance rules in `GEMINI.md` / `Enterprise_Blueprint.md` / `Blueprint_Debug_Log.md`. If a requested feature conflicts with or requires deleting/replacing any existing rule, schema, or guardrail, emit a loud `⚠️ BREAKING GOVERNANCE WARNING` explaining exactly what must be deleted or modified and why, and **HALT** until the user explicitly replies `"APPROVED"`.
 - **CR-GATE-3 (Blast-Radius Impact Matrix & `"APPROVED"` Halt):** Output a structured Blast-Radius Impact Matrix (affected modules, schemas, guardrails, docs, and {{MAX_MEMORY_MB}}MB RAM impact) plus the incremental token/cost delta, then **HALT** and wait for explicit `"APPROVED"` confirmation from the user.
 - **CR-GATE-4 (Regression & Ledger Closure):** After `"APPROVED"`, implement the change with dedicated regression tests, maintain `>=90%` test coverage, and log `CR-XXX` in both `AUDIT_REMEDIATION_LOG.md` and `PROJECT_MAP.md`.
 ~~~
