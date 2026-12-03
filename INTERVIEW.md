@@ -27,6 +27,9 @@
 
 *(Then immediately switch browser/IDE tabs to your live portfolio repository using one of the 15-second bridges in Section 3.)*
 
+> **Regulated-Industry & Enterprise-Scale Talking Point (15 sec):**
+> *"Because execution is deterministic, plans are HMAC-sealed, and PII is scrubbed before logging, this blueprint fits regulated domains like Insurance, Healthcare, Pharmacy, and Banking out of the box. It ships as a lean single-container Golden Path (`SQLite WAL` + API-key/HMAC auth), and at Fortune 100 scale swaps cleanly to Managed PostgreSQL + `pgvector`, per-user OIDC RBAC, Terraform IaC, and Kafka/EventBridge."*
+
 ---
 
 ## 2. Plain-English Translation Table ("What I Built" → "Why Hiring Managers Care")
@@ -56,7 +59,7 @@ Pick the 15-second bridge that matches the job description you are interviewing 
 
 ---
 
-## 4. Top 15 Interview Questions & Crisp Plain-English Answers
+## 4. Top 16 Interview Questions & Crisp Plain-English Answers
 
 ### 1. *"Why build a template instead of starting from scratch?"*
 > *"Starting from scratch means you end up rewriting the same boilerplate—auth, logging, rate-limit retries, tests, and security checks—or worse, skipping them under deadline pressure. This template lets me spin up a new AI service in one command with 90%+ test coverage, strict data contracts, and security guardrails already wired in, so I can spend 100% of my time on the actual business logic."*
@@ -102,6 +105,9 @@ Pick the 15-second bridge that matches the job description you are interviewing 
 
 ### 15. *"What if a client already has an existing codebase—can you apply this governance without rewriting everything?"*
 > *"Yes—that's what `--retrofit` mode and `CR-GUARD` are built for. Instead of wiping existing code or git history, we first lock a green baseline with the existing tests. Then we layer in additive-only Pydantic schemas, `GuardrailEngine` wrappers, and audit logging around the existing LLM calls—so the team gets enterprise safety and observability incrementally without breaking working features."*
+
+### 16. *"Which industries is this blueprint best suited for, and how does it compare to a full Fortune 100 banking or insurance platform?"*
+> *"It is purpose-built for regulated, high-stakes domains where hallucinated actions, math errors, or PII leaks are unacceptable: **Insurance** (claims adjudication, underwriting triage, SIU fraud escalation), **Medical & Healthcare** (clinical intake, prior-authorization validation, HIPAA PII masking), **Pharmacy** (formulary checks, drug-interaction escalation, controlled-substance guardrails), **Banking & FinTech** (transaction compliance, credit/limit policy gates, tamper-evident audit trails), and **Cloud SecOps / FinOps**. Compared to a full Fortune 100 platform, `v1.5.0` intentionally ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM) so teams can deploy securely in minutes. Because the persistence, auth, and transport layers sit behind clean hexagonal boundaries, scaling to Fortune 100 volume is additive: swap in per-user OAuth2/OIDC RBAC with RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka or EventBridge async queues."*
 
 ---
 

@@ -48,6 +48,8 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
    - **Defense:** Any network timeout, 429/503, schema error, or memory spike cascades cleanly (Primary Gemini -> Secondary OpenRouter -> Tertiary Deterministic Heuristics), ensuring 100% evaluation availability and bounded memory.
 5. **Why canonical JSON HMAC-SHA256 + `<=300s` TTL instead of standard `json.dumps()` or unsigned plan IDs?**
    - **Defense:** Default `json.dumps()` formatting varies by whitespace/key order and breaks signature verification. Canonical serialization (`sort_keys=True, separators=(',', ':'), ensure_ascii=False`) paired with `hmac.compare_digest()`, monotonic `plan_id` nonces, and `current_time >= expires_at` rejection prevents tampering and replay attacks.
+6. **Why ship a single-container Golden Path (`SQLite WAL` + `numpy`) instead of a full Fortune 100 distributed stack on day one?**
+   - **Defense:** Keeps cold starts fast and memory under {{MAX_MEMORY_MB}}MB ({{DEPLOY_TARGET_LABEL}}) with zero external DB/queue ops overhead—ideal for regulated MVP/departmental services. Because persistence, auth, and transport sit behind hexagonal boundaries, horizontal enterprise scale-up is additive: swap to `Managed PostgreSQL + pgvector`, per-user OAuth2/OIDC RBAC + RAG ACLs, Terraform/Bicep IaC, and Kafka/EventBridge async queues.
 
 ---
 
