@@ -70,6 +70,9 @@ if (-not $Retrofit) {
     if ($PSCommandPath -and (Test-Path $PSCommandPath)) {
         Remove-Item -Path $PSCommandPath -Force
     }
+    if ((Test-Path ".git") -and (Get-Command git -ErrorAction SilentlyContinue)) {
+        git add -A
+    }
     Write-Host "[+] Cleaned up template bootstrap files. Workspace is ready for Phase -1!" -ForegroundColor Green
 }
 

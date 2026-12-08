@@ -33,7 +33,9 @@
 - `mcp/` - Dual-transport MCP server (stdio JSON-RPC & Starlette SSE).
 - `observability.py` - OpenTelemetry spans, metrics, and structured logging.
 - `cli.py` - Click console entrypoint commands (`{{PROJECT_ID}}`).
-- `skills/` - Portable Agent Skills registry (`SKILL.md` manifests).
+
+## Portable Agent Skills (`skills/`)
+- `skills/<skill_name>/SKILL.md` - Portable capability manifests & typed contracts (path-traversal & symlink guarded).
 
 ## Test Suite Layout (`tests/`)
 - `test_schemas.py` - Contract validation, ActionType enum allowlist tests.

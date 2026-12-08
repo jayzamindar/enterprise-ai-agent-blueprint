@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator] [--retrofit] [--brief-file <path>]}"
+PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator] [--primary-model <model>] [--port <port>] [--retrofit] [--brief-file <path>]}"
 shift
 DEPLOY_TARGET="standard-cloud"
 ORCHESTRATOR="orchestrated"
+PRIMARY_MODEL="gemini-3.8-flash-high"
+PORT="8080"
 RETROFIT_FLAG=""
 BRIEF_FILE=""
 
@@ -17,6 +19,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     --brief-file)
       BRIEF_FILE="${2:?Error: --brief-file requires a file path}"
+      shift 2
+      ;;
+    --primary-model)
+      PRIMARY_MODEL="${2:?Error: --primary-model requires a model identifier}"
+      shift 2
+      ;;
+    --port)
+      PORT="${2:?Error: --port requires a port number}"
       shift 2
       ;;
     *)
@@ -41,6 +51,8 @@ ARGS=(
   "--target-dir" "."
   "--deploy-target" "${DEPLOY_TARGET}"
   "--orchestrator" "${ORCHESTRATOR}"
+  "--primary-model" "${PRIMARY_MODEL}"
+  "--port" "${PORT}"
   "--force"
   "--scaffold-dirs"
   "--domain-brief"
@@ -82,6 +94,9 @@ if [[ "${RETROFIT_FLAG}" != "--retrofit" ]]; then
     CHEATSHEET_TEMPLATE.md \
     bootstrap.ps1
   rm -f "$0"
+  if [[ -d ".git" ]] && command -v git >/dev/null 2>&1; then
+    git add -A
+  fi
   echo "[+] Cleaned up template bootstrap files. Workspace is ready for Phase -1!"
 fi
 

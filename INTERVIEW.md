@@ -22,7 +22,7 @@
    - Show the **Phase -1 Architect Gate** and the **12-Phase Checklist**.
    - **Say:** *"Nothing gets coded until requirements, tech trade-offs, and a token cost budget are approved upfront. Every phase has strict lint, type-check, and 90%+ test coverage gates."*
 4. **Click 4 — [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) (25 sec):**
-   - Point to the **66 Historical Loophole Defenses (`GEM-LH-*` / `EBP-LH-*`)**.
+   - Point to the **80 Historical Loophole Defenses (`GEM-LH-*` / `EBP-LH-*`)**.
    - **Say:** *"Whenever I hit a real production edge case—like Windows vs. Linux UTF-8 traps, replay-window off-by-one bugs, or chunked-upload memory exhaustion—I log it here so every future project inherits that immunity automatically."*
 
 *(Then immediately switch browser/IDE tabs to your live portfolio repository using one of the 15-second bridges in Section 3.)*
@@ -42,7 +42,7 @@
 | **4. SQLite WAL Concurrency** (`MVCC` Read-Bypass + Per-Op `FileLock`) | Uses SQLite Write-Ahead Logging so readers never block writers, paired with short per-operation file locks so concurrent writes never deadlock on Windows or Linux. | **Simple, fast, zero-ops persistence.** Handles concurrent API traffic reliably inside a single container without forcing heavy database infrastructure on day one. |
 | **5. Dual-Transport MCP (`stdio` + SSE) with 10MB Streaming Body Cap** | Supports both local CLI (`stdio`) and remote web (`SSE`) tool connections, counting incoming bytes on the fly and cutting off anything over 10MB immediately. | **Ready for both local IDEs and cloud APIs—and safe from DoS.** Prevents attackers from exhausting container memory with huge chunked-transfer payloads. |
 | **6. FinOps Token Budget & `CR-GUARD` Change Control** | Estimates and tracks AI token spend phase-by-phase, and enforces a 4-gate check before any mid-build requirement change touches existing code. | **Predictable AI costs & no scope-creep regressions.** Leadership sees exact build spend, and new features don't silently break working APIs or tests. |
-| **7. 66 Battle-Tested Loophole Defenses** (`Blueprint_Debug_Log.md`) | A permanent registry of real edge cases (UTF-8 encoding bugs, replay boundary checks, Unicode homoglyph spoofing, license audits) baked into every new repo. | **Compounding engineering velocity.** The team doesn't keep paying the "tuition" of rediscovering the same subtle production bugs on every project. |
+| **7. 80 Battle-Tested Loophole Defenses** (`Blueprint_Debug_Log.md`) | A permanent registry of real edge cases (UTF-8 encoding bugs, replay boundary checks, Unicode homoglyph spoofing, license audits) baked into every new repo. | **Compounding engineering velocity.** The team doesn't keep paying the "tuition" of rediscovering the same subtle production bugs on every project. |
 
 ---
 

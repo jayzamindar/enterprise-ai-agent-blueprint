@@ -744,7 +744,7 @@ def reconfigure_audit_remediation_log(file_path: Path, config: ProjectConfig, so
     if config.retrofit:
         retrofit_marker = f"Retrofitted project governance suite for `{config.project_id}`"
         retrofit_row = (
-            f"| {today_str} / `v1.6.0` | Phase 0.0 (Brownfield Retrofit) | "
+            f"| {today_str} / `v1.6.2` | Phase 0.0 (Brownfield Retrofit) | "
             f"{retrofit_marker} via `init_project.py --retrofit`. | "
             "`GEMINI.md`, `Enterprise_Blueprint.md`, `README_TEMPLATE.md` | "
             "Preserved existing `src/`, `tests/`, `README.md`, and historical Section 2/3 ledgers. |"
@@ -1207,7 +1207,7 @@ def main() -> None:
     print(f"  Webhook Signing Secret:  {config.webhook_secret}")
     print(f"  Target Destination Path: {config.target_dir}")
     print(f"  Initialize Git Repo:     {'Yes (branch: main)' if config.git_init else 'No'}")
-    print(f"  Scaffold Skeleton Dirs:  {'Yes (src/, tests/, docs/, prompts/)' if config.scaffold_dirs else 'No'}")
+    print(f"  Scaffold Skeleton Dirs:  {'Yes (src/, tests/, docs/, prompts/, skills/)' if config.scaffold_dirs else 'No'}")
     if config.brief_file is not None:
         print(f"  Pre-Written Brief File:  {config.brief_file}")
     print(f"  Retrofit Mode:           {'Yes (non-destructive brownfield)' if config.retrofit else 'No'}")

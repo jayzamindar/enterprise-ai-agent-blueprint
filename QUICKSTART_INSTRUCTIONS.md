@@ -1,4 +1,4 @@
-# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.5.0)
+# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.6.2)
 
 > **Purpose:** Your 1-page daily operator manual to spin up a new Tier-1 Enterprise AI project from GitHub into VS Code with `.venv`, refine plain-English ideas into architectural blueprints, run read-only forensic audits (`Forensics.md`), and safely add mid-build requirements (`CR-GUARD`).
 
@@ -56,7 +56,7 @@ Refine Prompt: <Describe what you want to build in plain English, who will use i
 
 Once `docs/BUSINESS_BRIEF.md` (or `URD.md` / `PRD.md`) is ready, tell your AI agent in VS Code:
 
-> **Blank-Brief Guardrail (`v1.5.0`):** If `docs/BUSINESS_BRIEF.md` still contains template placeholders (`ACTION_ONE`, `Describe the core operational...`), Phase -1 **refuses to guess a domain** from the repository name and automatically prompts `Refine Prompt: <plain English idea>` first.
+> **Blank-Brief Guardrail (`v1.6.2`):** If `docs/BUSINESS_BRIEF.md` still contains template placeholders (`ACTION_ONE`, `Describe the core operational...`), Phase -1 **refuses to guess a domain** from the repository name and automatically prompts `Refine Prompt: <plain English idea>` first.
 
 ```text
 Read GEMINI.md and docs/BUSINESS_BRIEF.md and execute Phase -1 (Interactive Architect PLAN Mode).
@@ -100,7 +100,7 @@ Change Request: <Describe the new feature, schema field, rule, or endpoint>
 
 ### Brownfield Retrofit Mode (`--retrofit`)
 
-To apply the v1.5.0 governance suite to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
+To apply the v1.6.2 governance suite to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
 
 - **Windows PowerShell:**
   ```powershell
