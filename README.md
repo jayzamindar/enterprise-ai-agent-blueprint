@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Pydantic-v2.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Dual--Transport-blueviolet?style=for-the-badge" alt="MCP Dual-Transport" />
   <img src="https://img.shields.io/badge/Security-Cryptographic%20HMAC-success?style=for-the-badge" alt="Cryptographic HMAC" />
-  <img src="https://img.shields.io/badge/Governance-v1.6.0%20Enterprise-blue?style=for-the-badge" alt="v1.6.0 Enterprise Standard" />
+  <img src="https://img.shields.io/badge/Governance-v1.6.1%20Enterprise-blue?style=for-the-badge" alt="v1.6.1 Enterprise Standard" />
   <img src="https://img.shields.io/badge/Coverage-≥90%25-brightgreen?style=for-the-badge" alt="Coverage ≥90%" />
 </p>
 
@@ -24,8 +24,8 @@
 > **Runtime:** Python 3.13+ Standard Library (Zero External Dependencies for Bootstrapping).  
 > **Forensic Memory:** 74 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`036` & `EBP-LH-001`–`038`).
 
-> **v1.6.0 Agentic Architecture Highlights:**
-> Adds 5 enterprise agentic capabilities without breaking `v1.5.0` invariants: (1) **Additive-Only + Conflict/Redundancy Approval Gate** (`⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`), (2) **Cross-Session Long-Term Memory Isolation** (`MemoryService` with PII scrubbing and bounded recall), (3) **Portable Agent Skills** (`skills/<skill_name>/SKILL.md` manifests), (4) **Optional A2A Interoperability** (`/.well-known/agent.json` & `/v1/a2a/tasks`), and (5) **Deterministic `ScriptedAnswerLLM` Trajectory Assertions, Parallel Eval Grids & LLM-as-a-Judge 1–5 Rubric**.
+> **v1.6.0–v1.6.1 Agentic Architecture Highlights:**
+> Adds 5 enterprise agentic capabilities without breaking `v1.5.0` invariants: (1) **Additive-Only + Conflict/Redundancy Approval Gate** (`⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`), (2) **Cross-Session Long-Term Memory Isolation** (`MemoryService` with PII scrubbing and bounded recall), (3) **Portable Agent Skills** (`skills/<skill_name>/SKILL.md` manifests), (4) **Optional A2A Interoperability** (`/.well-known/agent.json` & `/v1/a2a/tasks`), and (5) **Deterministic `ScriptedAnswerLLM` Trajectory Assertions, Parallel Eval Grids with Comparison Scorecard Export (`DataFrame`/Markdown/JSON) & LLM-as-a-Judge 1–5 Rubric**, plus **v1.6.1 Phase -1 Proactive Build-Time & Runtime Model Stack Recommendations**.
 
 > **v1.5.0 Production Hardening Highlights (Field-Tested on `veritas-claims-rag-mcp`):**
 > Incorporates 13 battle-tested enhancements: **Blank-Brief Guardrail** in Phase -1, **`--brief-file`** spin-up injection (`init_project.py` & `bootstrap.*`), strict **`1a–1f` Mermaid diagram preservation** in Task 0.7, zero-warning `asyncio_mode="auto"` + `datetime.now(timezone.utc)`, non-restrictive `>=` dependency floors (`pip-audit` resilience), **Idempotent Phase-Skip Guardrail**, CIS non-root `HEALTHCHECK` Docker defaults, synthetic 32-char prod secret CI/local rule, end-of-phase Git checkpoints, post-push `gh run list` green CI verification, and multi-cloud AWS/Azure/GCP deployment manifests.
@@ -42,7 +42,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 
 - **What It Covers at a Glance:** End-to-end AI engineering governance from plain-English idea refinement (`Refine Prompt:`), Phase -1 architecture & FinOps token budgeting, TDD code + frozen Pydantic v2 contracts, deterministic execution overwriting, 3-tier LLM fallback cascades, canonical JSON HMAC-SHA256 sealing, dual-transport MCP (`stdio` + SSE), CI/CD supply-chain gates, and multi-cloud deployment manifests (AWS ECS, Azure Container Apps, GCP Cloud Run).
 - **Ideal Regulated & High-Stakes Domains:** Built specifically for domains where hallucinated actions, math errors, or PII leaks are unacceptable—including **Insurance** (claims adjudication, underwriting triage, SIU fraud escalation), **Medical & Healthcare** (clinical intake, prior-authorization validation, HIPAA PII masking), **Pharmacy** (formulary checks, drug-interaction escalation, controlled-substance guardrails), **Banking & FinTech** (transaction compliance, credit/limit policy gates, tamper-evident audit trails), and **Cloud SecOps / FinOps**.
-- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.6.0` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
+- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.6.1` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────────────┐
