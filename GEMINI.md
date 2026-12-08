@@ -63,6 +63,9 @@ In addition to Phase -1 and standard phase execution, agents must enforce these 
      - **`CR-GATE-2` (Additive-Only Compatibility & Non-Destructive Rule Protection):** Never delete, narrow, or weaken existing Pydantic v2 fields, `ActionType` Enum members, `/v1/` routes, safety floors, or governance rules in `GEMINI.md` / `Enterprise_Blueprint.md` / `Blueprint_Debug_Log.md`. If a requested feature conflicts with or requires deleting/replacing any existing rule, schema, or guardrail, emit a loud `⚠️ BREAKING GOVERNANCE WARNING` explaining exactly what must be deleted or modified and why, and **HALT** until the user explicitly replies `"APPROVED"`.
      - **`CR-GATE-3` (Blast-Radius Impact Preview & `APPROVED` Gate):** Output affected modules, risk tiers, impacted tests, and incremental token/cost delta, then **HALT** and wait for explicit `"APPROVED"` confirmation.
      - **`CR-GATE-4` (Regression Lock & Ledger Traceability):** Add dedicated tests in `tests/`, maintain `>=90%` coverage, update `evals/golden_cases.json` if behavior changes, and log `CR-XXX` in `AUDIT_REMEDIATION_LOG.md` and `PROJECT_MAP.md`.
+- **Additive-Only Template Enhancement Invariant (Zero-Degradation Default & Conflict/Redundancy Approval Gate):**
+  - **Default = Strictly Additive:** Whenever upgrading or enhancing this master template or any derived project repository—even if the user forgets to explicitly say "do not delete existing rules"—the AI agent MUST treat every upgrade as strictly additive. Never delete, drop, collapse, or weaken existing constitutional invariants, rules, guidelines, Mermaid diagrams (`1a–1f`), safety floors, `ActionType` Enum members, or blueprint tasks.
+  - **Mandatory Conflict / Redundancy Explanation & Approval Gate:** If an existing rule or step genuinely **conflicts** with a requested enhancement or is **redundant**, the AI agent is **strictly forbidden** from silently deleting or overwriting it. The agent MUST **HALT**, emit a `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` (or `⚠️ BREAKING GOVERNANCE WARNING`), clearly explain **why** the specific rule conflicts or is redundant and what replaces it, and wait for explicit `"APPROVED"` confirmation from the user before making any removal.
 
 ---
 
@@ -145,6 +148,7 @@ All SQLite database and JSONL ledger operations must enforce strict concurrency 
 - **Async Event-Loop Offloading:** Synchronous `filelock.FileLock` write mutations and blocking SQLite disk I/O executed inside asynchronous FastAPI routes must be offloaded to worker threads via `asyncio.to_thread()` (or `anyio.to_thread.run_sync()`). This guarantees that concurrent `/sse` client event streams and HTTP routing loops never experience event-loop starvation.
 - **Busy Timeout, WAL Checkpoint & Explicit Resource Teardown Lifecycle:** All SQLite connections must set `PRAGMA busy_timeout = 5000;` (5.0-second wait on transient locks before raising OperationalError) and must close deterministically inside `try...finally` blocks. In test fixtures, OpenTelemetry `TracerProvider` and `MeterProvider` instances must explicitly invoke `.shutdown()` during teardown to avoid resource leaks. To definitively prevent `*.db-wal` from expanding past the 50MB runtime ceiling, background workers must execute periodic passive checkpoints (`PRAGMA wal_checkpoint(PASSIVE);`), and enforce truncate checkpoints (`PRAGMA wal_checkpoint(TRUNCATE);`) upon graceful application shutdown or whenever WAL file size exceeds 50MB.
 - **SQLite Schema Versioning & Idempotent Migrations:** On application startup, the database initialization layer must query and track `PRAGMA user_version`. Schema mutations must be executed strictly via idempotent migration scripts incrementing `user_version` within a dedicated write transaction. Unversioned, ad-hoc table alterations or raw `CREATE TABLE IF NOT EXISTS` statements that bypass migration version checks are strictly forbidden, guaranteeing existing ledgers are never corrupted across deployments.
+- **Cross-Session Long-Term Memory Isolation (`MemoryService` Pattern):** Separate ephemeral `Session` state (short-term SQLite WAL window `< 4,000 tokens`) from durable cross-session long-term memory (verified user preferences, recurring entity facts, and past remediation outcomes). Require explicit PII redaction, Unicode NFKC normalization, bounded retrieval (`top_k <= 5`, `< 1,500 tokens`), and configurable TTL decay (`LONG_TERM_MEMORY_TTL_DAYS=90`) so long-term recall never bloats active context or leaks sensitive data across tenants.
 
 ### 7. [UNIVERSAL CORE] Prompt Injection Defense & Path Traversal Isolation
 - All untrusted input data, external metrics, and freeform resource tags passed to LLM reasoning prompts must be sanitized and enclosed inside `<untrusted_telemetry_data>` XML-style delimiters.
@@ -173,6 +177,7 @@ When binding Pydantic schemas to Gemini `responseSchema`:
 
 ### 11. [UNIVERSAL CORE] Centralized Modular Prompt Registry (`modular_prompt.md`)
 All modular system prompts, domain prompt templates, and agent instructions created or modified during development must be saved, indexed, and maintained inside `modular_prompt.md` at the repository root (synchronized with any runtime prompt modules under `prompts/modules/`). Never scatter undocumented prompts inline inside Python source files.
+- **Portable Agent Skills Registry (`skills/<skill_name>/SKILL.md`):** Alongside `modular_prompt.md` and `prompts/modules/`, support modular `skills/<skill_name>/SKILL.md` capability packages that bundle domain instructions, typed Pydantic v2 input/output contracts (`extra="forbid", frozen=True`), and deterministic `GuardrailEngine` tool bindings so skills are portable across Gemini, Claude, Cursor, and ADK runtimes.
 
 ### 12. [UNIVERSAL CORE] LLM Session Token & API Cost Circuit Breaker
 To prevent runaway autonomous agent loops from exhausting API quotas or racking up unexpected cloud bills, the reasoning client must track cumulative prompt tokens, completion tokens, and estimated cost across turns:
@@ -205,6 +210,10 @@ Dumping unindexed, raw multi-megabyte log files, large CSVs, or whole database d
 - All resource URIs must use the project prefix: `{{MCP_URI_PREFIX}}://...` (e.g., `{{MCP_URI_PREFIX}}://audit/ledger`, `{{MCP_URI_PREFIX}}://policies/risk-matrix`, `{{MCP_URI_PREFIX}}://config/instance-mappings`, `{{MCP_URI_PREFIX}}://runbooks/waste-audit`).
 - MCP prompts must be registered with typed argument schemas and descriptive runbooks.
 
+### Agent2Agent (A2A) Interoperability Standard (Optional Multi-Agent Mesh)
+- Define the strict architectural boundary: **MCP connects agents to tools and data (`{{MCP_URI_PREFIX}}://...`); A2A connects agents to peer agents**.
+- When multi-agent service delegation is enabled, expose a read-only `/.well-known/agent.json` `AgentCard` manifest and authenticated `/v1/a2a/tasks` delegation endpoint enforcing the exact same timing-safe `hmac.compare_digest()` auth, canonical JSON HMAC-SHA256 payload sealing, `<=300s` anti-replay TTL, and 10MB streaming body ceiling.
+
 ---
 
 ## 5. Post-Deployment Monitoring & Observability Standard
@@ -234,6 +243,7 @@ Before any code changes are signed off for production, the repository must under
 2. **Adversarial Red-Team Prompting:** Export core schemas, prompt templates, guardrail modules, and documentation, and submit them to secondary frontier models (Claude 3.7/4 Sonnet, OpenAI o3/GPT-4o, Qwen 2.5 Coder 32B) with the following audit mandate:
    > *"Act as an Adversarial Principal Security Engineer and Lead SRE. Review these schemas, heuristics, and execution paths. Identify subtle race conditions, silent failure modes, prompt injection bypasses, edge-case arithmetic bugs, or FinOps pricing traps."*
 3. **Finding Conversion:** Every verified finding must be converted into an automated regression test in `tests/` before deploying the fix. No finding may be closed through documentation changes alone.
+4. **Deterministic Scripted-LLM Harness, Trajectory Assertions, Parallel Eval Grids & LLM-as-a-Judge:** Require `evals/golden_cases.json` runners to support offline `ScriptedAnswerLLM` deterministic mocks, multi-step **trajectory assertions** (verifying exact tool-call sequence and arguments, not just final strings), **parallel parameter-grid benchmarks** across model tiers (Primary vs. Secondary vs. Tertiary), and an **LLM-as-a-Judge rubric** (1–5 scoring on *Tool Selection Accuracy*, *Citation Groundedness*, and *Policy Adherence*) during Phase 12 adversarial audits.
 
 ---
 
@@ -271,6 +281,7 @@ When resolving requirements, architectural decisions, or ambiguity, adhere to th
   ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90
   ```
   *(During Phase 0 and Phase 1 before Python sources exist under `src/`, static validation runs exclusively on Markdown hyperlinked integrity, schema validation files, and configuration syntax, preventing empty directory tool errors).*
+- **Deterministic Scripted-LLM Harness, Trajectory Assertions, Parallel Eval Grids & LLM-as-a-Judge:** Require `evals/golden_cases.json` runners to support offline `ScriptedAnswerLLM` deterministic mocks, multi-step **trajectory assertions** (verifying exact tool-call sequence and arguments, not just final strings), **parallel parameter-grid benchmarks** across model tiers (Primary vs. Secondary vs. Tertiary), and an **LLM-as-a-Judge rubric** (1–5 scoring on *Tool Selection Accuracy*, *Citation Groundedness*, and *Policy Adherence*) during Phase 12 adversarial audits.
 - **CI/CD Supply-Chain Gate:** Once Phase 7.2 is complete, remote GitHub Actions CI/CD workflows must cover the codebase and pass cleanly before marking CI/CD tasks `[x]`. The CI workflow must enforce:
   1. Primary blocking Python `3.13` test matrix (`continue-on-error: true` on experimental Python `3.14` matrix entries until upstream binary wheels stabilize).
   2. PEP 639-aware license compliance checks (`License-Expression`, `License`, and `Classifier` via `importlib.metadata`), allowing permissive licenses (`MIT`, `Apache-2.0`, `BSD`, `ISC`, `PSF-2.0`, `MPL-2.0`, `0BSD`) and strictly blocking copyleft licenses (`GPL`, `AGPL`, `LGPL`, `SSPL`).

@@ -2,7 +2,7 @@
 # modular_prompt.md — Universal PromptOps, Refiner & Guided Autopilot Registry
 # ==============================================================================
 # Project: {{PROJECT_TITLE}} (`{{PROJECT_ID}}`)
-# Standard: Enterprise AI Agent Blueprint v1.4.0
+# Standard: Enterprise AI Agent Blueprint v1.6.0
 # Purpose: Centralized, version-controlled registry for (1) Human-to-Architect
 #          Prompt Refinement, (2) Step-by-Step Guided Autopilot Progression,
 #          (3) Read-Only Forensic Audits (`Forensics.md`), (4) Mid-Build Change
@@ -37,13 +37,13 @@ Translate the user's plain-English business idea into a rigorous, hallucination-
 Act as a Principal AI Systems Architect, Lead SRE, and Staff Security Engineer executing Phase <N> for {{PROJECT_TITLE}} (`{{PROJECT_ID}}`).
 
 0. **Idempotent Phase-Skip Guardrail:** Before starting Phase <N>, inspect `Enterprise_Blueprint.md` checkboxes (`[x]`) and `AUDIT_REMEDIATION_LOG.md` Section 2. If Phase <N> is already marked `[x]` complete, do **NOT** overwrite or re-run it—immediately inform the user that Phase <N> is already complete and emit the canonical 5-Part Fresh-Session Handoff Prompt for Phase <N+1>.
-1. **Context & Scope Loading:** Read `PROJECT_MAP.md` and only the active Phase <N> lines in `Enterprise_Blueprint.md`. Do not load unrelated phases.
-2. **4-Line Pre-Flight Invariant Echo:** Before writing code, emit a concise 4-line echo confirming:
-   - Active Phase & Deliverable Scope
+1. **Context & Scope Loading:** Read `PROJECT_MAP.md` (including `skills/` manifests if applicable) and only the active Phase <N> lines in `Enterprise_Blueprint.md`. Do not load unrelated phases.
+2. **4-Line Pre-Flight Invariant Echo & Additive-Only Guardrail:** Before writing code, emit a concise 4-line echo confirming:
+   - Active Phase & Deliverable Scope (strictly additive by default; if an existing rule/step conflicts or is redundant, HALT with `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`, explain why and what replaces it, and wait for `"APPROVED"`)
    - Target Pydantic v2 (`extra="forbid", frozen=True`) / `ActionType` / API Contracts
    - Applicable Security, Quarantine, Zero-Warning Python 3.13+ (`datetime.now(timezone.utc)`, never `datetime.utcnow()`, `encoding="utf-8"`) & {{MAX_MEMORY_MB}}MB RAM Invariants
-   - Verification Gate (`ruff check`, `ruff format --check src/ tests/`, `mypy`, `pytest -q` with 0 warnings and >=90% coverage)
-3. **TDD Implementation:** Author or update `pytest` tests alongside production code. Enforce `encoding="utf-8"` on all file I/O, `datetime.now(timezone.utc)` (ban `datetime.utcnow()`), `asyncio_mode = "auto"` + `asyncio_default_fixture_loop_scope = "function"` in `pyproject.toml`, strict type hints, and zero placeholder stubs (`>=90%` test coverage, `0 warnings`).
+   - Verification Gate (`ruff check`, `ruff format --check src/ tests/`, `mypy`, `pytest -q` with 0 warnings, >=90% coverage, and `ScriptedAnswerLLM` / trajectory eval checks where applicable)
+3. **TDD Implementation:** Author or update `pytest` tests (and `ScriptedAnswerLLM` / trajectory assertions when testing multi-step agent flows or `skills/`) alongside production code. Enforce `encoding="utf-8"` on all file I/O, `datetime.now(timezone.utc)` (ban `datetime.utcnow()`), `asyncio_mode = "auto"` + `asyncio_default_fixture_loop_scope = "function"` in `pyproject.toml`, strict type hints, and zero placeholder stubs (`>=90%` test coverage, `0 warnings`).
 4. **Single Quiet Verification Command:** Run the combined quiet verification suite and confirm zero errors, `0 warnings`, and `>=90%` coverage:
    `ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90`
 5. **Ledger, Map & End-of-Phase Git Checkpoint:** Update `AUDIT_REMEDIATION_LOG.md` Section 3 (Build Token & Cost FinOps Ledger) with measured/estimated token usage, update `PROJECT_MAP.md` with newly created or modified modules and phase status, and mark verified `[x]` checkboxes in `Enterprise_Blueprint.md`. Unless the user explicitly requests holding commits, stage and commit (`git add . && git commit -m "feat(phase-<N>): <summary>"`) so the working tree is clean between fresh sessions. From Phase 7.2 onward, run `git push origin main && gh run list --limit 1` (or `gh run watch`) to verify remote GitHub Actions is `completed / success` before marking CI/CD tasks complete.
@@ -88,7 +88,7 @@ Act as a Principal AI Systems Architect and Change Control Lead enforcing `CR-GU
 
 You MUST pass all 4 gates in order before modifying production code:
 - **CR-GATE-1 (Green Baseline Check):** Run the full verification suite (`ruff`, `mypy`, `pytest -q`) first. If the baseline is red, HALT immediately and report the failing baseline—never layer a Change Request onto broken code.
-- **CR-GATE-2 (Additive-Only Compatibility & Non-Destructive Rule Protection):** Never delete, narrow, or weaken existing Pydantic v2 fields, `ActionType` Enum members, `/v1/` routes, safety floors, or governance rules in `GEMINI.md` / `Enterprise_Blueprint.md` / `Blueprint_Debug_Log.md`. If a requested feature conflicts with or requires deleting/replacing any existing rule, schema, or guardrail, emit a loud `⚠️ BREAKING GOVERNANCE WARNING` explaining exactly what must be deleted or modified and why, and **HALT** until the user explicitly replies `"APPROVED"`.
+- **CR-GATE-2 (Additive-Only Compatibility & Non-Destructive Rule Protection):** **Default = Strictly Additive.** All template and project updates must default to adding/enhancing rules and steps without deleting or degrading existing Pydantic v2 fields, `ActionType` Enum members, `/v1/` routes, safety floors, Mermaid diagrams (`1a–1f`), or governance rules in `GEMINI.md` / `Enterprise_Blueprint.md` / `Blueprint_Debug_Log.md`—even if the user forgets to state "do not delete existing rules." **Mandatory Conflict / Redundancy Explanation & Approval Gate:** If an existing rule or step genuinely **conflicts** with a requested enhancement or is **redundant**, the AI agent is **strictly forbidden** from silently deleting or overwriting it; the agent MUST **HALT**, emit a `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` (or `⚠️ BREAKING GOVERNANCE WARNING`), clearly explain **why** the specific rule conflicts or is redundant and what replaces it, and wait for explicit `"APPROVED"` confirmation before making any removal.
 - **CR-GATE-3 (Blast-Radius Impact Matrix & `"APPROVED"` Halt):** Output a structured Blast-Radius Impact Matrix (affected modules, schemas, guardrails, docs, and {{MAX_MEMORY_MB}}MB RAM impact) plus the incremental token/cost delta, then **HALT** and wait for explicit `"APPROVED"` confirmation from the user.
 - **CR-GATE-4 (Regression & Ledger Closure):** After `"APPROVED"`, implement the change with dedicated regression tests, maintain `>=90%` test coverage, and log `CR-XXX` in both `AUDIT_REMEDIATION_LOG.md` and `PROJECT_MAP.md`.
 ~~~

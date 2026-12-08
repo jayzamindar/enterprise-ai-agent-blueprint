@@ -288,7 +288,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
     parser.add_argument(
         "--scaffold-dirs",
         action="store_true",
-        help="Scaffold starter package and testing directories (src/<pkg>/, tests/, docs/, prompts/modules/)",
+        help="Scaffold starter package and testing directories (src/<pkg>/, tests/, docs/, prompts/modules/, skills/)",
     )
     parser.add_argument(
         "--domain-brief",
@@ -371,7 +371,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
     scaffold_dirs = args.scaffold_dirs
     if not scaffold_dirs and interactive_mode:
         scaffold_choice = prompt_user(
-            f"Scaffold starter directory skeleton (src/{pkg_name}/, tests/, docs/, prompts/modules/)? (y/n)", "y"
+            f"Scaffold starter directory skeleton (src/{pkg_name}/, tests/, docs/, prompts/modules/, skills/)? (y/n)", "y"
         ).lower()
         scaffold_dirs = scaffold_choice in ("y", "yes")
 
@@ -505,6 +505,20 @@ def clone_governance_files(
         if not dry_run:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
+
+    skills_src = source_root / "skills"
+    if skills_src.exists() and skills_src.is_dir():
+        for skill_item in sorted(skills_src.rglob("*")):
+            if skill_item.is_file():
+                rel_skill = skill_item.relative_to(source_root)
+                skill_dst = target_dir / rel_skill
+                if retrofit and skill_dst.exists():
+                    actions.append(f"Preserved existing {rel_skill} for non-destructive retrofit")
+                    continue
+                actions.append(f"Copy: {rel_skill} -> {skill_dst}")
+                if not dry_run:
+                    skill_dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(skill_item, skill_dst)
 
     return actions
 
@@ -730,7 +744,7 @@ def reconfigure_audit_remediation_log(file_path: Path, config: ProjectConfig, so
     if config.retrofit:
         retrofit_marker = f"Retrofitted project governance suite for `{config.project_id}`"
         retrofit_row = (
-            f"| {today_str} / `v1.4.0` | Phase 0.0 (Brownfield Retrofit) | "
+            f"| {today_str} / `v1.6.0` | Phase 0.0 (Brownfield Retrofit) | "
             f"{retrofit_marker} via `init_project.py --retrofit`. | "
             "`GEMINI.md`, `Enterprise_Blueprint.md`, `README_TEMPLATE.md` | "
             "Preserved existing `src/`, `tests/`, `README.md`, and historical Section 2/3 ledgers. |"
@@ -903,6 +917,16 @@ def scaffold_directory_skeleton(config: ProjectConfig) -> list[str]:
     tests_init = tests_dir / "__init__.py"
     docs_dir = config.target_dir / "docs"
     prompts_dir = config.target_dir / "prompts" / "modules"
+    skills_dir = config.target_dir / "skills"
+    skills_readme = skills_dir / "README.md"
+    skills_readme_content = """# Portable Agent Skills Registry (`skills/`)
+
+Store modular capability packages under `skills/<skill_name>/SKILL.md`.
+Each skill bundles:
+1. Domain instructions and operational boundaries.
+2. Typed Pydantic v2 input/output contracts (`ConfigDict(extra="forbid", frozen=True)`).
+3. Deterministic `GuardrailEngine` tool bindings portable across Gemini, Claude, Cursor, and ADK runtimes.
+"""
 
     project_map_file = config.target_dir / "PROJECT_MAP.md"
     project_map_content = f"""# Project Map — {config.project_title} (`{config.project_id}`)
@@ -933,6 +957,7 @@ def scaffold_directory_skeleton(config: ProjectConfig) -> list[str]:
 - `GEMINI.md` - Master constitution, security invariants, operational rules.
 - `Enterprise_Blueprint.md` - 12-phase master engineering plan and active backlog.
 - `Blueprint_Debug_Log.md` - Incident tracking and historical loophole registry.
+- `skills/` - Portable `skills/<skill_name>/SKILL.md` capability manifests & contracts.
 - `README.md` - Root navigation hub, architecture summary, and operational manual.
 """
     scaffold_plan = [
@@ -940,6 +965,7 @@ def scaffold_directory_skeleton(config: ProjectConfig) -> list[str]:
         (tests_dir, tests_init, f'"""Test suite for {config.project_title}."""\n'),
         (docs_dir, None, None),
         (prompts_dir, None, None),
+        (skills_dir, skills_readme, skills_readme_content),
         (config.target_dir, project_map_file, project_map_content),
     ]
 

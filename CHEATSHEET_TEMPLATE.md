@@ -33,6 +33,7 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 | `mcp/` | Dual-transport gateway (`stdio` JSON-RPC 2.0 & Starlette SSE) | Timing-safe `hmac.compare_digest()` auth, `SensitiveQueryParamFilter`, 10MB streaming body cap (HTTP 413) |
 | `observability.py` | OpenTelemetry spans, metrics, and structured JSON logs | Scrubs `?apiKey=...` and secret headers before log emission |
 | `cli.py` | Console entrypoint (`{{PROJECT_ID}}`) | Validates inputs fail-closed and exposes operational/serve commands |
+| `skills/` | Portable Agent Skills (`SKILL.md` manifests) | Path-traversal-guarded skill loading with explicit `encoding="utf-8"` |
 
 ---
 
@@ -81,6 +82,10 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
     - All file I/O, logging, and subprocess decoding explicitly pass `encoding="utf-8"` (avoiding Windows `cp1252` failures), and `pytest-timeout` prevents hanging async loops or locks in CI.
 12. **How do you verify that documentation and architecture diagrams never drift from shipped code?**
     - Through the Release Cross-Document Sync Gate (Phase 12.5) and `AUDIT ONLY` forensic checks verifying `pyproject.toml` imports, `ActionType` Enum members, sequential Mermaid diagram numbering, and verbatim `ruff`/`mypy`/`pytest` receipts.
+13. **How does MCP (agent-to-tool) differ from A2A (agent-to-agent) interoperability?**
+    - **MCP (`stdio` / SSE)** standardizes how a single agent invokes tools, prompts, and resources (`{{MCP_URI_PREFIX}}://`). **A2A** (`/.well-known/agent.json` & `/v1/a2a/tasks`) standardizes cross-agent discovery and task delegation while preserving the same timing-safe auth, 10MB body cap, and `GuardrailEngine` boundaries.
+14. **How do you separate Short-Term Session state from Long-Term Memory without leaking PII or bloating RAM?**
+    - Short-term session state tracks the active turn/workflow inside `{{MAX_MEMORY_MB}}MB` RAM; Long-Term Memory (`MemoryService`) stores only PII-scrubbed, tenant-isolated facts in SQLite WAL with bounded top-K recall.
 
 ---
 

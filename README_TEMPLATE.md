@@ -204,6 +204,7 @@ flowchart TD
 | **Frontier LLM Outage / Rate Limit / OOM** | Total exception cascade (Gemini → OpenRouter → Deterministic Heuristics), `{{MAX_OUTPUT_TOKENS}}` output cap, and `{{MEMORY_WATCH_MB}}MB` RAM ceiling watchdog | `src/{{PACKAGE_NAME}}/reasoner/` & `src/{{PACKAGE_NAME}}/heuristics/` |
 | **Payload Replay or Tampering** | Canonical JSON HMAC-SHA256 sealing, constant-time `hmac.compare_digest()` verification, `<=300s` TTL, and monotonic `plan_id` idempotency check | `src/{{PACKAGE_NAME}}/guardrails/` & `src/{{PACKAGE_NAME}}/mcp/` |
 | **Concurrent SQLite Write Contention** | SQLite WAL MVCC lock-free reads combined with per-operation `filelock.FileLock` on writes offloaded via `asyncio.to_thread()` | `src/{{PACKAGE_NAME}}/ledger/` |
+| **Multi-Step Trajectory Drift & Cross-Session Context Bloat** | Deterministic `ScriptedAnswerLLM` trajectory assertions, parallel eval grids, and bounded, PII-scrubbed `MemoryService` recall | `src/{{PACKAGE_NAME}}/reasoner/` & `evals/` |
 
 ---
 
@@ -257,6 +258,7 @@ flowchart TD
 │   └── golden_cases.json          # Deterministic golden evaluation & regression cases
 ├── prompts/
 │   └── modules/                   # Versioned, path-traversal-guarded prompt modules
+├── skills/                        # Portable capability manifests (SKILL.md)
 ├── docs/                          # URD, PRD, TRD, Architecture, Deployment & Testing guides
 ├── deploy/                        # Containerfile / Dockerfile & cloud deployment manifests
 ├── GEMINI.md                      # Master engineering & security handbook

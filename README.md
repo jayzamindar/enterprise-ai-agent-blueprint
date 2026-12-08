@@ -15,14 +15,17 @@
   <img src="https://img.shields.io/badge/Pydantic-v2.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Dual--Transport-blueviolet?style=for-the-badge" alt="MCP Dual-Transport" />
   <img src="https://img.shields.io/badge/Security-Cryptographic%20HMAC-success?style=for-the-badge" alt="Cryptographic HMAC" />
-  <img src="https://img.shields.io/badge/Governance-v1.5.0%20Enterprise-blue?style=for-the-badge" alt="v1.5.0 Enterprise Standard" />
+  <img src="https://img.shields.io/badge/Governance-v1.6.0%20Enterprise-blue?style=for-the-badge" alt="v1.6.0 Enterprise Standard" />
   <img src="https://img.shields.io/badge/Coverage-≥90%25-brightgreen?style=for-the-badge" alt="Coverage ≥90%" />
 </p>
 
 > **Universal Template Standard:** Tier-1 Enterprise Autonomous Agent Governance Framework.  
 > **Status:** Turnkey Standalone Template Repository with `{{...}}` Universal Parameter Tokens.  
 > **Runtime:** Python 3.13+ Standard Library (Zero External Dependencies for Bootstrapping).  
-> **Forensic Memory:** 66 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`032` & `EBP-LH-001`–`034`).
+> **Forensic Memory:** 74 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`036` & `EBP-LH-001`–`038`).
+
+> **v1.6.0 Agentic Architecture Highlights:**
+> Adds 5 enterprise agentic capabilities without breaking `v1.5.0` invariants: (1) **Additive-Only + Conflict/Redundancy Approval Gate** (`⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`), (2) **Cross-Session Long-Term Memory Isolation** (`MemoryService` with PII scrubbing and bounded recall), (3) **Portable Agent Skills** (`skills/<skill_name>/SKILL.md` manifests), (4) **Optional A2A Interoperability** (`/.well-known/agent.json` & `/v1/a2a/tasks`), and (5) **Deterministic `ScriptedAnswerLLM` Trajectory Assertions, Parallel Eval Grids & LLM-as-a-Judge 1–5 Rubric**.
 
 > **v1.5.0 Production Hardening Highlights (Field-Tested on `veritas-claims-rag-mcp`):**
 > Incorporates 13 battle-tested enhancements: **Blank-Brief Guardrail** in Phase -1, **`--brief-file`** spin-up injection (`init_project.py` & `bootstrap.*`), strict **`1a–1f` Mermaid diagram preservation** in Task 0.7, zero-warning `asyncio_mode="auto"` + `datetime.now(timezone.utc)`, non-restrictive `>=` dependency floors (`pip-audit` resilience), **Idempotent Phase-Skip Guardrail**, CIS non-root `HEALTHCHECK` Docker defaults, synthetic 32-char prod secret CI/local rule, end-of-phase Git checkpoints, post-push `gh run list` green CI verification, and multi-cloud AWS/Azure/GCP deployment manifests.
@@ -39,7 +42,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 
 - **What It Covers at a Glance:** End-to-end AI engineering governance from plain-English idea refinement (`Refine Prompt:`), Phase -1 architecture & FinOps token budgeting, TDD code + frozen Pydantic v2 contracts, deterministic execution overwriting, 3-tier LLM fallback cascades, canonical JSON HMAC-SHA256 sealing, dual-transport MCP (`stdio` + SSE), CI/CD supply-chain gates, and multi-cloud deployment manifests (AWS ECS, Azure Container Apps, GCP Cloud Run).
 - **Ideal Regulated & High-Stakes Domains:** Built specifically for domains where hallucinated actions, math errors, or PII leaks are unacceptable—including **Insurance** (claims adjudication, underwriting triage, SIU fraud escalation), **Medical & Healthcare** (clinical intake, prior-authorization validation, HIPAA PII masking), **Pharmacy** (formulary checks, drug-interaction escalation, controlled-substance guardrails), **Banking & FinTech** (transaction compliance, credit/limit policy gates, tamper-evident audit trails), and **Cloud SecOps / FinOps**.
-- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.5.0` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
+- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.6.0` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -59,7 +62,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 │                        ▼                                                 ▼                  │
 │   ┌──────────────────────────────────────────┐      ┌───────────────────────────────────┐   │
 │   │          Blueprint_Debug_Log.md          │      │          PROJECT_MAP.md           │   │
-│   │   (Incidents & 66 Forensic Loopholes)    │      │  (Compact < 60-Line Target Index) │   │
+│   │   (Incidents & 74 Forensic Loopholes)    │      │  (Compact < 60-Line Target Index) │   │
 │   └────────────────────┬─────────────────────┘      └───────────────────────────────────┘   │
 │                        │ Tracks Feature & Remediation Milestones                            │
 │                        ▼                                                                    │
@@ -106,7 +109,7 @@ flowchart LR
 
 6. **[`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) (Living Operational Ledger & Forensic Memory):**
    - Centralizes real-time incident tracking across all build phases using a strict 5-step operational protocol (quarantine, forensic RCA, fix implementation, regression test, ledger recording).
-   - **Historical Loophole Registry:** Permanently preserves **66 battle-tested architectural loophole entries** (`GEM-LH-001` through `GEM-LH-032` and `EBP-LH-001` through `EBP-LH-034`) documenting edge cases so new projects never repeat identical design flaws.
+   - **Historical Loophole Registry:** Permanently preserves **74 battle-tested architectural loophole entries** (`GEM-LH-001` through `GEM-LH-036` and `EBP-LH-001` through `EBP-LH-038`) documenting edge cases so new projects never repeat identical design flaws.
 
 7. **[`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md) (Chronological Feature & Remediation Ledger):**
    - Standardized, permanent chronological ledger of all proactive feature additions, architectural enhancements, Build Token & Cost FinOps Ledger (`Section 3`), and red-team security remediations across all versions and build phases.
@@ -253,7 +256,7 @@ python init_project.py --retrofit --project-id my-existing-service --target-dir 
 | `--force` | Flag | `False` | Allow in-place modification of current repository |
 | `--retrofit` | Flag | `False` | Non-destructive brownfield retrofit mode preserving existing `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` progress, and historical ledgers |
 | `--git-init` | Flag | `False` | Initialize Git repository on branch `main` with `.gitignore` and stage files |
-| `--scaffold-dirs` | Flag | `False` | Generate starter directory skeleton (`src/`, `tests/`, `docs/`, `prompts/`) |
+| `--scaffold-dirs` | Flag | `False` | Generate starter directory skeleton (`src/`, `tests/`, `docs/`, `prompts/`, `skills/`) |
 | `--domain-brief` | Flag | `False` | Scaffold starter `docs/BUSINESS_BRIEF.md` template for Phase -1 Architect PLAN Mode |
 | `--brief-file` | `path \| None` | `None` | Copy and render a pre-written business brief Markdown file directly into `docs/BUSINESS_BRIEF.md` during spin-up |
 
@@ -262,8 +265,8 @@ python init_project.py --retrofit --project-id my-existing-service --target-dir 
 2. **Safe Isolated Cloning:** Copies [`GEMINI.md`](GEMINI.md), [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md), [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md), [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md), [`README.md`](README.md), [`README_TEMPLATE.md`](README_TEMPLATE.md), [`CHEATSHEET_TEMPLATE.md`](CHEATSHEET_TEMPLATE.md), [`CLAUDE.md`](CLAUDE.md), [`.cursorrules`](.cursorrules), [`PROJECT_MAP.md`](PROJECT_MAP.md), [`modular_prompt.md`](modular_prompt.md), [`QUICKSTART_INSTRUCTIONS.md`](QUICKSTART_INSTRUCTIONS.md), [`bootstrap.ps1`](bootstrap.ps1), [`bootstrap.sh`](bootstrap.sh), [`.pre-commit-config.yaml`](.pre-commit-config.yaml), [`evals/golden_cases.json`](evals/golden_cases.json), and [`init_project.py`](init_project.py) into `--target-dir`, leaving the original template repository pristine (or requires explicit `--force` / `--retrofit` for in-place modifications).
 3. **Universal Placeholder Reconfiguration:** Replaces `{{PROJECT_ID}}`, `{{PACKAGE_NAME}}`, `{{PROJECT_TITLE}}`, `{{MCP_URI_PREFIX}}`, `{{DB_PREFIX}}`, `{{ENV_PREFIX}}`, `{{DEPLOY_TARGET_LABEL}}`, `{{MAX_MEMORY_MB}}`, `{{MEMORY_WATCH_MB}}`, `{{MAX_OUTPUT_TOKENS}}`, `{{ORCHESTRATION_POLICY}}`, and `{{CLOUD_DEPLOYMENT_GUIDE}}` across all files.
 4. **Task & Checkbox Reset:** Re-initializes all completed tasks (`- [x]`) in [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md) back to open status (`- [ ]`) (skipped in `--retrofit` mode to preserve brownfield progress).
-5. **State & Incident Ledger Reset:** Resets Section 2 of [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) to a single clean baseline initialization entry while **100% preserving Section 3 historical architectural loopholes** (`GEM-LH-001` through `GEM-LH-032` and `EBP-LH-001` through `EBP-LH-034`), and resets Section 2 of [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md) to a clean baseline initialization entry (preserved in `--retrofit` mode).
-6. **Starter Skeleton Scaffolding (`--scaffold-dirs`):** Generates package and test skeletons (`src/<package>/__init__.py`, `tests/__init__.py`, `docs/`, `prompts/modules/`) with valid package metadata.
+5. **State & Incident Ledger Reset:** Resets Section 2 of [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) to a single clean baseline initialization entry while **100% preserving Section 3 historical architectural loopholes** (`GEM-LH-001` through `GEM-LH-036` and `EBP-LH-001` through `EBP-LH-038`), and resets Section 2 of [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md) to a clean baseline initialization entry (preserved in `--retrofit` mode).
+6. **Starter Skeleton Scaffolding (`--scaffold-dirs`):** Generates package and test skeletons (`src/<package>/__init__.py`, `tests/__init__.py`, `docs/`, `prompts/modules/`, `skills/`) with valid package metadata.
 7. **Git Repository Initialization (`--git-init`):** Initializes a fresh Git repository on branch `main`, generates a comprehensive production `.gitignore`, and stages initial governance files (`git add .`).
 8. **Automated Post-Run Residual & Token Audit:** Scans all generated files to guarantee **zero unreplaced `{{...}}` tokens** and **zero legacy template tokens** remain, printing `[PASS]` confirmations.
 
