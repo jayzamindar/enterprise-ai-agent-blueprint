@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator] [--primary-model <model>] [--port <port>] [--retrofit] [--brief-file <path>]}"
+PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator] [--primary-model <model>] [--port <port>] [--retrofit] [--brief-file <path>] [--idea <description>]}"
 shift
 DEPLOY_TARGET="standard-cloud"
 ORCHESTRATOR="orchestrated"
@@ -9,6 +9,7 @@ PRIMARY_MODEL="gemini-3.8-flash-high"
 PORT="8080"
 RETROFIT_FLAG=""
 BRIEF_FILE=""
+IDEA=""
 
 POSITIONAL_IDX=0
 while [[ $# -gt 0 ]]; do
@@ -19,6 +20,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --brief-file)
       BRIEF_FILE="${2:?Error: --brief-file requires a file path}"
+      shift 2
+      ;;
+    --idea)
+      IDEA="${2:?Error: --idea requires a description string}"
       shift 2
       ;;
     --primary-model)
@@ -64,6 +69,9 @@ fi
 if [[ -n "${BRIEF_FILE}" ]]; then
   ARGS+=("--brief-file" "${BRIEF_FILE}")
 fi
+if [[ -n "${IDEA}" ]]; then
+  ARGS+=("--idea" "${IDEA}")
+fi
 
 python3 "${ARGS[@]}"
 
@@ -87,7 +95,19 @@ fi
 
 if [[ -d ".git" && -f ".pre-commit-config.yaml" && -x ".venv/bin/pre-commit" ]]; then
   echo "[+] Installing local pre-commit hooks (.pre-commit-config.yaml)..."
-  .venv/bin/pre-commit install
+  if ! .venv/bin/pre-commit install; then
+    echo "[!] WARNING: pre-commit install failed. Writing fallback .git/hooks/pre-commit script..." >&2
+    mkdir -p .git/hooks
+    cat <<'EOF' > .git/hooks/pre-commit
+#!/usr/bin/env sh
+set -e
+if [ -d "src" ]; then
+  .venv/bin/python -m ruff check src/ tests/
+  .venv/bin/python -m mypy src/
+fi
+EOF
+    chmod +x .git/hooks/pre-commit
+  fi
 fi
 
 if [[ "${RETROFIT_FLAG}" != "--retrofit" ]]; then

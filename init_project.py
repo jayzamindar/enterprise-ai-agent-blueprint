@@ -154,6 +154,7 @@ class ProjectConfig:
     scaffold_dirs: bool
     domain_brief: bool
     brief_file: Path | None
+    idea: str | None
     deploy_target: str
     deploy_target_label: str
     orchestrator: str
@@ -304,9 +305,15 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         help="Optional path to a pre-written business brief Markdown file to copy directly into docs/BUSINESS_BRIEF.md during spin-up",
     )
     parser.add_argument(
+        "--idea",
+        type=str,
+        default=None,
+        help="Optional plain-English project/business idea to pre-fill Section 1 of docs/BUSINESS_BRIEF.md",
+    )
+    parser.add_argument(
         "--check-template",
         action="store_true",
-        help="Run automated 6-file template drift, version parity, BUILD_PROMPT.md, loophole count (84/84), and link checks",
+        help="Run automated 6-file template drift, version parity, BUILD_PROMPT.md, loophole count (92/92), and link checks",
     )
 
     args = parser.parse_args()
@@ -363,14 +370,17 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
 
     target_path = Path(target_str).resolve()
 
-    # Optional pre-written brief file validation
+    # Optional pre-written brief file validation (graceful fallback on missing path)
     brief_file_path: Path | None = None
     if args.brief_file:
-        brief_file_path = Path(args.brief_file).resolve()
-        if not brief_file_path.exists():
-            raise FileNotFoundError(f"Business brief file not found: {brief_file_path}")
-        if not brief_file_path.is_file():
-            raise ValueError(f"Business brief path is not a file: {brief_file_path}")
+        candidate_brief = Path(args.brief_file).resolve()
+        if not candidate_brief.exists() or not candidate_brief.is_file():
+            print(f"[!] WARNING: Business brief file not found: {candidate_brief}")
+            print("    Falling back cleanly to --idea (if provided) or the starter docs/BUSINESS_BRIEF.md template.")
+        else:
+            brief_file_path = candidate_brief
+
+    idea_text: str | None = args.idea.strip() if args.idea and args.idea.strip() else None
 
     # Git init resolution
     git_init = args.git_init
@@ -435,6 +445,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         scaffold_dirs=scaffold_dirs,
         domain_brief=args.domain_brief,
         brief_file=brief_file_path,
+        idea=idea_text,
         deploy_target=deploy_target,
         deploy_target_label=str(target_profile["label"]),
         orchestrator=orchestrator,
@@ -1005,18 +1016,23 @@ Each skill bundles:
 
 
 def build_business_brief_content(config: ProjectConfig) -> str:
-    """Build docs/BUSINESS_BRIEF.md content from --brief-file or the starter Phase -1 template."""
+    """Build docs/BUSINESS_BRIEF.md content from --brief-file, --idea, or the starter Phase -1 template."""
     if config.brief_file is not None:
         raw_text = config.brief_file.read_text(encoding="utf-8")
         rendered_text, _ = replace_placeholder_tokens(raw_text, config)
         return rendered_text
+    problem_statement = (
+        config.idea
+        if config.idea is not None
+        else "Describe the core operational, compliance, or engineering bottleneck this system solves."
+    )
     return f"""# Business Brief — {config.project_title} (`{config.project_id}`)
 
 > **Phase -1 Interactive Architect PLAN Mode Input:** Fill out the sections below (or drop in `URD.md` / `PRD.md`) before running Phase 0.
 > Any AI agent loading `GEMINI.md` and `Enterprise_Blueprint.md` will enter **Architect PLAN Mode** first (gap analysis, clarifying questions, tech-stack trade-offs with devil's advocate pushback, and domain contract preview) and **HALT** for your `"APPROVED"` confirmation before rewriting `[DOMAIN REFERENCE]` sections or writing application code.
 
 ## 1. Business Problem
-- **Problem Statement:** Describe the core operational, compliance, or engineering bottleneck this system solves.
+- **Problem Statement:** {problem_statement}
 - **Target Personas:** Primary operators, reviewers, and downstream consumers.
 - **Success Metrics (KPIs):** Latency, accuracy, cost reduction, or SLA targets.
 
@@ -1126,7 +1142,7 @@ def scaffold_build_prompt(config: ProjectConfig) -> list[str]:
 
 
 def run_template_drift_check(repo_root: Path) -> bool:
-    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, relative links, and 90/90 loopholes."""
+    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, relative links, and 92/92 loopholes."""
     errors: list[str] = []
     print("\n=================================================================")
     print(f"  Running Master Template Drift & Parity Check ({TEMPLATE_VERSION})")
@@ -1181,17 +1197,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
         if ebp_lines >= 480:
             errors.append(f"Enterprise_Blueprint.md has {ebp_lines} lines (must be < 480)")
 
-    # 4. Loophole registry count (44 GEM-LH + 46 EBP-LH = 90)
+    # 4. Loophole registry count (45 GEM-LH + 47 EBP-LH = 92)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 44 or len(ebp_ids) != 46 or total_lh != 90:
+        if len(gem_ids) != 45 or len(ebp_ids) != 47 or total_lh != 92:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 44), EBP-LH={len(ebp_ids)} (expected 46), total={total_lh} (expected 90)"
+                f"GEM-LH={len(gem_ids)} (expected 45), EBP-LH={len(ebp_ids)} (expected 47), total={total_lh} (expected 92)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1227,7 +1243,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     if readme_path.exists():
         readme_text = readme_path.read_text(encoding="utf-8")
         stale_lh_matches = re.findall(
-            r"\b(?:80|82|84)\s+[Bb]attle-[Tt]ested|\bGEM-LH-03[0-9]\b|\bEBP-LH-0(?:3[89]|4[0123])\b",
+            r"\b(?:80|82|84|90)\s+[Bb]attle-[Tt]ested|\bGEM-LH-03[0-9]\b|\bEBP-LH-0(?:3[89]|4[0123])\b",
             readme_text,
         )
         if stale_lh_matches:
@@ -1313,7 +1329,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
-    print("  [PASS] Loophole registry count: 90/90 (44 GEM-LH + 46 EBP-LH)")
+    print("  [PASS] Loophole registry count: 92/92 (45 GEM-LH + 47 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print("  [PASS] Core v1.6.5 governance triggers present across entrypoint & template files")
     print("  [PASS] Relative Markdown link check: missing=[]")
@@ -1469,6 +1485,8 @@ def main() -> None:
     print(f"  Scaffold Skeleton Dirs:  {'Yes (src/, tests/, docs/, prompts/, skills/)' if config.scaffold_dirs else 'No'}")
     if config.brief_file is not None:
         print(f"  Pre-Written Brief File:  {config.brief_file}")
+    if config.idea is not None:
+        print(f"  Plain-English Idea:      {config.idea}")
     print(f"  Retrofit Mode:           {'Yes (non-destructive brownfield)' if config.retrofit else 'No'}")
     print(f"  Execution Mode:          {'[DRY-RUN PREVIEW]' if config.dry_run else '[LIVE APPLICATION]'}")
     print("-----------------------------------------------------------------\n")
@@ -1540,7 +1558,7 @@ def main() -> None:
         for s_act in scaffold_actions:
             print(f"  [+] {s_act}")
 
-    if config.scaffold_dirs or config.domain_brief or config.brief_file is not None:
+    if config.scaffold_dirs or config.domain_brief or config.brief_file is not None or config.idea is not None:
         print("\n  Scaffolding domain business brief template:")
         brief_actions = scaffold_business_brief(config)
         for b_act in brief_actions:
@@ -1571,7 +1589,7 @@ def main() -> None:
     files_to_audit: dict[str, str] = {}
     if config.dry_run:
         files_to_audit = dict(reconfigured_texts)
-        if config.scaffold_dirs or config.domain_brief or config.brief_file is not None:
+        if config.scaffold_dirs or config.domain_brief or config.brief_file is not None or config.idea is not None:
             files_to_audit["docs/BUSINESS_BRIEF.md"] = build_business_brief_content(config)
         files_to_audit["BUILD_PROMPT.md"] = build_build_prompt_content(config)
     else:
@@ -1582,7 +1600,7 @@ def main() -> None:
             elif rel_key in reconfigured_texts:
                 files_to_audit[rel_key] = reconfigured_texts[rel_key]
         brief_path = config.target_dir / "docs" / "BUSINESS_BRIEF.md"
-        if (config.scaffold_dirs or config.domain_brief or config.brief_file is not None) and brief_path.exists():
+        if (config.scaffold_dirs or config.domain_brief or config.brief_file is not None or config.idea is not None) and brief_path.exists():
             files_to_audit["docs/BUSINESS_BRIEF.md"] = brief_path.read_text(encoding="utf-8")
         build_prompt_path = config.target_dir / "BUILD_PROMPT.md"
         if build_prompt_path.exists():

@@ -6,6 +6,7 @@ param(
     [string]$PrimaryModel = "gemini-3.8-flash-high",
     [int]$Port = 8080,
     [string]$BriefFile = "",
+    [string]$Idea = "",
     [switch]$Retrofit
 )
 
@@ -27,6 +28,7 @@ $initArgs = @(
 )
 if ($Retrofit) { $initArgs += "--retrofit" }
 if (-not [string]::IsNullOrWhiteSpace($BriefFile)) { $initArgs += @("--brief-file", $BriefFile) }
+if (-not [string]::IsNullOrWhiteSpace($Idea)) { $initArgs += @("--idea", $Idea) }
 
 python @initArgs
 if ($LASTEXITCODE -ne 0) { throw "init_project.py failed with exit code $LASTEXITCODE" }
@@ -55,7 +57,25 @@ if (Test-Path $venvPython) {
 $preCommitExe = ".\.venv\Scripts\pre-commit.exe"
 if ((Test-Path ".git") -and (Test-Path ".pre-commit-config.yaml") -and (Test-Path $preCommitExe)) {
     Write-Host "[+] Installing local pre-commit hooks (.pre-commit-config.yaml)..." -ForegroundColor Green
-    & $preCommitExe install
+    try {
+        & $preCommitExe install
+        if ($LASTEXITCODE -ne 0) {
+            throw "pre-commit.exe exited with code $LASTEXITCODE"
+        }
+    } catch {
+        Write-Warning "pre-commit.exe install blocked or failed ($($_.Exception.Message)). Writing fallback .git/hooks/pre-commit script..."
+        New-Item -ItemType Directory -Path ".git/hooks" -Force | Out-Null
+        $hookPath = Join-Path (Get-Location) ".git/hooks/pre-commit"
+        $hookContent = @(
+            "#!/usr/bin/env sh"
+            "set -e"
+            "if [ -d `"src`" ]; then"
+            "  .venv/Scripts/python.exe -m ruff check src/ tests/"
+            "  .venv/Scripts/python.exe -m mypy src/"
+            "fi"
+        ) -join "`n"
+        [System.IO.File]::WriteAllText($hookPath, "$hookContent`n", (New-Object System.Text.UTF8Encoding($false)))
+    }
 }
 
 if (-not $Retrofit) {
