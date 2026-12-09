@@ -24,6 +24,8 @@ import subprocess
 import sys
 from typing import Any, Final
 
+TEMPLATE_VERSION: Final[str] = "v1.6.4"
+
 # Canonical validation patterns
 PROJECT_ID_PATTERN: Final[str] = r"^[a-z][a-z0-9-]*[a-z0-9]$"
 PACKAGE_NAME_PATTERN: Final[str] = r"^[a-z][a-z0-9_]*$"
@@ -301,8 +303,17 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         default=None,
         help="Optional path to a pre-written business brief Markdown file to copy directly into docs/BUSINESS_BRIEF.md during spin-up",
     )
+    parser.add_argument(
+        "--check-template",
+        action="store_true",
+        help="Run automated 6-file template drift, version parity, BUILD_PROMPT.md, loophole count (84/84), and link checks",
+    )
 
     args = parser.parse_args()
+
+    if args.check_template:
+        passed = run_template_drift_check(repo_root)
+        sys.exit(0 if passed else 1)
 
     # Determine interactive vs non-interactive
     project_id = args.project_id
@@ -744,7 +755,7 @@ def reconfigure_audit_remediation_log(file_path: Path, config: ProjectConfig, so
     if config.retrofit:
         retrofit_marker = f"Retrofitted project governance suite for `{config.project_id}`"
         retrofit_row = (
-            f"| {today_str} / `v1.6.2` | Phase 0.0 (Brownfield Retrofit) | "
+            f"| {today_str} / `{TEMPLATE_VERSION}` | Phase 0.0 (Brownfield Retrofit) | "
             f"{retrofit_marker} via `init_project.py --retrofit`. | "
             "`GEMINI.md`, `Enterprise_Blueprint.md`, `README_TEMPLATE.md` | "
             "Preserved existing `src/`, `tests/`, `README.md`, and historical Section 2/3 ledgers. |"
@@ -1062,6 +1073,158 @@ def scaffold_business_brief(config: ProjectConfig) -> list[str]:
     return actions
 
 
+def build_build_prompt_content(config: ProjectConfig) -> str:
+    """Build the initial Day-0 BUILD_PROMPT.md header, metadata, and Phase -1 bootstrap entry."""
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return f"""# Build Prompt Chain (`BUILD_PROMPT.md`)
+
+**Project:** {config.project_title} (`{config.project_id}`)  
+**Package:** `src/{config.package_name}/`  
+**MCP URI Prefix:** `{config.mcp_prefix}://`  
+**Governance Standard:** Enterprise AI Agent Blueprint `{TEMPLATE_VERSION}`  
+**Initialized:** {today_str}  
+
+> **Incremental Phase Ledger Rule:** At the end of **every phase** (`Phase -1` through `Phase 12`), before printing the 5-Part Fresh-Session Handoff Prompt in chat, append that phase's completed summary and next-phase 5-Part Handoff Prompt block to this file (`encoding="utf-8"`), cross-referenced to `Enterprise_Blueprint.md` and `AUDIT_REMEDIATION_LOG.md`.
+
+---
+
+## Phase -1: Interactive Architect PLAN Mode & Domain Bootstrapper
+
+### Completed Summary
+- Initialized `{config.project_id}` from Enterprise AI Agent Blueprint `{TEMPLATE_VERSION}`.
+- Pending Phase -1 Gap Analysis, `docs/Business_Brief_Questions.md` (`A / B / C` checkboxes), Model Stack & Pricing Confirmation, Tech Stack Trade-Offs, FinOps Budget Table, and `APPROVED` Domain Contract Adaptation.
+
+### Next-Phase 5-Part Handoff Prompt (Copy-Paste into Phase -1 Session)
+```markdown
+### Fresh-Session Handoff Prompt (Phase -1 Bootstrap)
+1. **Role & Phase Scope:** Act as Principal AI Systems Architect. Execute Phase -1 (Task `0.0`; `Enterprise_Blueprint.md` lines 35–40) for `{config.project_title}` (`{config.project_id}`).
+2. **Targeted Context Reads:** Read ONLY `PROJECT_MAP.md`, `docs/BUSINESS_BRIEF.md`, and `GEMINI.md` Phase -1 rules.
+3. **Explicit Domain & Security Constraints:** Enforce Blank-Brief Guardrail, plain-English `A / B / C` checkboxes in `docs/Business_Brief_Questions.md`, explicit `encoding="utf-8"`, and HALT for `"APPROVED"` before modifying `[DOMAIN REFERENCE]` sections.
+4. **TDD & Verification Gate:** Verify `docs/Business_Brief_Questions.md` and `AUDIT_REMEDIATION_LOG.md` Section 3 budget table are populated before `"APPROVED"` adaptation.
+5. **Next Handoff Instruction:** Regardless of model family (Gemini, Claude, Qwen, DeepSeek, GPT, Cline, Cursor), append the completed Phase -1 summary and Phase 0 5-part handoff prompt to `BUILD_PROMPT.md` and emit it in chat upon completion.
+```
+"""
+
+
+def scaffold_build_prompt(config: ProjectConfig) -> list[str]:
+    """Scaffold BUILD_PROMPT.md at the target repository root (non-destructive if existing)."""
+    actions: list[str] = []
+    build_prompt_path = config.target_dir / "BUILD_PROMPT.md"
+    if config.dry_run:
+        if build_prompt_path.exists():
+            actions.append("[DRY-RUN] File already exists (will preserve): BUILD_PROMPT.md")
+        else:
+            actions.append("[DRY-RUN] Would scaffold initial phase prompt ledger: BUILD_PROMPT.md")
+        return actions
+
+    if build_prompt_path.exists():
+        actions.append("Preserved existing file: BUILD_PROMPT.md")
+    else:
+        build_prompt_path.write_text(build_build_prompt_content(config), encoding="utf-8")
+        actions.append("Scaffolded initial phase prompt ledger: BUILD_PROMPT.md")
+    return actions
+
+
+def run_template_drift_check(repo_root: Path) -> bool:
+    """Validate template version parity, BUILD_PROMPT.md touchpoints, relative links, and 84/84 loopholes."""
+    errors: list[str] = []
+    print("\n=================================================================")
+    print(f"  Running Master Template Drift & Parity Check ({TEMPLATE_VERSION})")
+    print("=================================================================")
+
+    # 1. Version stamp parity
+    version_files = ["README.md", "modular_prompt.md", "AUDIT_REMEDIATION_LOG.md", "init_project.py"]
+    for rel_path in version_files:
+        p = repo_root / rel_path
+        if not p.exists():
+            errors.append(f"Missing version-checked file: {rel_path}")
+            continue
+        text = p.read_text(encoding="utf-8")
+        if TEMPLATE_VERSION not in text:
+            errors.append(f"Version drift in {rel_path}: expected '{TEMPLATE_VERSION}'")
+
+    # 2. BUILD_PROMPT.md presence across all 8 touchpoints
+    touchpoints = [
+        "init_project.py",
+        "GEMINI.md",
+        "Enterprise_Blueprint.md",
+        "CLAUDE.md",
+        ".cursorrules",
+        "modular_prompt.md",
+        "PROJECT_MAP.md",
+        "README.md",
+    ]
+    for rel_path in touchpoints:
+        p = repo_root / rel_path
+        if not p.exists():
+            errors.append(f"Missing touchpoint file: {rel_path}")
+            continue
+        if "BUILD_PROMPT.md" not in p.read_text(encoding="utf-8"):
+            errors.append(f"BUILD_PROMPT.md missing from {rel_path}")
+
+    # 3. PROJECT_MAP.md line count (< 60 lines)
+    pmap = repo_root / "PROJECT_MAP.md"
+    if pmap.exists():
+        pmap_lines = len(pmap.read_text(encoding="utf-8").splitlines())
+        if pmap_lines >= 60:
+            errors.append(f"PROJECT_MAP.md has {pmap_lines} lines (must be < 60)")
+
+    # 4. Loophole registry count (41 GEM-LH + 43 EBP-LH = 84)
+    dbg = repo_root / "Blueprint_Debug_Log.md"
+    if dbg.exists():
+        dbg_text = dbg.read_text(encoding="utf-8")
+        gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
+        ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
+        total_lh = len(gem_ids) + len(ebp_ids)
+        if len(gem_ids) != 41 or len(ebp_ids) != 43 or total_lh != 84:
+            errors.append(
+                f"Loophole count mismatch in Blueprint_Debug_Log.md: "
+                f"GEM-LH={len(gem_ids)} (expected 41), EBP-LH={len(ebp_ids)} (expected 43), total={total_lh} (expected 84)"
+            )
+    else:
+        errors.append("Missing Blueprint_Debug_Log.md")
+
+    # 5. Relative Markdown link check across active non-template .md files
+    md_files = [
+        p
+        for p in sorted(repo_root.glob("*.md"))
+        if p.name not in {"README_TEMPLATE.md", "Forensics.md"}
+    ]
+    link_pattern = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+    missing_links: list[str] = []
+    for md_path in md_files:
+        content = md_path.read_text(encoding="utf-8")
+        for match in link_pattern.finditer(content):
+            target = match.group(1).strip()
+            if (
+                not target
+                or target.startswith(("http://", "https://", "#", "mailto:"))
+                or target == "path/to/file.md"
+            ):
+                continue
+            target_path_str = target.split("#", 1)[0]
+            if not target_path_str:
+                continue
+            if not (md_path.parent / target_path_str).exists():
+                missing_links.append(f"{md_path.name} -> {target}")
+    if missing_links:
+        errors.append(f"Broken relative Markdown links: {missing_links}")
+
+    if errors:
+        for err in errors:
+            print(f"  [FAIL] {err}")
+        print("=================================================================\n")
+        return False
+
+    print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
+    print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
+    print("  [PASS] PROJECT_MAP.md line count < 60")
+    print("  [PASS] Loophole registry count: 84/84 (41 GEM-LH + 43 EBP-LH)")
+    print("  [PASS] Relative Markdown link check: missing=[]")
+    print("=================================================================\n")
+    return True
+
+
 def initialize_git_repository(config: ProjectConfig) -> list[str]:
     """Initialize a git repository with baseline .gitignore and staged files."""
     actions: list[str] = []
@@ -1294,6 +1457,12 @@ def main() -> None:
         for p_act in promote_actions:
             print(f"  [+] {p_act}")
 
+    # 4c. Scaffold initial Day-0 BUILD_PROMPT.md ledger
+    print("\n  Scaffolding incremental BUILD_PROMPT.md:")
+    bp_actions = scaffold_build_prompt(config)
+    for bp_act in bp_actions:
+        print(f"  [+] {bp_act}")
+
     # 5. Optional git repository initialization
     if config.git_init:
         print("\n  Initializing Git repository and staging files:")
@@ -1308,6 +1477,7 @@ def main() -> None:
         files_to_audit = dict(reconfigured_texts)
         if config.scaffold_dirs or config.domain_brief or config.brief_file is not None:
             files_to_audit["docs/BUSINESS_BRIEF.md"] = build_business_brief_content(config)
+        files_to_audit["BUILD_PROMPT.md"] = build_build_prompt_content(config)
     else:
         for _, f_path, _ in targets:
             rel_key = str(f_path.relative_to(config.target_dir)).replace("\\", "/")
@@ -1318,6 +1488,9 @@ def main() -> None:
         brief_path = config.target_dir / "docs" / "BUSINESS_BRIEF.md"
         if (config.scaffold_dirs or config.domain_brief or config.brief_file is not None) and brief_path.exists():
             files_to_audit["docs/BUSINESS_BRIEF.md"] = brief_path.read_text(encoding="utf-8")
+        build_prompt_path = config.target_dir / "BUILD_PROMPT.md"
+        if build_prompt_path.exists():
+            files_to_audit["BUILD_PROMPT.md"] = build_prompt_path.read_text(encoding="utf-8")
         cheatsheet_path = config.target_dir / "CHEATSHEET.md"
         if cheatsheet_path.exists():
             files_to_audit["CHEATSHEET.md"] = cheatsheet_path.read_text(encoding="utf-8")

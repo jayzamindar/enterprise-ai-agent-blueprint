@@ -15,17 +15,17 @@
   <img src="https://img.shields.io/badge/Pydantic-v2.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Dual--Transport-blueviolet?style=for-the-badge" alt="MCP Dual-Transport" />
   <img src="https://img.shields.io/badge/Security-Cryptographic%20HMAC-success?style=for-the-badge" alt="Cryptographic HMAC" />
-  <img src="https://img.shields.io/badge/Governance-v1.6.3%20Enterprise-blue?style=for-the-badge" alt="v1.6.3 Enterprise Standard" />
+  <img src="https://img.shields.io/badge/Governance-v1.6.4%20Enterprise-blue?style=for-the-badge" alt="v1.6.4 Enterprise Standard" />
   <img src="https://img.shields.io/badge/Coverage-≥90%25-brightgreen?style=for-the-badge" alt="Coverage ≥90%" />
 </p>
 
 > **Universal Template Standard:** Tier-1 Enterprise Autonomous Agent Governance Framework.  
 > **Status:** Turnkey Standalone Template Repository with `{{...}}` Universal Parameter Tokens.  
 > **Runtime:** Python 3.13+ Standard Library (Zero External Dependencies for Bootstrapping).  
-> **Forensic Memory:** 82 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`040` & `EBP-LH-001`–`042`).
+> **Forensic Memory:** 84 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`041` & `EBP-LH-001`–`043`).
 
-> **v1.6.0–v1.6.3 Agentic Architecture Highlights:**
-> Adds 6 enterprise agentic capabilities without breaking `v1.5.0` invariants: (1) **Additive-Only + Conflict/Redundancy Approval Gate** (`⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`), (2) **Cross-Session Long-Term Memory Isolation** (`MemoryService` with mandatory `tenant_id` partitioning, `<untrusted_telemetry_data>` recall wrapping, PII/injection scrubbing & bounded recall), (3) **Portable Agent Skills** (`skills/<skill_name>/SKILL.md` manifests with `Path.resolve().is_relative_to()`, symlink rejection, frozen `SkillManifest` & `exec()`/`eval()` ban), (4) **Optional A2A Interoperability** (`/.well-known/agent.json` & `/v1/a2a/tasks` with outbound SSRF blocking & `delegation_depth`/`visited_agents` cycle defense), (5) **Deterministic `ScriptedAnswerLLM` Trajectory Assertions, Parallel Eval Grids with Comparison Scorecard Export (`DataFrame`/Markdown/JSON) & LLM-as-a-Judge 1–5 Rubric**, and (6) **Phase -1 Plain-English `A / B / C` Checkboxes + Versioned `docs/Business_Brief_Questions.md` (`CR-000`), `.env` Auto-Setup, `Where did we leave off?` Recovery Trigger, Case-Insensitive Regex Delimiter Sanitizer, & Windows App Control Safe Hooks**, plus **Phase -1 Proactive Build-Time & Runtime Model Stack Recommendations**.
+> **v1.6.0–v1.6.4 Agentic Architecture Highlights:**
+> Adds 7 enterprise agentic capabilities without breaking `v1.5.0` invariants: (1) **Additive-Only + Conflict/Redundancy Approval Gate** (`⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`), (2) **Cross-Session Long-Term Memory Isolation** (`MemoryService` with mandatory `tenant_id` partitioning, `<untrusted_telemetry_data>` recall wrapping, PII/injection scrubbing & bounded recall), (3) **Portable Agent Skills** (`skills/<skill_name>/SKILL.md` manifests with `Path.resolve().is_relative_to()`, symlink rejection, frozen `SkillManifest` & `exec()`/`eval()` ban), (4) **Optional A2A Interoperability** (`/.well-known/agent.json` & `/v1/a2a/tasks` with outbound SSRF blocking & `delegation_depth`/`visited_agents` cycle defense), (5) **Deterministic `ScriptedAnswerLLM` Trajectory Assertions, Parallel Eval Grids with Comparison Scorecard Export (`DataFrame`/Markdown/JSON) & LLM-as-a-Judge 1–5 Rubric**, (6) **Phase -1 Plain-English `A / B / C` Checkboxes + Versioned `docs/Business_Brief_Questions.md` (`CR-000`), `.env` Auto-Setup, `Where did we leave off?` Recovery Trigger, Case-Insensitive Regex Delimiter Sanitizer, & Windows App Control Safe Hooks**, plus **Phase -1 Proactive Build-Time & Runtime Model Stack Recommendations**, and (7) **Incremental Phase-by-Phase `BUILD_PROMPT.md` Ledger & 6-File Cross-Propagation Drift Gate (`--check-template`)**.
 
 > **v1.5.0 Production Hardening Highlights (Field-Tested on `veritas-claims-rag-mcp`):**
 > Incorporates 13 battle-tested enhancements: **Blank-Brief Guardrail** in Phase -1, **`--brief-file`** spin-up injection (`init_project.py` & `bootstrap.*`), strict **`1a–1f` Mermaid diagram preservation** in Task 0.7, zero-warning `asyncio_mode="auto"` + `datetime.now(timezone.utc)`, non-restrictive `>=` dependency floors (`pip-audit` resilience), **Idempotent Phase-Skip Guardrail**, CIS non-root `HEALTHCHECK` Docker defaults, synthetic 32-char prod secret CI/local rule, end-of-phase Git checkpoints, post-push `gh run list` green CI verification, and multi-cloud AWS/Azure/GCP deployment manifests.
@@ -42,7 +42,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 
 - **What It Covers at a Glance:** End-to-end AI engineering governance from plain-English idea refinement (`Refine Prompt:`), Phase -1 architecture & FinOps token budgeting, TDD code + frozen Pydantic v2 contracts, deterministic execution overwriting, 3-tier LLM fallback cascades, canonical JSON HMAC-SHA256 sealing, dual-transport MCP (`stdio` + SSE), CI/CD supply-chain gates, and multi-cloud deployment manifests (AWS ECS, Azure Container Apps, GCP Cloud Run).
 - **Ideal Regulated & High-Stakes Domains:** Built specifically for domains where hallucinated actions, math errors, or PII leaks are unacceptable—including **Insurance** (claims adjudication, underwriting triage, SIU fraud escalation), **Medical & Healthcare** (clinical intake, prior-authorization validation, HIPAA PII masking), **Pharmacy** (formulary checks, drug-interaction escalation, controlled-substance guardrails), **Banking & FinTech** (transaction compliance, credit/limit policy gates, tamper-evident audit trails), and **Cloud SecOps / FinOps**.
-- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.6.3` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
+- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.6.4` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
 
 ### Complete Template Capabilities & Enterprise Features (1–16)
 
@@ -81,7 +81,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 │                        ▼                                                 ▼                  │
 │   ┌──────────────────────────────────────────┐      ┌───────────────────────────────────┐   │
 │   │          Blueprint_Debug_Log.md          │      │          PROJECT_MAP.md           │   │
-│   │   (Incidents & 82 Forensic Loopholes)    │      │  (Compact < 60-Line Target Index) │   │
+│   │   (Incidents & 84 Forensic Loopholes)    │      │  (Compact < 60-Line Target Index) │   │
 │   └────────────────────┬─────────────────────┘      └───────────────────────────────────┘   │
 │                        │ Tracks Feature & Remediation Milestones                            │
 │                        ▼                                                                    │
@@ -128,7 +128,7 @@ flowchart LR
 
 6. **[`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) (Living Operational Ledger & Forensic Memory):**
    - Centralizes real-time incident tracking across all build phases using a strict 5-step operational protocol (quarantine, forensic RCA, fix implementation, regression test, ledger recording).
-   - **Historical Loophole Registry:** Permanently preserves **82 battle-tested architectural loophole entries** (`GEM-LH-001` through `GEM-LH-040` and `EBP-LH-001` through `EBP-LH-042`) documenting edge cases so new projects never repeat identical design flaws.
+   - **Historical Loophole Registry:** Permanently preserves **84 battle-tested architectural loophole entries** (`GEM-LH-001` through `GEM-LH-041` and `EBP-LH-001` through `EBP-LH-043`) documenting edge cases so new projects never repeat identical design flaws.
 
 7. **[`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md) (Chronological Feature & Remediation Ledger):**
    - Standardized, permanent chronological ledger of all proactive feature additions, architectural enhancements, Build Token & Cost FinOps Ledger (`Section 3`), and red-team security remediations across all versions and build phases.
@@ -137,8 +137,8 @@ flowchart LR
    - Compact (< 60-line) architectural index mapping all repository paths to primary classes/functions.
    - Enables targeted line-range reads and eliminates prompt context rot from re-reading whole repository trees.
 
-9. **[`modular_prompt.md`](modular_prompt.md) (6-Section Reusable Operator Prompt Registry):**
-   - Standardized copy-paste prompt templates for: (1) Human-to-Architect Prompt Refiner, (2) Guided Autopilot Progression, (3) Read-Only Forensic Audit (`AUDIT ONLY` $\to$ `Forensics.md`), (4) Mid-Build Change Request (`CR-GUARD`), (5) Runtime Application Prompts, and (6) Cross-Model Red-Team Reviews.
+9. **[`modular_prompt.md`](modular_prompt.md) (6-Section Reusable Operator Prompt Registry & `BUILD_PROMPT.md`):**
+   - Standardized copy-paste prompt templates for: (1) Human-to-Architect Prompt Refiner, (2) Guided Autopilot Progression, (3) Read-Only Forensic Audit (`AUDIT ONLY` $\to$ `Forensics.md`), (4) Mid-Build Change Request (`CR-GUARD`), (5) Runtime Application Prompts, and (6) Cross-Model Red-Team Reviews, paired with Day-0 `BUILD_PROMPT.md` scaffolding and incremental per-phase prompt appending (`Phase -1` through `Phase 12`).
 
 10. **[`QUICKSTART_INSTRUCTIONS.md`](QUICKSTART_INSTRUCTIONS.md) (1-Command Operator Onboarding & Daily Triggers):**
     - Concise operator manual for spinning up greenfield GitHub template repos or retrofitting existing brownfield repositories with `bootstrap.ps1` / `bootstrap.sh`, `.venv`, and VS Code.
@@ -151,7 +151,7 @@ flowchart LR
 
 13. **[`init_project.py`](init_project.py) (The Zero-Dependency Project Bootstrapper):**
     - Standalone Python 3.13+ standard library automation script.
-    - Automates cloning, input validation, atomic `{{...}}` token substitutions, checkbox re-initialization, non-destructive `--retrofit` brownfield onboarding, directory scaffolding, Git repository initialization, and post-run residual audits.
+    - Automates cloning, input validation, atomic `{{...}}` token substitutions, checkbox re-initialization, Day-0 `BUILD_PROMPT.md` scaffolding, non-destructive `--retrofit` brownfield onboarding, directory scaffolding, Git repository initialization, `--check-template` 6-file drift verification, and post-run residual audits.
 
 14. **[`INTERVIEW.md`](INTERVIEW.md) (Live Screen-Share Interview Playbook):**
     - Plain-English executive walkthrough for live technical interviews: 90-second 4-click screen-share hook, technical-to-business translation table, 3 role-specific portfolio pivot bridges, top 8 interview Q&As, and a 30-second pre-call checklist (automatically cleaned up in fresh child repos, which use [`CHEATSHEET.md`](CHEATSHEET_TEMPLATE.md)).
