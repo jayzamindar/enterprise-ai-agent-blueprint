@@ -313,7 +313,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
     parser.add_argument(
         "--check-template",
         action="store_true",
-        help="Run automated 6-file template drift, version parity, BUILD_PROMPT.md, loophole count (92/92), and link checks",
+        help="Run automated 6-file template drift, version parity, BUILD_PROMPT.md, loophole count (96/96), and link checks",
     )
 
     args = parser.parse_args()
@@ -380,7 +380,8 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         else:
             brief_file_path = candidate_brief
 
-    idea_text: str | None = args.idea.strip() if args.idea and args.idea.strip() else None
+    raw_idea = args.idea if args.idea is not None else os.environ.get("INIT_PROJECT_IDEA")
+    idea_text: str | None = " ".join(raw_idea.split()) if raw_idea and raw_idea.strip() else None
 
     # Git init resolution
     git_init = args.git_init
@@ -1022,8 +1023,8 @@ def build_business_brief_content(config: ProjectConfig) -> str:
         rendered_text, _ = replace_placeholder_tokens(raw_text, config)
         return rendered_text
     problem_statement = (
-        config.idea
-        if config.idea is not None
+        " ".join(config.idea.split())
+        if config.idea is not None and config.idea.strip()
         else "Describe the core operational, compliance, or engineering bottleneck this system solves."
     )
     return f"""# Business Brief — {config.project_title} (`{config.project_id}`)
@@ -1142,7 +1143,7 @@ def scaffold_build_prompt(config: ProjectConfig) -> list[str]:
 
 
 def run_template_drift_check(repo_root: Path) -> bool:
-    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, relative links, and 92/92 loopholes."""
+    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, relative links, and 96/96 loopholes."""
     errors: list[str] = []
     print("\n=================================================================")
     print(f"  Running Master Template Drift & Parity Check ({TEMPLATE_VERSION})")
@@ -1197,17 +1198,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
         if ebp_lines >= 480:
             errors.append(f"Enterprise_Blueprint.md has {ebp_lines} lines (must be < 480)")
 
-    # 4. Loophole registry count (45 GEM-LH + 47 EBP-LH = 92)
+    # 4. Loophole registry count (47 GEM-LH + 49 EBP-LH = 96)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 45 or len(ebp_ids) != 47 or total_lh != 92:
+        if len(gem_ids) != 47 or len(ebp_ids) != 49 or total_lh != 96:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 45), EBP-LH={len(ebp_ids)} (expected 47), total={total_lh} (expected 92)"
+                f"GEM-LH={len(gem_ids)} (expected 47), EBP-LH={len(ebp_ids)} (expected 49), total={total_lh} (expected 96)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1243,7 +1244,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     if readme_path.exists():
         readme_text = readme_path.read_text(encoding="utf-8")
         stale_lh_matches = re.findall(
-            r"\b(?:80|82|84|90)\s+[Bb]attle-[Tt]ested|\bGEM-LH-03[0-9]\b|\bEBP-LH-0(?:3[89]|4[0123])\b",
+            r"\b(?:80|82|84|90|92)\s+[Bb]attle-[Tt]ested|\bGEM-LH-03[0-9]\b|\bEBP-LH-0(?:3[89]|4[0123])\b",
             readme_text,
         )
         if stale_lh_matches:
@@ -1329,7 +1330,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
-    print("  [PASS] Loophole registry count: 92/92 (45 GEM-LH + 47 EBP-LH)")
+    print("  [PASS] Loophole registry count: 96/96 (47 GEM-LH + 49 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print("  [PASS] Core v1.6.5 governance triggers present across entrypoint & template files")
     print("  [PASS] Relative Markdown link check: missing=[]")

@@ -23,7 +23,11 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --idea)
-      IDEA="${2:?Error: --idea requires a description string}"
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --idea requires a description argument" >&2
+        exit 1
+      fi
+      IDEA="${2}"
       shift 2
       ;;
     --primary-model)
@@ -101,9 +105,35 @@ if [[ -d ".git" && -f ".pre-commit-config.yaml" && -x ".venv/bin/pre-commit" ]];
     cat <<'EOF' > .git/hooks/pre-commit
 #!/usr/bin/env sh
 set -e
-if [ -d "src" ]; then
-  .venv/bin/python -m ruff check src/ tests/
-  .venv/bin/python -m mypy src/
+PY_BIN=""
+if [ -x ".venv/Scripts/python.exe" ]; then
+  PY_BIN=".venv/Scripts/python.exe"
+elif [ -x ".venv/bin/python" ]; then
+  PY_BIN=".venv/bin/python"
+else
+  echo "[pre-commit] WARNING: .venv python not found; skipping checks." >&2
+  exit 0
+fi
+HAS_PY=$(find src tests -name '*.py' 2>/dev/null | head -n 1 || true)
+if [ -z "$HAS_PY" ]; then
+  exit 0
+fi
+if "$PY_BIN" -m ruff --version >/dev/null 2>&1; then
+  RUFF_TARGETS=""
+  [ -d "src" ] && RUFF_TARGETS="src/"
+  [ -d "tests" ] && RUFF_TARGETS="$RUFF_TARGETS tests/"
+  if [ -n "$RUFF_TARGETS" ]; then
+    "$PY_BIN" -m ruff check $RUFF_TARGETS
+  fi
+else
+  echo "[pre-commit] WARNING: ruff not installed in .venv; skipping ruff check." >&2
+fi
+if [ -n "$(find src -name '*.py' 2>/dev/null | head -n 1 || true)" ]; then
+  if "$PY_BIN" -m mypy --version >/dev/null 2>&1; then
+    "$PY_BIN" -m mypy src/
+  else
+    echo "[pre-commit] WARNING: mypy not installed in .venv; skipping mypy check." >&2
+  fi
 fi
 EOF
     chmod +x .git/hooks/pre-commit

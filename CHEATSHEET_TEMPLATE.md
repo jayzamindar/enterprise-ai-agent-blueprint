@@ -42,7 +42,8 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 | Capability / Failure Mode | Deterministic Guardrail Defense | Enforcement Location |
 |---|---|---|
 | **Hybrid Retrieval (RRF) & Citation Grounding** | `SQLite FTS5` lexical + vector similarity (`k=60`) requiring exact `chunk_id` and `(start_offset, end_offset)`; fails closed (`UNGROUNDED_CITATION`) on unverified claims | `ledger/` & `guardrails/` |
-| **Stateful HITL Interrupt & Resume Checkpointing** | SQLite WAL checkpoint (`checkpoint_id`, `plan_id`, `reviewer_id`, single-use `approval_token`, `<=300s` TTL) for Tier 3+ (`Risk 3–4`) resumed via `POST /v1/plans/{plan_id}/resume` | `ledger/` & `mcp/` |
+| **Stateful HITL Interrupt & Resume Checkpointing** | SQLite WAL `hitl_checkpoints` (`checkpoint_id`, `plan_id`, `reviewer_id`, `approval_token_hash`, `checkpoint_signature`, `<=300s` TTL, SoD `reviewer_id != requester_id`) for Tier 3+ (`Risk 3–4`) resumed atomically via `POST /v1/plans/{plan_id}/resume` | `ledger/` & `mcp/` |
+| **Tenant Semantic Cache & Vector Guards** | SQLite WAL `semantic_cache` partitioned by `(tenant_id, embedding_model_id, policy_version_hash)`, `SEMANTIC_CACHE_MAX_ENTRIES=1000` (`SEMANTIC_CACHE_GLOBAL_MAX_ENTRIES=5000`), finite/non-zero cosine `>= 0.96`, and `Risk >= 3` bypass | `ledger/` & `guardrails/` |
 | **Tenant-Scoped Semantic Cache** | SQLite WAL cache (`WHERE tenant_id = ?`, NFKC SHA-256 + cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`) checked before Gemini and strictly bypassed for `Risk >= 3` mutations | `ledger/` & `reasoner/` |
 
 ---
@@ -97,7 +98,7 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 14. **How do you separate Short-Term Session state from Long-Term Memory without leaking PII or bloating RAM?**
     - Short-term session state tracks the active turn/workflow inside `{{MAX_MEMORY_MB}}MB` RAM; Long-Term Memory (`MemoryService`) stores only PII-scrubbed, tenant-isolated facts in SQLite WAL with bounded top-K recall.
 15. **How do you prevent ungrounded RAG citations, lost Tier 3+ HITL pauses, and cross-tenant semantic cache poisoning?**
-    - Hybrid Retrieval fuses `SQLite FTS5` lexical + vector similarity via RRF (`k=60`) and quarantines unverified `chunk_id` / `(start_offset, end_offset)` spans (`UNGROUNDED_CITATION`); paused Tier 3+ approvals persist SQLite WAL checkpoints resumed via `POST /v1/plans/{plan_id}/resume` (`<=300s` single-use `approval_token`); and the SQLite WAL semantic cache partitions by `WHERE tenant_id = ?` (NFKC SHA-256 + cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`) while strictly bypassing `Risk >= 3` mutations.
+    - Hybrid Retrieval sanitizes `SQLite FTS5` queries and fuses lexical + vector similarity via RRF (`k=60`), quarantining unverified or trivial (`< 3` chars) `chunk_id` / `(start_offset, end_offset)` spans (`UNGROUNDED_CITATION`); paused Tier 3+ approvals persist SQLite WAL `hitl_checkpoints` (`checkpoint_signature`, `approval_token_hash`, SoD `reviewer_id != requester_id`) resumed atomically via `POST /v1/plans/{plan_id}/resume` (`<=300s` single-use `approval_token`); and the SQLite WAL `semantic_cache` partitions by `(tenant_id, embedding_model_id, policy_version_hash)` (NFKC SHA-256 + finite/non-zero cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`, `SEMANTIC_CACHE_MAX_ENTRIES=1000` / `SEMANTIC_CACHE_GLOBAL_MAX_ENTRIES=5000`) while strictly bypassing `Risk >= 3` mutations.
 
 ---
 

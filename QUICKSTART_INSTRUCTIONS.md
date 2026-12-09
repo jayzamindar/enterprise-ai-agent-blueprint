@@ -13,7 +13,7 @@ Run this from `C:\WWORKING_folder\ProjectFolders` (replace `<new-repo>` with you
 gh repo create jayzamindar/<new-repo> --template jayzamindar/enterprise-ai-agent-blueprint --private --clone; Set-Location <new-repo>; .\bootstrap.ps1 -ProjectId "<new-repo>"
 ```
 
-*(Optional: pass `-BriefFile "..\my-brief.md"` in PowerShell or `--brief-file ../my-brief.md` in Bash/`init_project.py` to inject a pre-written business brief directly into `docs/BUSINESS_BRIEF.md` during spin-up.)*
+*(Optional: pass `-BriefFile "..\my-brief.md"` / `--brief-file ../my-brief.md` to inject a pre-written business brief, or `-Idea "<1-sentence idea>"` / `--idea "<1-sentence idea>"` to pre-fill `docs/BUSINESS_BRIEF.md` during spin-up.)*
 
 **What `bootstrap.ps1` automates automatically:**
 1. Runs `python init_project.py --force --scaffold-dirs --domain-brief --git-init` to replace all `{{...}}` tokens, promote `README_TEMPLATE.md` → `README.md` and `CHEATSHEET_TEMPLATE.md` → `CHEATSHEET.md`, and verify zero residual strings.
@@ -33,8 +33,10 @@ gh repo create jayzamindar/<new-repo> --template jayzamindar/enterprise-ai-agent
 3. **Run Bootstrapper (Creates `.venv`, Reconfigures Governance & Opens VS Code):**
    ```powershell
    .\bootstrap.ps1 -ProjectId "<new-repo>" -DeployTarget "standard-cloud" -Orchestrator "orchestrated" -BriefFile "..\my-brief.md"
+   # Or start from a 1-sentence idea instead of a brief file:
+   .\bootstrap.ps1 -ProjectId "<new-repo>" -Idea "Audit cloud spend and quarantine unmitigated resource deletions"
    ```
-   *(Omit `-BriefFile` to scaffold the starter template; on macOS/Linux Bash, run: `chmod +x bootstrap.sh && ./bootstrap.sh <new-repo> standard-cloud orchestrated --brief-file ../my-brief.md`)*
+   *(Omit `-BriefFile` / `-Idea` to scaffold the starter template; on macOS/Linux Bash, run: `chmod +x bootstrap.sh && ./bootstrap.sh <new-repo> standard-cloud orchestrated --brief-file ../my-brief.md` or `--idea "..."`)*
 
 ---
 
