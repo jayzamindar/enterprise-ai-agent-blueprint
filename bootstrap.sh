@@ -67,6 +67,11 @@ fi
 
 python3 "${ARGS[@]}"
 
+if [[ -f ".env.example" && ! -f ".env" ]]; then
+  echo "[+] Creating local .env from .env.example (ignored by git; place real API keys here)..."
+  cp .env.example .env
+fi
+
 if [[ ! -d ".venv" ]]; then
   echo "[+] Creating Python virtual environment (.venv)..."
   python3 -m venv .venv

@@ -62,10 +62,12 @@ Once `docs/BUSINESS_BRIEF.md` (or `URD.md` / `PRD.md`) is ready, tell your AI ag
 Read GEMINI.md and docs/BUSINESS_BRIEF.md and execute Phase -1 (Interactive Architect PLAN Mode).
 ```
 
-1. Review the agent's **Gap Analysis & 3–5 Clarifying Questions**.
+1. Review the agent's **Gap Analysis & Plain-English `A / B / C` Clarifying Questions** (and the generated `docs/Business_Brief_Questions.md` stakeholder handout).
 2. Confirm your **Active Coding Model(s) & Token Pricing** (`[User-Confirmed Rate]` or `[Estimated Planning Rate]`).
 3. Review the **Tech Stack Trade-Off Matrix** and **Upfront Build Token & Cost Budget Table** in `AUDIT_REMEDIATION_LOG.md`.
-4. Reply **`APPROVED`** to unlock automatic `[DOMAIN REFERENCE]` customization and begin **Phase 0 → Phase 12** (one cohesive phase per chat session using the **5-Part Fresh-Session Handoff Prompt**).
+4. Edit any `[x]` checkboxes in `docs/Business_Brief_Questions.md` if needed, then reply **`APPROVED`** (or `"Read docs/Business_Brief_Questions.md and proceed"`) to unlock automatic `[DOMAIN REFERENCE]` customization and begin **Phase 0 → Phase 12** (one cohesive phase per chat session using the **5-Part Fresh-Session Handoff Prompt**).
+
+> **Instant Session Recovery (`Where did we leave off?` / `Resume`):** Starting a fresh chat or returning after a break? Type **`Where did we leave off?`** or **`Resume`**—the agent will inspect `Enterprise_Blueprint.md`, `AUDIT_REMEDIATION_LOG.md`, and `git status --short` / `git log -n 2` and tell you in plain English what is done, whether Phase -1 domain adaptation is finished, and the exact 5-Part Fresh-Session Handoff Prompt to run next.
 
 ---
 

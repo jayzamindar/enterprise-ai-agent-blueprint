@@ -15,17 +15,17 @@
   <img src="https://img.shields.io/badge/Pydantic-v2.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Dual--Transport-blueviolet?style=for-the-badge" alt="MCP Dual-Transport" />
   <img src="https://img.shields.io/badge/Security-Cryptographic%20HMAC-success?style=for-the-badge" alt="Cryptographic HMAC" />
-  <img src="https://img.shields.io/badge/Governance-v1.6.2%20Enterprise-blue?style=for-the-badge" alt="v1.6.2 Enterprise Standard" />
+  <img src="https://img.shields.io/badge/Governance-v1.6.3%20Enterprise-blue?style=for-the-badge" alt="v1.6.3 Enterprise Standard" />
   <img src="https://img.shields.io/badge/Coverage-≥90%25-brightgreen?style=for-the-badge" alt="Coverage ≥90%" />
 </p>
 
 > **Universal Template Standard:** Tier-1 Enterprise Autonomous Agent Governance Framework.  
 > **Status:** Turnkey Standalone Template Repository with `{{...}}` Universal Parameter Tokens.  
 > **Runtime:** Python 3.13+ Standard Library (Zero External Dependencies for Bootstrapping).  
-> **Forensic Memory:** 80 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`039` & `EBP-LH-001`–`041`).
+> **Forensic Memory:** 82 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`040` & `EBP-LH-001`–`042`).
 
-> **v1.6.0–v1.6.2 Agentic Architecture Highlights:**
-> Adds 5 enterprise agentic capabilities without breaking `v1.5.0` invariants: (1) **Additive-Only + Conflict/Redundancy Approval Gate** (`⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`), (2) **Cross-Session Long-Term Memory Isolation** (`MemoryService` with mandatory `tenant_id` partitioning, `<untrusted_telemetry_data>` recall wrapping, PII/injection scrubbing & bounded recall), (3) **Portable Agent Skills** (`skills/<skill_name>/SKILL.md` manifests with `Path.resolve().is_relative_to()`, symlink rejection, frozen `SkillManifest` & `exec()`/`eval()` ban), (4) **Optional A2A Interoperability** (`/.well-known/agent.json` & `/v1/a2a/tasks` with outbound SSRF blocking & `delegation_depth`/`visited_agents` cycle defense), and (5) **Deterministic `ScriptedAnswerLLM` Trajectory Assertions, Parallel Eval Grids with Comparison Scorecard Export (`DataFrame`/Markdown/JSON) & LLM-as-a-Judge 1–5 Rubric**, plus **Phase -1 Proactive Build-Time & Runtime Model Stack Recommendations**.
+> **v1.6.0–v1.6.3 Agentic Architecture Highlights:**
+> Adds 6 enterprise agentic capabilities without breaking `v1.5.0` invariants: (1) **Additive-Only + Conflict/Redundancy Approval Gate** (`⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`), (2) **Cross-Session Long-Term Memory Isolation** (`MemoryService` with mandatory `tenant_id` partitioning, `<untrusted_telemetry_data>` recall wrapping, PII/injection scrubbing & bounded recall), (3) **Portable Agent Skills** (`skills/<skill_name>/SKILL.md` manifests with `Path.resolve().is_relative_to()`, symlink rejection, frozen `SkillManifest` & `exec()`/`eval()` ban), (4) **Optional A2A Interoperability** (`/.well-known/agent.json` & `/v1/a2a/tasks` with outbound SSRF blocking & `delegation_depth`/`visited_agents` cycle defense), (5) **Deterministic `ScriptedAnswerLLM` Trajectory Assertions, Parallel Eval Grids with Comparison Scorecard Export (`DataFrame`/Markdown/JSON) & LLM-as-a-Judge 1–5 Rubric**, and (6) **Phase -1 Plain-English `A / B / C` Checkboxes + Versioned `docs/Business_Brief_Questions.md` (`CR-000`), `.env` Auto-Setup, `Where did we leave off?` Recovery Trigger, Case-Insensitive Regex Delimiter Sanitizer, & Windows App Control Safe Hooks**, plus **Phase -1 Proactive Build-Time & Runtime Model Stack Recommendations**.
 
 > **v1.5.0 Production Hardening Highlights (Field-Tested on `veritas-claims-rag-mcp`):**
 > Incorporates 13 battle-tested enhancements: **Blank-Brief Guardrail** in Phase -1, **`--brief-file`** spin-up injection (`init_project.py` & `bootstrap.*`), strict **`1a–1f` Mermaid diagram preservation** in Task 0.7, zero-warning `asyncio_mode="auto"` + `datetime.now(timezone.utc)`, non-restrictive `>=` dependency floors (`pip-audit` resilience), **Idempotent Phase-Skip Guardrail**, CIS non-root `HEALTHCHECK` Docker defaults, synthetic 32-char prod secret CI/local rule, end-of-phase Git checkpoints, post-push `gh run list` green CI verification, and multi-cloud AWS/Azure/GCP deployment manifests.
@@ -42,7 +42,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 
 - **What It Covers at a Glance:** End-to-end AI engineering governance from plain-English idea refinement (`Refine Prompt:`), Phase -1 architecture & FinOps token budgeting, TDD code + frozen Pydantic v2 contracts, deterministic execution overwriting, 3-tier LLM fallback cascades, canonical JSON HMAC-SHA256 sealing, dual-transport MCP (`stdio` + SSE), CI/CD supply-chain gates, and multi-cloud deployment manifests (AWS ECS, Azure Container Apps, GCP Cloud Run).
 - **Ideal Regulated & High-Stakes Domains:** Built specifically for domains where hallucinated actions, math errors, or PII leaks are unacceptable—including **Insurance** (claims adjudication, underwriting triage, SIU fraud escalation), **Medical & Healthcare** (clinical intake, prior-authorization validation, HIPAA PII masking), **Pharmacy** (formulary checks, drug-interaction escalation, controlled-substance guardrails), **Banking & FinTech** (transaction compliance, credit/limit policy gates, tamper-evident audit trails), and **Cloud SecOps / FinOps**.
-- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.6.2` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
+- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.6.3` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
 
 ### Complete Template Capabilities & Enterprise Features (1–16)
 
@@ -81,7 +81,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 │                        ▼                                                 ▼                  │
 │   ┌──────────────────────────────────────────┐      ┌───────────────────────────────────┐   │
 │   │          Blueprint_Debug_Log.md          │      │          PROJECT_MAP.md           │   │
-│   │   (Incidents & 80 Forensic Loopholes)    │      │  (Compact < 60-Line Target Index) │   │
+│   │   (Incidents & 82 Forensic Loopholes)    │      │  (Compact < 60-Line Target Index) │   │
 │   └────────────────────┬─────────────────────┘      └───────────────────────────────────┘   │
 │                        │ Tracks Feature & Remediation Milestones                            │
 │                        ▼                                                                    │
@@ -128,7 +128,7 @@ flowchart LR
 
 6. **[`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) (Living Operational Ledger & Forensic Memory):**
    - Centralizes real-time incident tracking across all build phases using a strict 5-step operational protocol (quarantine, forensic RCA, fix implementation, regression test, ledger recording).
-   - **Historical Loophole Registry:** Permanently preserves **80 battle-tested architectural loophole entries** (`GEM-LH-001` through `GEM-LH-039` and `EBP-LH-001` through `EBP-LH-041`) documenting edge cases so new projects never repeat identical design flaws.
+   - **Historical Loophole Registry:** Permanently preserves **82 battle-tested architectural loophole entries** (`GEM-LH-001` through `GEM-LH-040` and `EBP-LH-001` through `EBP-LH-042`) documenting edge cases so new projects never repeat identical design flaws.
 
 7. **[`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md) (Chronological Feature & Remediation Ledger):**
    - Standardized, permanent chronological ledger of all proactive feature additions, architectural enhancements, Build Token & Cost FinOps Ledger (`Section 3`), and red-team security remediations across all versions and build phases.

@@ -299,17 +299,27 @@ flowchart TD
 
 ## 5. Quickstart & Multi-Cloud Installation
 
+> **Where to Configure Your API Keys (`.env`):**
+> `.env.example` is the committed template containing safe placeholders. **`.env`** (strictly ignored by `.gitignore`) is the designated local file where you place your real API keys and secrets.
+> - Copy `.env.example` to `.env` if not already created during bootstrap (`cp .env.example .env` on macOS/Linux or `Copy-Item .env.example .env` on Windows PowerShell).
+>
+> | Variable | Local Development (`ENVIRONMENT=development`) | Production (`ENVIRONMENT=production`) |
+> |---|---|---|
+> | `GEMINI_API_KEY` | Your Gemini API key (or leave blank for offline heuristics) | Required real Gemini API key from secret manager |
+> | `OPENROUTER_API_KEY` | Optional secondary fallback API key | Required if secondary fallback is enabled |
+> | `MCP_API_KEY` | `local-demo-key` (or custom dev key) | **32+ char** cryptographically random key (fail-closed) |
+> | `PLAN_SIGNING_SECRET` | `local-demo-secret-32-chars-minimum` | **32+ char** cryptographically random HMAC secret (fail-closed) |
+> | `{{ENV_PREFIX}}_WEBHOOK_SECRET` | `local-demo-webhook-secret` | **32+ char** cryptographically random webhook secret (fail-closed) |
+
 ```bash
 # 1. Create virtual environment and install in editable mode
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
-# 2. Configure required secrets (fail-closed in production)
-export ENVIRONMENT=development
-export PLAN_SIGNING_SECRET="replace-with-32-byte-secret"
-export {{ENV_PREFIX}}_WEBHOOK_SECRET="replace-with-webhook-secret"
-export MCP_API_KEY="replace-with-mcp-api-key"
+# 2. Configure local .env (never commit .env to git)
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+# Edit .env to set your real GEMINI_API_KEY, MCP_API_KEY, PLAN_SIGNING_SECRET, etc.
 
 # 3. Run CLI or launch MCP server
 {{PROJECT_ID}} --help

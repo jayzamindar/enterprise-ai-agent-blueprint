@@ -20,6 +20,7 @@
 - `bootstrap.ps1` & `bootstrap.sh` - Cross-platform 1-command `.venv`, pre-commit, `init_project.py` (`--retrofit`), and VS Code wrappers.
 - `.pre-commit-config.yaml` - Local pre-commit hooks (`ruff`, `mypy`, secret-hygiene, UTF-8 checks).
 - `evals/golden_cases.json` - 5-case domain-adaptable deterministic evaluation dataset (`EVAL-001`–`EVAL-005`).
+- `docs/Business_Brief_Questions.md` - Versioned Phase -1 stakeholder Q&A handout (`A / B / C` checkboxes, revision history, `CR-000` sign-off).
 - `Forensics.md` - On-demand read-only audit report generated only during `AUDIT ONLY` runs.
 - `init_project.py` - Zero-dependency bootstrapper (`--retrofit`, `--brief-file`, `--domain-brief`, `--scaffold-dirs`, `--git-init`).
 

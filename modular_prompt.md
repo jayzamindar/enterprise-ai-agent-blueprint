@@ -2,7 +2,7 @@
 # modular_prompt.md — Universal PromptOps, Refiner & Guided Autopilot Registry
 # ==============================================================================
 # Project: {{PROJECT_TITLE}} (`{{PROJECT_ID}}`)
-# Standard: Enterprise AI Agent Blueprint v1.6.2
+# Standard: Enterprise AI Agent Blueprint v1.6.3
 # Purpose: Centralized, version-controlled registry for (1) Human-to-Architect
 #          Prompt Refinement, (2) Step-by-Step Guided Autopilot Progression,
 #          (3) Read-Only Forensic Audits (`Forensics.md`), (4) Mid-Build Change
@@ -24,7 +24,7 @@ Translate the user's plain-English business idea into a rigorous, hallucination-
 2. **Proposed Canonical `ActionType` Literal Enum:** Define 4–7 strict uppercase snake_case action verbs (e.g., `APPROVE_LOW_RISK`, `ESCALATE_REVIEW`, `QUARANTINE_RECORD`) and map each to a 1–5 Safety Risk Score.
 3. **Deterministic Safety Floors & Execution Overwrites:** Specify the exact numerical thresholds, PII redaction rules (Unicode NFKC + `<untrusted_telemetry_data>`), and Python-synthesized execution payloads (zero LLM command synthesis).
 4. **3-Tier Resilience & Memory Profile:** Map Primary LLM (`gemini-3.8-flash-high`), Secondary fallback (`openrouter/qwen-2.5-coder-32b-instruct`), and Tertiary offline deterministic heuristics within the {{MAX_MEMORY_MB}}MB RAM ceiling.
-5. **Ready-to-Save `docs/BUSINESS_BRIEF.md` Draft:** Output the complete Markdown file so the user can save it immediately and trigger Phase -1.
+5. **Ready-to-Save `docs/BUSINESS_BRIEF.md` Draft:** Output the complete Markdown file so the user can save it immediately and trigger Phase -1 (which generates `docs/Business_Brief_Questions.md` with plain-English `A / B / C` checkboxes, revision history, and `CR-000` sign-off).
 ```
 
 ---
@@ -32,6 +32,8 @@ Translate the user's plain-English business idea into a rigorous, hallucination-
 ## 2. Step-by-Step Guided Autopilot Progression (`Execute Phase <N>`)
 
 > **Trigger & Short-Trigger Parity:** When the user enters a short trigger such as `Execute Phase <N>` (instead of pasting the full 5-part handoff prompt), automatically load `modular_prompt.md` Section 2, `PROJECT_MAP.md`, and the active Phase `<N>` line range in `Enterprise_Blueprint.md` and execute the exact same disciplined workflow for `{{PROJECT_TITLE}}` (`{{PROJECT_ID}}`).
+>
+> **Instant Recovery Trigger (`Where did we leave off?` / `Resume`):** Whenever the user enters `"Where did we leave off?"` or `"Resume"`, inspect `Enterprise_Blueprint.md` (`[x]` vs. `[ ]` tasks), `AUDIT_REMEDIATION_LOG.md` (Sections 2 & 3), and `git status --short` / `git log -n 2`, then report in plain English: **(1) What is already completed**, **(2) Whether Phase -1 `[DOMAIN REFERENCE]` adaptation is finished or pending**, and **(3) The exact copy-pasteable 5-Part Fresh-Session Handoff Prompt to run next**.
 
 ~~~text
 Act as a Principal AI Systems Architect, Lead SRE, and Staff Security Engineer executing Phase <N> for {{PROJECT_TITLE}} (`{{PROJECT_ID}}`).

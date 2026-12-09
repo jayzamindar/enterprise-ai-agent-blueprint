@@ -31,6 +31,11 @@ if (-not [string]::IsNullOrWhiteSpace($BriefFile)) { $initArgs += @("--brief-fil
 python @initArgs
 if ($LASTEXITCODE -ne 0) { throw "init_project.py failed with exit code $LASTEXITCODE" }
 
+if ((Test-Path ".env.example") -and (-not (Test-Path ".env"))) {
+    Write-Host "[+] Creating local .env from .env.example (ignored by git; place real API keys here)..." -ForegroundColor Green
+    Copy-Item -Path ".env.example" -Destination ".env"
+}
+
 if (-not (Test-Path ".venv")) {
     Write-Host "[+] Creating Python virtual environment (.venv)..." -ForegroundColor Green
     python -m venv .venv
