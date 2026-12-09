@@ -2,7 +2,7 @@
 # modular_prompt.md — Universal PromptOps, Refiner & Guided Autopilot Registry
 # ==============================================================================
 # Project: {{PROJECT_TITLE}} (`{{PROJECT_ID}}`)
-# Standard: Enterprise AI Agent Blueprint v1.6.4
+# Standard: Enterprise AI Agent Blueprint v1.6.5
 # Purpose: Centralized, version-controlled registry for (1) Human-to-Architect
 #          Prompt Refinement, (2) Step-by-Step Guided Autopilot Progression,
 #          (3) Read-Only Forensic Audits (`Forensics.md`), (4) Mid-Build Change
@@ -43,7 +43,7 @@ Act as a Principal AI Systems Architect, Lead SRE, and Staff Security Engineer e
 2. **4-Line Pre-Flight Invariant Echo & Additive-Only Guardrail:** Before writing code, emit a concise 4-line echo confirming:
    - Active Phase & Deliverable Scope (strictly additive by default; if an existing rule/step conflicts or is redundant, HALT with `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`, explain why and what replaces it, and wait for `"APPROVED"`)
    - Target Pydantic v2 (`extra="forbid", frozen=True`) / `ActionType` / API Contracts
-   - Applicable Security, Quarantine, Zero-Warning Python 3.13+ (`datetime.now(timezone.utc)`, never `datetime.utcnow()`, `encoding="utf-8"`), `MemoryService` (`tenant_id` isolation, `<untrusted_telemetry_data>` wrapping), optional A2A (`/.well-known/agent.json`, `/v1/a2a/tasks` SSRF & cycle-depth defense), synthetic `local-demo-secret` / 32-char prod secret separation, & {{MAX_MEMORY_MB}}MB RAM Invariants
+   - Applicable Security, Quarantine, Zero-Warning Python 3.13+ (`datetime.now(timezone.utc)`, never `datetime.utcnow()`, `encoding="utf-8"`), `MemoryService` (`tenant_id` isolation, `<untrusted_telemetry_data>` wrapping), optional A2A (`/.well-known/agent.json`, `/v1/a2a/tasks` SSRF & cycle-depth defense), `v1.6.5` Hybrid RRF (`UNGROUNDED_CITATION`), HITL checkpoint resume (`POST /v1/plans/{plan_id}/resume`), tenant-scoped semantic cache (`Risk >= 3` bypass), synthetic `local-demo-secret` / 32-char prod secret separation, & {{MAX_MEMORY_MB}}MB RAM Invariants
    - Verification Gate (`ruff check`, `ruff format --check src/ tests/`, `mypy`, `pytest -q` with 0 warnings, >=90% coverage, and `ScriptedAnswerLLM` / trajectory eval checks where applicable)
 3. **TDD Implementation:** Author or update `pytest` tests (and `ScriptedAnswerLLM` / trajectory assertions when testing multi-step agent flows or `skills/`) alongside production code. Enforce `encoding="utf-8"` on all file I/O, `datetime.now(timezone.utc)` (ban `datetime.utcnow()`), `asyncio_mode = "auto"` + `asyncio_default_fixture_loop_scope = "function"` in `pyproject.toml`, strict type hints, and zero placeholder stubs (`>=90%` test coverage, `0 warnings`).
 4. **Single Quiet Verification Command:** Run the combined quiet verification suite and confirm zero errors, `0 warnings`, and `>=90%` coverage:

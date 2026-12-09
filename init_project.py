@@ -24,7 +24,7 @@ import subprocess
 import sys
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.6.4"
+TEMPLATE_VERSION: Final[str] = "v1.6.5"
 
 # Canonical validation patterns
 PROJECT_ID_PATTERN: Final[str] = r"^[a-z][a-z0-9-]*[a-z0-9]$"
@@ -1126,7 +1126,7 @@ def scaffold_build_prompt(config: ProjectConfig) -> list[str]:
 
 
 def run_template_drift_check(repo_root: Path) -> bool:
-    """Validate template version parity, BUILD_PROMPT.md touchpoints, relative links, and 84/84 loopholes."""
+    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, relative links, and 90/90 loopholes."""
     errors: list[str] = []
     print("\n=================================================================")
     print(f"  Running Master Template Drift & Parity Check ({TEMPLATE_VERSION})")
@@ -1162,24 +1162,36 @@ def run_template_drift_check(repo_root: Path) -> bool:
         if "BUILD_PROMPT.md" not in p.read_text(encoding="utf-8"):
             errors.append(f"BUILD_PROMPT.md missing from {rel_path}")
 
-    # 3. PROJECT_MAP.md line count (< 60 lines)
+    # 3. Line-count ceilings (PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480)
     pmap = repo_root / "PROJECT_MAP.md"
     if pmap.exists():
         pmap_lines = len(pmap.read_text(encoding="utf-8").splitlines())
         if pmap_lines >= 60:
             errors.append(f"PROJECT_MAP.md has {pmap_lines} lines (must be < 60)")
 
-    # 4. Loophole registry count (41 GEM-LH + 43 EBP-LH = 84)
+    gemini_doc = repo_root / "GEMINI.md"
+    if gemini_doc.exists():
+        gemini_lines = len(gemini_doc.read_text(encoding="utf-8").splitlines())
+        if gemini_lines >= 420:
+            errors.append(f"GEMINI.md has {gemini_lines} lines (must be < 420)")
+
+    ebp_doc = repo_root / "Enterprise_Blueprint.md"
+    if ebp_doc.exists():
+        ebp_lines = len(ebp_doc.read_text(encoding="utf-8").splitlines())
+        if ebp_lines >= 480:
+            errors.append(f"Enterprise_Blueprint.md has {ebp_lines} lines (must be < 480)")
+
+    # 4. Loophole registry count (44 GEM-LH + 46 EBP-LH = 90)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 41 or len(ebp_ids) != 43 or total_lh != 84:
+        if len(gem_ids) != 44 or len(ebp_ids) != 46 or total_lh != 90:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 41), EBP-LH={len(ebp_ids)} (expected 43), total={total_lh} (expected 84)"
+                f"GEM-LH={len(gem_ids)} (expected 44), EBP-LH={len(ebp_ids)} (expected 46), total={total_lh} (expected 90)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1215,7 +1227,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     if readme_path.exists():
         readme_text = readme_path.read_text(encoding="utf-8")
         stale_lh_matches = re.findall(
-            r"\b(?:80|82)\s+[Bb]attle-[Tt]ested|\bGEM-LH-03[0-9]\b|\bEBP-LH-0(?:3[89]|4[012])\b",
+            r"\b(?:80|82|84)\s+[Bb]attle-[Tt]ested|\bGEM-LH-03[0-9]\b|\bEBP-LH-0(?:3[89]|4[0123])\b",
             readme_text,
         )
         if stale_lh_matches:
@@ -1223,7 +1235,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     else:
         errors.append("Missing README.md")
 
-    # 7. Core v1.6.4 governance triggers across entrypoint & child-project templates
+    # 7. Core v1.6.5 governance triggers across entrypoint & child-project templates
     required_triggers: dict[str, list[str]] = {
         "CLAUDE.md": [
             "Where did we leave off?",
@@ -1231,6 +1243,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "ScriptedAnswerLLM",
             "MemoryService",
             "skills/",
+            "UNGROUNDED_CITATION",
+            "/resume",
         ],
         ".cursorrules": [
             "Where did we leave off?",
@@ -1238,6 +1252,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "ScriptedAnswerLLM",
             "MemoryService",
             "skills/",
+            "UNGROUNDED_CITATION",
+            "/resume",
         ],
         "modular_prompt.md": [
             "Where did we leave off?",
@@ -1245,6 +1261,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "ScriptedAnswerLLM",
             "MemoryService",
             "skills/",
+            "UNGROUNDED_CITATION",
+            "/resume",
         ],
         "PROJECT_MAP.md": [
             "Where did we leave off?",
@@ -1252,6 +1270,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "ScriptedAnswerLLM",
             "MemoryService",
             "skills/",
+            "UNGROUNDED_CITATION",
+            "/resume",
         ],
         "README_TEMPLATE.md": [
             "MemoryService",
@@ -1260,6 +1280,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "ScriptedAnswerLLM",
             "Business_Brief_Questions.md",
             "BUILD_PROMPT.md",
+            "UNGROUNDED_CITATION",
+            "/resume",
         ],
         "CHEATSHEET_TEMPLATE.md": [
             "MemoryService",
@@ -1268,6 +1290,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "ScriptedAnswerLLM",
             "Business_Brief_Questions.md",
             "BUILD_PROMPT.md",
+            "UNGROUNDED_CITATION",
+            "/resume",
         ],
     }
     for rel_path, triggers in required_triggers.items():
@@ -1278,7 +1302,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
         text = p.read_text(encoding="utf-8")
         missing_triggers = [t for t in triggers if t not in text]
         if missing_triggers:
-            errors.append(f"Missing v1.6.4 governance triggers in {rel_path}: {missing_triggers}")
+            errors.append(f"Missing v1.6.5 governance triggers in {rel_path}: {missing_triggers}")
 
     if errors:
         for err in errors:
@@ -1288,10 +1312,10 @@ def run_template_drift_check(repo_root: Path) -> bool:
 
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
-    print("  [PASS] PROJECT_MAP.md line count < 60")
-    print("  [PASS] Loophole registry count: 84/84 (41 GEM-LH + 43 EBP-LH)")
+    print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
+    print("  [PASS] Loophole registry count: 90/90 (44 GEM-LH + 46 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
-    print("  [PASS] Core v1.6.4 governance triggers present across entrypoint & template files")
+    print("  [PASS] Core v1.6.5 governance triggers present across entrypoint & template files")
     print("  [PASS] Relative Markdown link check: missing=[]")
     print("=================================================================\n")
     return True

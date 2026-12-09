@@ -35,7 +35,15 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 | `cli.py` | Console entrypoint (`{{PROJECT_ID}}`) | Validates inputs fail-closed and exposes operational/serve commands |
 | `skills/` | Portable Agent Skills (`SKILL.md` manifests) | Path-traversal-guarded skill loading (`Path.resolve().is_relative_to()`), symlink rejection, `exec()`/`eval()` ban, & explicit `encoding="utf-8"` |
 | `evals/` | `golden_cases.json` & `ScriptedAnswerLLM` trajectory evals | Deterministic tool-call trajectory assertions, parallel eval grids + scorecard export, & 1–5 LLM-as-a-Judge |
-| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md` | Incremental per-phase prompt replay, 84 historical loophole defenses, & versioned `CR-000` stakeholder sign-off |
+| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md` | Incremental per-phase prompt replay, 90 historical loophole defenses, & versioned `CR-000` stakeholder sign-off |
+
+### 2a. v1.6.5 Retrieval, HITL Checkpoint & Semantic Cache Defenses
+
+| Capability / Failure Mode | Deterministic Guardrail Defense | Enforcement Location |
+|---|---|---|
+| **Hybrid Retrieval (RRF) & Citation Grounding** | `SQLite FTS5` lexical + vector similarity (`k=60`) requiring exact `chunk_id` and `(start_offset, end_offset)`; fails closed (`UNGROUNDED_CITATION`) on unverified claims | `ledger/` & `guardrails/` |
+| **Stateful HITL Interrupt & Resume Checkpointing** | SQLite WAL checkpoint (`checkpoint_id`, `plan_id`, `reviewer_id`, single-use `approval_token`, `<=300s` TTL) for Tier 3+ (`Risk 3–4`) resumed via `POST /v1/plans/{plan_id}/resume` | `ledger/` & `mcp/` |
+| **Tenant-Scoped Semantic Cache** | SQLite WAL cache (`WHERE tenant_id = ?`, NFKC SHA-256 + cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`) checked before Gemini and strictly bypassed for `Risk >= 3` mutations | `ledger/` & `reasoner/` |
 
 ---
 
@@ -88,6 +96,8 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
     - **MCP (`stdio` / SSE)** standardizes how a single agent invokes tools, prompts, and resources (`{{MCP_URI_PREFIX}}://`). **A2A** (`/.well-known/agent.json` & `/v1/a2a/tasks`) standardizes cross-agent discovery and task delegation while preserving the same timing-safe auth, 10MB body cap, and `GuardrailEngine` boundaries.
 14. **How do you separate Short-Term Session state from Long-Term Memory without leaking PII or bloating RAM?**
     - Short-term session state tracks the active turn/workflow inside `{{MAX_MEMORY_MB}}MB` RAM; Long-Term Memory (`MemoryService`) stores only PII-scrubbed, tenant-isolated facts in SQLite WAL with bounded top-K recall.
+15. **How do you prevent ungrounded RAG citations, lost Tier 3+ HITL pauses, and cross-tenant semantic cache poisoning?**
+    - Hybrid Retrieval fuses `SQLite FTS5` lexical + vector similarity via RRF (`k=60`) and quarantines unverified `chunk_id` / `(start_offset, end_offset)` spans (`UNGROUNDED_CITATION`); paused Tier 3+ approvals persist SQLite WAL checkpoints resumed via `POST /v1/plans/{plan_id}/resume` (`<=300s` single-use `approval_token`); and the SQLite WAL semantic cache partitions by `WHERE tenant_id = ?` (NFKC SHA-256 + cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`) while strictly bypassing `Risk >= 3` mutations.
 
 ---
 

@@ -174,7 +174,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1: Auto-Approved** | Green (`#1b5e20`) | Valid `ActionType` Enum, Safety Risk Score `1`, read-only or zero-blast-radius intent | **100% Automated** — Deterministic payload overwrite & canonical HMAC-SHA256 seal | Sealed plan + OTel span written to SQLite WAL ledger |
 | **Tier 2: Policy & Math Gate** | Blue (`#0d47a1`) | Valid `ActionType` Enum, Safety Risk Score `2`, reversible mutation passing domain safety floors | **Automated Policy Gate** — Verified against heuristic thresholds & deterministic rollback | Signed plan (`<=300s` TTL) + rollback script persisted |
-| **Tier 3+: HITL Sign-Off** | Amber (`#e65100`) | Safety Risk Score `3–4` (or domain-specific N-tier escalation) with validated mitigation & rollback | **Human-in-the-Loop (HITL)** — Blocks execution until operator approval & anti-replay nonce check | Pending/approved HITL state + operator identity logged |
+| **Tier 3+: HITL Sign-Off** | Amber (`#e65100`) | Safety Risk Score `3–4` (or domain-specific N-tier escalation) with validated mitigation & rollback | **Human-in-the-Loop (HITL)** — Blocks execution until operator approval via SQLite WAL checkpoint & `POST /v1/plans/{plan_id}/resume` (`<=300s` single-use `approval_token`) | Pending/approved HITL checkpoint + `reviewer_id` identity logged |
 | **Fail-Closed Quarantine** | Red (`#b71c1c`) | Unlisted `ActionType` Enum, Risk Score `5`, missing mitigation/rollback, or `CatalogNotFoundError` | **Hard Rejection** — `quarantined=True`, zero command execution, fail-closed response | Quarantine reason code + raw proposal sealed in ledger |
 
 > **Semantic Color-Harmony Guardrail (Traffic-Light Override Rule):**
@@ -205,6 +205,9 @@ flowchart TD
 | **Payload Replay or Tampering** | Canonical JSON HMAC-SHA256 sealing, constant-time `hmac.compare_digest()` verification, `<=300s` TTL, and monotonic `plan_id` idempotency check | `src/{{PACKAGE_NAME}}/guardrails/` & `src/{{PACKAGE_NAME}}/mcp/` |
 | **Concurrent SQLite Write Contention** | SQLite WAL MVCC lock-free reads combined with per-operation `filelock.FileLock` on writes offloaded via `asyncio.to_thread()` | `src/{{PACKAGE_NAME}}/ledger/` |
 | **Multi-Step Trajectory Drift & Cross-Session Context Bloat** | Deterministic `ScriptedAnswerLLM` trajectory assertions, parallel eval grids, and bounded, PII-scrubbed `MemoryService` recall | `src/{{PACKAGE_NAME}}/reasoner/` & `evals/` |
+| **Ungrounded RAG Hallucination / Fabricated Citation** | Hybrid Retrieval (`SQLite FTS5` + vector similarity RRF, `k=60`) requiring exact `chunk_id` + `(start_offset, end_offset)` verification (`UNGROUNDED_CITATION` fail-closed quarantine) | `src/{{PACKAGE_NAME}}/ledger/` & `src/{{PACKAGE_NAME}}/guardrails/` |
+| **Lost / Replayed Paused HITL Approvals** | Stateful SQLite WAL HITL checkpointing (`checkpoint_id`, `plan_id`, `reviewer_id`, single-use `approval_token`, `<=300s` TTL) resumed via authenticated `POST /v1/plans/{plan_id}/resume` | `src/{{PACKAGE_NAME}}/ledger/` & `src/{{PACKAGE_NAME}}/mcp/` |
+| **Cross-Tenant Cache Bleed & Stale Mutation Caching** | Tenant-scoped SQLite WAL semantic cache (`WHERE tenant_id = ?`, NFKC SHA-256 + cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`) strictly bypassed for `Risk >= 3` mutations | `src/{{PACKAGE_NAME}}/ledger/` & `src/{{PACKAGE_NAME}}/reasoner/` |
 
 ---
 

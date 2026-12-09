@@ -20,7 +20,7 @@
 - `INTERVIEW.md` - Live screen-share interview playbook (90s hook, plain-English table, 3 role pivots, 8 Q&As).
 - `bootstrap.ps1` & `bootstrap.sh` - Cross-platform 1-command `.venv`, pre-commit, `init_project.py` (`--retrofit`), and VS Code wrappers.
 - `.pre-commit-config.yaml` - Local pre-commit hooks (`ruff`, `mypy`, secret-hygiene, UTF-8 checks).
-- `evals/golden_cases.json` - 5-case domain-adaptable deterministic evaluation dataset (`EVAL-001`–`EVAL-005`) & `ScriptedAnswerLLM` trajectory evals.
+- `evals/golden_cases.json` - 11-case domain-adaptable deterministic evaluation dataset (`EVAL-001`–`EVAL-011`) & `ScriptedAnswerLLM` trajectory evals.
 - `docs/Business_Brief_Questions.md` - Versioned Phase -1 stakeholder Q&A handout (`A / B / C` checkboxes, revision history, `CR-000` sign-off).
 - `Forensics.md` - On-demand read-only audit report generated only during `AUDIT ONLY` runs.
 - `init_project.py` - Zero-dependency bootstrapper (`--retrofit`, `--brief-file`, `--domain-brief`, `--scaffold-dirs`, `--git-init`).
@@ -31,8 +31,8 @@
 - `guardrails/` - Safety scoring, quarantine patterns, deterministic IAM/rollback synthesis.
 - `heuristics/` - Offline deterministic rule engines, pricing catalog lookups.
 - `reasoner/` - Gemini client (thinkingBudget, responseSchema), OpenRouter fallback.
-- `ledger/` - SQLite WAL persistent audit store with per-operation FileLock & `MemoryService` (`tenant_id` isolation).
-- `mcp/` - Dual-transport MCP server (`stdio` JSON-RPC & Starlette SSE) + optional A2A (`/.well-known/agent.json`, `/v1/a2a/tasks`).
+- `ledger/` - SQLite WAL persistent audit store with per-op FileLock, `MemoryService`, FTS5 RRF, HITL checkpoints, & tenant semantic cache.
+- `mcp/` - Dual-transport MCP server (`stdio` & SSE, `POST /v1/plans/{plan_id}/resume`) + optional A2A (`/.well-known/agent.json`, `/v1/a2a/tasks`).
 - `observability.py` - OpenTelemetry spans, metrics, and structured logging.
 - `cli.py` - Click console entrypoint commands (`{{PROJECT_ID}}`).
 
@@ -40,7 +40,7 @@
 - `skills/<skill_name>/SKILL.md` - Portable capability manifests & typed contracts (path-traversal & symlink guarded).
 
 ## Governance Triggers & Parity
-- `Refine Prompt:` | `Where did we leave off?` | `Execute Phase <N>` (Idempotent Phase-Skip) | `AUDIT ONLY` | `CR-GUARD` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `python init_project.py --check-template`
+- `Refine Prompt:` | `Where did we leave off?` | `Execute Phase <N>` (Idempotent Phase-Skip) | `AUDIT ONLY` | `CR-GUARD` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `UNGROUNDED_CITATION` | `python init_project.py --check-template`
 
 ## Test Suite Layout (`tests/`)
 - `test_schemas.py` - Contract validation, ActionType enum allowlist tests.
