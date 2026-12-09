@@ -16,12 +16,14 @@
 2. **Targeted Context Reads, Short-Trigger Parity & Idempotent Phase-Skip Guardrail:**
    - **Short-Trigger Parity (`Execute Phase <N>`):** If the user enters a short trigger like `Execute Phase 1` (instead of pasting the full 5-part handoff prompt), automatically load `modular_prompt.md` Section 2, `PROJECT_MAP.md`, and the active phase line range in `Enterprise_Blueprint.md` and execute the exact same disciplined workflow.
    - **Idempotent Phase-Skip Guardrail:** Before starting any Phase `<X>`, inspect `Enterprise_Blueprint.md` checkboxes (`[x]`) and `AUDIT_REMEDIATION_LOG.md` Section 2. If Phase `<X>` is already marked `[x]` complete, do **NOT** overwrite or re-run it—immediately inform the user that Phase `<X>` is already complete and emit the canonical 5-Part Fresh-Session Handoff Prompt for Phase `<X+1>`.
+   - **Instant Recovery Trigger (`Where did we leave off?` / `Resume`):** Inspect `Enterprise_Blueprint.md`, `AUDIT_REMEDIATION_LOG.md` (Sections 2 & 3), and `git status --short` / `git log -n 2`, then summarize completed work, Phase `-1` domain adaptation status, and the exact next 5-Part Handoff Prompt.
    - Read `PROJECT_MAP.md` first, then read only the active phase in `Enterprise_Blueprint.md`, the relevant section of `docs/TRD.md`, and the 2–4 target files for the current turn.
 
 3. **Non-Negotiable Engineering, Anti-Amnesia & Security Standards (`GEMINI.md`):**
    - **Pre-Flight Invariant Echo:** Before writing/modifying Python code, emit a 4-line Pre-Flight Check: `(1) Active Phase/Task IDs, (2) Pydantic v2 extra='forbid', frozen=True, (3) explicit encoding='utf-8' I/O, (4) zero self-mocking / >=90% coverage`.
    - **No Silent Assumptions & Import-Verified Inventory:** Never silently invent magic numbers for unspecified fields/thresholds—flag assumptions and ask. Every library in `README.md`/`CHEATSHEET.md` must be verified against `pyproject.toml` and `src/` imports.
    - Canonical JSON HMAC-SHA256 signing (`sort_keys=True, separators=(',', ':')`), timing-safe `hmac.compare_digest()`, 10MB streaming body ceiling, and SQLite WAL MVCC read-bypass with per-operation `FileLock` on writes.
+   - **v1.5.0–v1.6.4 Runtime & Eval Invariants:** Enforce `asyncio_mode="auto"`, `datetime.now(timezone.utc)` (ban `datetime.utcnow()`), `MemoryService` (`tenant_id` isolation, `<untrusted_telemetry_data>` recall wrapping), portable `skills/<skill_name>/SKILL.md` (`SkillManifest`, `Path.resolve().is_relative_to()`, symlink & `exec()`/`eval()` ban), optional A2A (`/.well-known/agent.json`, `/v1/a2a/tasks` with SSRF & cycle-depth defense), and `ScriptedAnswerLLM` trajectory assertions + parallel eval grids + 1–5 LLM-as-a-Judge.
    - Zero test tampering, zero self-mocking of internal guardrails, and verbatim `git diff --stat` (or `git status --short`) + `ruff check`/`ruff format --check`/`mypy`/`pytest` terminal output before marking any task `[x]`.
 
 4. **Visual & Study Documentation Standards:**

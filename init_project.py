@@ -1210,6 +1210,76 @@ def run_template_drift_check(repo_root: Path) -> bool:
     if missing_links:
         errors.append(f"Broken relative Markdown links: {missing_links}")
 
+    # 6. Zero stale loophole counts in README.md
+    readme_path = repo_root / "README.md"
+    if readme_path.exists():
+        readme_text = readme_path.read_text(encoding="utf-8")
+        stale_lh_matches = re.findall(
+            r"\b(?:80|82)\s+[Bb]attle-[Tt]ested|\bGEM-LH-03[0-9]\b|\bEBP-LH-0(?:3[89]|4[012])\b",
+            readme_text,
+        )
+        if stale_lh_matches:
+            errors.append(f"Stale loophole count references in README.md: {stale_lh_matches}")
+    else:
+        errors.append("Missing README.md")
+
+    # 7. Core v1.6.4 governance triggers across entrypoint & child-project templates
+    required_triggers: dict[str, list[str]] = {
+        "CLAUDE.md": [
+            "Where did we leave off?",
+            "GOVERNANCE REMOVAL / CONFLICT GATE",
+            "ScriptedAnswerLLM",
+            "MemoryService",
+            "skills/",
+        ],
+        ".cursorrules": [
+            "Where did we leave off?",
+            "GOVERNANCE REMOVAL / CONFLICT GATE",
+            "ScriptedAnswerLLM",
+            "MemoryService",
+            "skills/",
+        ],
+        "modular_prompt.md": [
+            "Where did we leave off?",
+            "GOVERNANCE REMOVAL / CONFLICT GATE",
+            "ScriptedAnswerLLM",
+            "MemoryService",
+            "skills/",
+        ],
+        "PROJECT_MAP.md": [
+            "Where did we leave off?",
+            "GOVERNANCE REMOVAL / CONFLICT GATE",
+            "ScriptedAnswerLLM",
+            "MemoryService",
+            "skills/",
+        ],
+        "README_TEMPLATE.md": [
+            "MemoryService",
+            "skills/",
+            "/v1/a2a/tasks",
+            "ScriptedAnswerLLM",
+            "Business_Brief_Questions.md",
+            "BUILD_PROMPT.md",
+        ],
+        "CHEATSHEET_TEMPLATE.md": [
+            "MemoryService",
+            "skills/",
+            "/v1/a2a/tasks",
+            "ScriptedAnswerLLM",
+            "Business_Brief_Questions.md",
+            "BUILD_PROMPT.md",
+        ],
+    }
+    for rel_path, triggers in required_triggers.items():
+        p = repo_root / rel_path
+        if not p.exists():
+            errors.append(f"Missing governance/template file: {rel_path}")
+            continue
+        text = p.read_text(encoding="utf-8")
+        missing_triggers = [t for t in triggers if t not in text]
+        if missing_triggers:
+            errors.append(f"Missing v1.6.4 governance triggers in {rel_path}: {missing_triggers}")
+
     if errors:
         for err in errors:
             print(f"  [FAIL] {err}")
@@ -1220,6 +1290,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] PROJECT_MAP.md line count < 60")
     print("  [PASS] Loophole registry count: 84/84 (41 GEM-LH + 43 EBP-LH)")
+    print("  [PASS] Zero stale loophole counts in README.md")
+    print("  [PASS] Core v1.6.4 governance triggers present across entrypoint & template files")
     print("  [PASS] Relative Markdown link check: missing=[]")
     print("=================================================================\n")
     return True

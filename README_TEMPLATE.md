@@ -232,7 +232,8 @@ flowchart TD
 | **Pydantic v2 + OpenAPI 3.0 Sanitizer** | Schema enforcement & `responseSchema` normalization | Strips unsupported JSON Schema keywords before Gemini decoding while keeping frozen contracts |
 | **SQLite WAL + Per-Op FileLock** | Concurrent audit persistence (`data/{{DB_PREFIX}}_ledger.db`) | Eliminates Windows/Linux FD lock conflicts on writes while allowing lock-free MVCC reads |
 | **OpenTelemetry API/SDK** | Distributed spans, golden metrics, and structured JSON logs | Provides vendor-neutral observability with deterministic `.shutdown()` teardown in tests |
-| **`ruff` + `mypy` + `pytest-cov` ($\ge 90\%$) + `pytest-timeout`** | Static analysis, strict typing, coverage & hang protection | Catches type regressions, formatting drift, and hung async/SQLite threads in CI/CD |
+| **`ruff` + `mypy` + `pytest-cov` ($\ge 90\%$) + `pytest-timeout`** | Static analysis, strict typing, coverage & hang protection (`asyncio_mode="auto"`, `datetime.now(timezone.utc)`) | Catches type regressions, formatting drift, deprecated UTC calls, and hung async/SQLite threads in CI/CD |
+| **Optional A2A Interoperability** | `/.well-known/agent.json` & `/v1/a2a/tasks` perimeter | Enforces timing-safe auth, 10MB body cap, outbound SSRF blocking & `delegation_depth`/`visited_agents` cycle defense |
 | **Cross-Model Red-Team & Golden Evals** | Adversarial prompt/bypass testing & `evals/golden_cases.json` | Verifies guardrail determinism, zero regressions, and fail-closed quarantine behavior |
 
 ---
@@ -278,6 +279,7 @@ flowchart TD
 - [User Requirements Document (`docs/URD.md`)](docs/URD.md) — Personas, domain workflows, and use cases.
 - [Product Requirements Document (`docs/PRD.md`)](docs/PRD.md) — Functional capabilities, NFRs, and KPIs.
 - [Technical Requirements Document (`docs/TRD.md`)](docs/TRD.md) — Data contracts, HMAC formulas, MCP schemas, and limits.
+- [Stakeholder Brief Questions (`docs/Business_Brief_Questions.md`)](docs/Business_Brief_Questions.md) — Versioned Phase -1 plain-English `A / B / C` checkboxes & `CR-000` sign-off.
 - [System Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) — Numbered C4 diagrams, sequence flows, and subsystem boundaries.
 - [Deployment Guide (`docs/{{CLOUD_DEPLOYMENT_GUIDE}}`)](docs/{{CLOUD_DEPLOYMENT_GUIDE}}) — Turnkey deployment runbook for {{DEPLOY_TARGET_LABEL}}.
 - [Monitoring & Observability (`docs/MONITORING_AND_OBSERVABILITY.md`)](docs/MONITORING_AND_OBSERVABILITY.md) — Four Golden Signals, telemetry, and alerting.
@@ -326,7 +328,7 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 {{PROJECT_ID}} serve --transport sse --port 8080
 ```
 
-For production containerization and cloud deployment (`{{DEPLOY_TARGET_LABEL}}`), follow [docs/{{CLOUD_DEPLOYMENT_GUIDE}}](docs/{{CLOUD_DEPLOYMENT_GUIDE}}).
+For production containerization (CIS non-root `python:3.13-slim` + `HEALTHCHECK`) and multi-cloud deployment (`{{DEPLOY_TARGET_LABEL}}` / AWS ECS, Azure Container Apps, GCP Cloud Run), follow [docs/{{CLOUD_DEPLOYMENT_GUIDE}}](docs/{{CLOUD_DEPLOYMENT_GUIDE}}).
 
 ---
 

@@ -43,7 +43,7 @@ Act as a Principal AI Systems Architect, Lead SRE, and Staff Security Engineer e
 2. **4-Line Pre-Flight Invariant Echo & Additive-Only Guardrail:** Before writing code, emit a concise 4-line echo confirming:
    - Active Phase & Deliverable Scope (strictly additive by default; if an existing rule/step conflicts or is redundant, HALT with `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE`, explain why and what replaces it, and wait for `"APPROVED"`)
    - Target Pydantic v2 (`extra="forbid", frozen=True`) / `ActionType` / API Contracts
-   - Applicable Security, Quarantine, Zero-Warning Python 3.13+ (`datetime.now(timezone.utc)`, never `datetime.utcnow()`, `encoding="utf-8"`) & {{MAX_MEMORY_MB}}MB RAM Invariants
+   - Applicable Security, Quarantine, Zero-Warning Python 3.13+ (`datetime.now(timezone.utc)`, never `datetime.utcnow()`, `encoding="utf-8"`), `MemoryService` (`tenant_id` isolation, `<untrusted_telemetry_data>` wrapping), optional A2A (`/.well-known/agent.json`, `/v1/a2a/tasks` SSRF & cycle-depth defense), synthetic `local-demo-secret` / 32-char prod secret separation, & {{MAX_MEMORY_MB}}MB RAM Invariants
    - Verification Gate (`ruff check`, `ruff format --check src/ tests/`, `mypy`, `pytest -q` with 0 warnings, >=90% coverage, and `ScriptedAnswerLLM` / trajectory eval checks where applicable)
 3. **TDD Implementation:** Author or update `pytest` tests (and `ScriptedAnswerLLM` / trajectory assertions when testing multi-step agent flows or `skills/`) alongside production code. Enforce `encoding="utf-8"` on all file I/O, `datetime.now(timezone.utc)` (ban `datetime.utcnow()`), `asyncio_mode = "auto"` + `asyncio_default_fixture_loop_scope = "function"` in `pyproject.toml`, strict type hints, and zero placeholder stubs (`>=90%` test coverage, `0 warnings`).
 4. **Single Quiet Verification Command:** Run the combined quiet verification suite and confirm zero errors, `0 warnings`, and `>=90%` coverage:
@@ -52,7 +52,7 @@ Act as a Principal AI Systems Architect, Lead SRE, and Staff Security Engineer e
 6. **5-Part Fresh-Session Handoff Prompt:** End with a copy-pasteable 5-part handoff prompt for Phase <N+1>:
    1. **Role & Phase Scope:** Act as Principal AI Systems Architect. Execute Phase <N+1> (Tasks <X.1–X.M>; `Enterprise_Blueprint.md` lines <start–end>).
    2. **Targeted Context Reads:** Read ONLY `PROJECT_MAP.md`, `docs/TRD.md` (lines <start–end>), and target files: `<file1>`, `<file2>`, `<file3>`.
-   3. **Explicit Domain & Security Constraints:** Enforce active domain `ActionType` Enum allowlist, PII redaction, `CatalogNotFoundError`, canonical HMAC-SHA256 signing, 10MB body ceiling, `datetime.now(timezone.utc)`, and explicit `encoding="utf-8"`.
+   3. **Explicit Domain & Security Constraints:** Enforce active domain `ActionType` Enum allowlist, PII redaction, `CatalogNotFoundError`, canonical HMAC-SHA256 signing, 10MB body ceiling, `MemoryService` `tenant_id` isolation, optional A2A SSRF/cycle defense, `datetime.now(timezone.utc)`, and explicit `encoding="utf-8"`.
    4. **TDD & Verification Gate:** Create/update `tests/test_<module>.py`, then run:
       `ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90`
    5. **Next Handoff Instruction:** Regardless of model family (Gemini, Claude, Qwen, DeepSeek, GPT, Cline, Cursor), emit this exact same structured 5-part handoff prompt upon completing the phase.
