@@ -25,7 +25,7 @@ import subprocess
 import sys
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.6.5"
+TEMPLATE_VERSION: Final[str] = "v1.6.6"
 
 # Canonical validation patterns
 PROJECT_ID_PATTERN: Final[str] = r"^[a-z][a-z0-9-]*[a-z0-9]$"
@@ -1115,7 +1115,7 @@ def build_build_prompt_content(config: ProjectConfig) -> str:
 ### Next-Phase 5-Part Handoff Prompt (Copy-Paste into Phase -1 Session)
 ```markdown
 ### Fresh-Session Handoff Prompt (Phase -1 Bootstrap)
-1. **Role & Phase Scope:** Act as Principal AI Systems Architect. Execute Phase -1 (Task `0.0`; `Enterprise_Blueprint.md` lines 35–40) for `{config.project_title}` (`{config.project_id}`).
+1. **Role & Phase Scope:** Act as Principal AI Systems Architect. Execute Phase -1 (Task `0.0`; `Enterprise_Blueprint.md` lines 35–40) for `{config.project_title}` (`{config.project_id}`). `Recommended Model Tier:` `[BUILDER TIER]` (or `[DEEP-REASONING TIER]` for optional `Phase -1.5` `AUDIT BRIEF` red-team pass).
 2. **Targeted Context Reads:** Read ONLY `PROJECT_MAP.md`, `docs/BUSINESS_BRIEF.md`, and `GEMINI.md` Phase -1 rules.
 3. **Explicit Domain & Security Constraints:** Enforce Blank-Brief Guardrail, plain-English `A / B / C` checkboxes in `docs/Business_Brief_Questions.md`, explicit `encoding="utf-8"`, and HALT for `"APPROVED"` before modifying `[DOMAIN REFERENCE]` sections.
 4. **TDD & Verification Gate:** Verify `docs/Business_Brief_Questions.md` and `AUDIT_REMEDIATION_LOG.md` Section 3 budget table are populated before `"APPROVED"` adaptation.
@@ -1253,9 +1253,11 @@ def run_template_drift_check(repo_root: Path) -> bool:
     else:
         errors.append("Missing README.md")
 
-    # 7. Core v1.6.5 governance triggers across entrypoint & child-project templates
+    # 7. Core v1.6.6 governance triggers across entrypoint & child-project templates
     required_triggers: dict[str, list[str]] = {
         "CLAUDE.md": [
+            "What is the first step?",
+            "Recommended Model Tier:",
             "Where did we leave off?",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
             "ScriptedAnswerLLM",
@@ -1265,6 +1267,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "/resume",
         ],
         ".cursorrules": [
+            "What is the first step?",
+            "Recommended Model Tier:",
             "Where did we leave off?",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
             "ScriptedAnswerLLM",
@@ -1274,6 +1278,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "/resume",
         ],
         "modular_prompt.md": [
+            "What is the first step?",
+            "Recommended Model Tier:",
             "Where did we leave off?",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
             "ScriptedAnswerLLM",
@@ -1283,6 +1289,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "/resume",
         ],
         "PROJECT_MAP.md": [
+            "What is the first step?",
+            "Recommended Model Tier:",
             "Where did we leave off?",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
             "ScriptedAnswerLLM",
@@ -1333,7 +1341,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
     print("  [PASS] Loophole registry count: 96/96 (47 GEM-LH + 49 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
-    print("  [PASS] Core v1.6.5 governance triggers present across entrypoint & template files")
+    print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Relative Markdown link check: missing=[]")
     print("=================================================================\n")
     return True

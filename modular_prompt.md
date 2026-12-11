@@ -2,7 +2,7 @@
 # modular_prompt.md — Universal PromptOps, Refiner & Guided Autopilot Registry
 # ==============================================================================
 # Project: {{PROJECT_TITLE}} (`{{PROJECT_ID}}`)
-# Standard: Enterprise AI Agent Blueprint v1.6.5
+# Standard: Enterprise AI Agent Blueprint v1.6.6
 # Purpose: Centralized, version-controlled registry for (1) Human-to-Architect
 #          Prompt Refinement, (2) Step-by-Step Guided Autopilot Progression,
 #          (3) Read-Only Forensic Audits (`Forensics.md`), (4) Mid-Build Change
@@ -33,6 +33,8 @@ Translate the user's plain-English business idea into a rigorous, hallucination-
 
 > **Trigger & Short-Trigger Parity:** When the user enters a short trigger such as `Execute Phase <N>` (instead of pasting the full 5-part handoff prompt), automatically load `modular_prompt.md` Section 2, `PROJECT_MAP.md`, and the active Phase `<N>` line range in `Enterprise_Blueprint.md` and execute the exact same disciplined workflow for `{{PROJECT_TITLE}}` (`{{PROJECT_ID}}`).
 >
+> **Instant Start & Business Brief Review Trigger (`v1.6.6`):** When the user asks `"What is the first step?"`, `"What is the first prompt?"`, or `"Provide a prompt to start"`, inspect `docs/BUSINESS_BRIEF.md` and `BUILD_PROMPT.md` (read-only): trigger the Blank-Brief Guardrail if blank, or immediately output the exact copy-pasteable Phase -1 prompt from `BUILD_PROMPT.md`. When the user uploads/pastes `docs/BUSINESS_BRIEF.md` or says `"Review the business brief"`, immediately execute Phase -1 (`Task 0.0`) and **HALT** for `"APPROVED"`. Replying `"APPROVED"` auto-confirms all pre-checked `[x] Option B (Architect Recommended Default)` checkboxes and numeric defaults in `docs/Business_Brief_Questions.md` unless overridden. Optional **`Phase -1.5` / `AUDIT BRIEF` Gate (`[DEEP-REASONING TIER]`)**: run an adversarial red-team pass on `docs/BUSINESS_BRIEF.md` + `docs/Business_Brief_Questions.md` before `"APPROVED"` sign-off to surface domain-specific security/compliance blind spots (`Q6+`).
+>
 > **Instant Recovery Trigger (`Where did we leave off?` / `Resume`):** Whenever the user enters `"Where did we leave off?"` or `"Resume"`, inspect `Enterprise_Blueprint.md` (`[x]` vs. `[ ]` tasks), `AUDIT_REMEDIATION_LOG.md` (Sections 2 & 3), and `git status --short` / `git log -n 2`, then report in plain English: **(1) What is already completed**, **(2) Whether Phase -1 `[DOMAIN REFERENCE]` adaptation is finished or pending**, and **(3) The exact copy-pasteable 5-Part Fresh-Session Handoff Prompt to run next**.
 
 ~~~text
@@ -50,7 +52,7 @@ Act as a Principal AI Systems Architect, Lead SRE, and Staff Security Engineer e
    `ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90`
 5. **Ledger, Map, `BUILD_PROMPT.md` & End-of-Phase Git Checkpoint:** Update `AUDIT_REMEDIATION_LOG.md` Section 3 (Build Token & Cost FinOps Ledger) with measured/estimated token usage, update `PROJECT_MAP.md` with newly created or modified modules and phase status, mark verified `[x]` checkboxes in `Enterprise_Blueprint.md`, and initialize (if missing) and **incrementally append** that phase's completed summary and next-phase 5-Part Handoff Prompt block to `BUILD_PROMPT.md` on disk (`encoding="utf-8"`, cross-referenced to `Enterprise_Blueprint.md` and `AUDIT_REMEDIATION_LOG.md`) before printing the prompt in chat. Unless the user explicitly requests holding commits, stage and commit (`git add . && git commit -m "feat(phase-<N>): <summary>"`) so the working tree is clean between fresh sessions. From Phase 7.2 onward, run `git push origin main && gh run list --limit 1` (or `gh run watch`) to verify remote GitHub Actions is `completed / success` before marking CI/CD tasks complete.
 6. **5-Part Fresh-Session Handoff Prompt:** End with a copy-pasteable 5-part handoff prompt for Phase <N+1>:
-   1. **Role & Phase Scope:** Act as Principal AI Systems Architect. Execute Phase <N+1> (Tasks <X.1–X.M>; `Enterprise_Blueprint.md` lines <start–end>).
+   1. **Role & Phase Scope:** Act as Principal AI Systems Architect. Execute Phase <N+1> (Tasks <X.1–X.M>; `Enterprise_Blueprint.md` lines <start–end>). `Recommended Model Tier:` `[BUILDER TIER]` (Phases 0–8, 10–11) or `[DEEP-REASONING TIER]` (Phase -1.5 Brief Audit, Phase 9 Security Hardening, Phase 12 Final Red-Team Audit).
    2. **Targeted Context Reads:** Read ONLY `PROJECT_MAP.md`, `docs/TRD.md` (lines <start–end>), and target files: `<file1>`, `<file2>`, `<file3>`.
    3. **Explicit Domain & Security Constraints:** Enforce active domain `ActionType` Enum allowlist, PII redaction, `CatalogNotFoundError`, canonical HMAC-SHA256 signing, 10MB body ceiling, `MemoryService` `tenant_id` isolation, optional A2A SSRF/cycle defense, `datetime.now(timezone.utc)`, and explicit `encoding="utf-8"`.
    4. **TDD & Verification Gate:** Create/update `tests/test_<module>.py`, then run:

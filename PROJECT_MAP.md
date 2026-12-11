@@ -40,7 +40,7 @@
 - `skills/<skill_name>/SKILL.md` - Portable capability manifests & typed contracts (path-traversal & symlink guarded).
 
 ## Governance Triggers & Parity
-- `Refine Prompt:` | `Where did we leave off?` | `Execute Phase <N>` (Idempotent Phase-Skip) | `AUDIT ONLY` | `CR-GUARD` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `UNGROUNDED_CITATION` | `python init_project.py --check-template`
+- `Refine Prompt:` | `"What is the first step?"` | `AUDIT BRIEF` (`Phase -1.5`) | `Where did we leave off?` | `Execute Phase <N>` | `AUDIT ONLY` | `CR-GUARD` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `Recommended Model Tier:` | `UNGROUNDED_CITATION` | `RLIMIT_DATA` | `uv lock --check` | `python init_project.py --check-template`
 
 ## Test Suite Layout (`tests/`)
 - `test_schemas.py` - Contract validation, ActionType enum allowlist tests.
