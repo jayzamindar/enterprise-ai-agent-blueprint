@@ -2,7 +2,7 @@
 # modular_prompt.md — Universal PromptOps, Refiner & Guided Autopilot Registry
 # ==============================================================================
 # Project: {{PROJECT_TITLE}} (`{{PROJECT_ID}}`)
-# Standard: Enterprise AI Agent Blueprint v1.6.6
+# Standard: Enterprise AI Agent Blueprint v1.6.7
 # Purpose: Centralized, version-controlled registry for (1) Human-to-Architect
 #          Prompt Refinement, (2) Step-by-Step Guided Autopilot Progression,
 #          (3) Read-Only Forensic Audits (`Forensics.md`), (4) Mid-Build Change
@@ -126,4 +126,18 @@ Act as an Adversarial Principal Security Engineer and Lead SRE.
 Review the exported schemas, prompt templates, guardrail modules, and documentation for `{{PROJECT_TITLE}}` (`{{PROJECT_ID}}`).
 Identify subtle race conditions, silent failure modes, prompt injection bypasses, Unicode homoglyph escapes, edge-case arithmetic bugs, or cost/memory traps within the {{MAX_MEMORY_MB}}MB RAM ceiling.
 Every confirmed finding must be converted into an automated regression test in `tests/` before deployment.
+~~~
+
+---
+
+## 7. Template Evolution & Modularization Protocol (`Enhance Template: <plain-English idea>`)
+
+> **Trigger:** When upgrading the master template itself (`Enhance Template: <plain-English idea>` or `Enhance Template: implement issue #<N>`), follow this 4-stage additive-only workflow.
+
+~~~text
+Act as a Principal AI Systems Architect & Lead SRE. Execute the 4-stage `Enhance Template:` protocol:
+1. **Architect Critique & Bloat Check:** Evaluate operational need vs. complexity, check `GEMINI.md` (< 380 soft / < 420 hard) and `Enterprise_Blueprint.md` (< 440 soft / < 480 hard) line counts, and **HALT** for `"APPROVED"` before editing any files.
+2. **Tier-2 Modular Routing Rule:** If `GEMINI.md >= 380` lines or `Enterprise_Blueprint.md >= 440` lines, extract detailed rules into `governance/modules/<topic>.md` and leave only a 1-line index pointer in `GEMINI.md` + `PROJECT_MAP.md`.
+3. **6-File Cross-Propagation & `README.md` Capabilities Sync:** Sync triggers across `GEMINI.md`, `CLAUDE.md`, `.cursorrules`, `modular_prompt.md`, `PROJECT_MAP.md`, and `init_project.py`, and **always update `README.md` `Complete Template Capabilities & Enterprise Features (1–N)`** so the numbered list and `(1–N)` heading stay 100% synchronized with every new template capability.
+4. **Verification Gate:** Run `python init_project.py --check-template` before committing.
 ~~~

@@ -25,7 +25,7 @@ import subprocess
 import sys
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.6.6"
+TEMPLATE_VERSION: Final[str] = "v1.6.7"
 
 # Canonical validation patterns
 PROJECT_ID_PATTERN: Final[str] = r"^[a-z][a-z0-9-]*[a-z0-9]$"
@@ -495,6 +495,7 @@ def clone_governance_files(
         "bootstrap.ps1",
         "bootstrap.sh",
         "evals/golden_cases.json",
+        "governance/modules/README.md",
     ]
     for opt_file in optional_files:
         if (source_root / opt_file).exists():
@@ -1253,12 +1254,13 @@ def run_template_drift_check(repo_root: Path) -> bool:
     else:
         errors.append("Missing README.md")
 
-    # 7. Core v1.6.6 governance triggers across entrypoint & child-project templates
+    # 7. Core v1.6.7 governance triggers across entrypoint & child-project templates
     required_triggers: dict[str, list[str]] = {
         "CLAUDE.md": [
             "What is the first step?",
             "Recommended Model Tier:",
             "Where did we leave off?",
+            "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
             "ScriptedAnswerLLM",
             "MemoryService",
@@ -1270,6 +1272,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "What is the first step?",
             "Recommended Model Tier:",
             "Where did we leave off?",
+            "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
             "ScriptedAnswerLLM",
             "MemoryService",
@@ -1281,6 +1284,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "What is the first step?",
             "Recommended Model Tier:",
             "Where did we leave off?",
+            "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
             "ScriptedAnswerLLM",
             "MemoryService",
@@ -1292,6 +1296,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "What is the first step?",
             "Recommended Model Tier:",
             "Where did we leave off?",
+            "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
             "ScriptedAnswerLLM",
             "MemoryService",
@@ -1344,6 +1349,23 @@ def run_template_drift_check(repo_root: Path) -> bool:
     else:
         errors.append("Missing README_TEMPLATE.md")
 
+    # 9. README.md Complete Template Capabilities & Enterprise Features (1–N) count parity
+    if readme_path.exists():
+        readme_text = readme_path.read_text(encoding="utf-8")
+        cap_match = re.search(
+            r"### Complete Template Capabilities & Enterprise Features \(1[–-](\d+)\)\s*\n([\s\S]*?)(?=\n(?:```|##))",
+            readme_text,
+        )
+        if not cap_match:
+            errors.append("README.md missing 'Complete Template Capabilities & Enterprise Features (1–N)' section")
+        else:
+            expected_n = int(cap_match.group(1))
+            found_nums = [int(n) for n in re.findall(r"^(\d+)\.\s+", cap_match.group(2), re.MULTILINE)]
+            if found_nums != list(range(1, expected_n + 1)):
+                errors.append(
+                    f"README.md Capabilities (1–{expected_n}) count/numbering mismatch: found {found_nums}"
+                )
+
     if errors:
         for err in errors:
             print(f"  [FAIL] {err}")
@@ -1357,6 +1379,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams")
+    print("  [PASS] README.md Capabilities (1–N) heading and numbered list parity")
     print("  [PASS] Relative Markdown link check: missing=[]")
     print("=================================================================\n")
     return True

@@ -1,4 +1,4 @@
-# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.6.5)
+# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.6.7)
 
 > **Purpose:** Your 1-page daily operator manual to spin up a new Tier-1 Enterprise AI project from GitHub into VS Code with `.venv`, refine plain-English ideas into architectural blueprints, run read-only forensic audits (`Forensics.md`), and safely add mid-build requirements (`CR-GUARD`).
 
@@ -11,6 +11,10 @@ Run this from `C:\WWORKING_folder\ProjectFolders` (replace `<new-repo>` with you
 
 ```powershell
 gh repo create jayzamindar/<new-repo> --template jayzamindar/enterprise-ai-agent-blueprint --private --clone; Set-Location <new-repo>; .\bootstrap.ps1 -ProjectId "<new-repo>"
+```
+*(Log a future template enhancement idea to the GitHub Issues backlog in one line:)*
+```powershell
+gh issue create --repo jayzamindar/enterprise-ai-agent-blueprint --title "<Your plain-English idea>" --label "enhancement"
 ```
 
 *(Optional: pass `-BriefFile "..\my-brief.md"` / `--brief-file ../my-brief.md` to inject a pre-written business brief, or `-Idea "<1-sentence idea>"` / `--idea "<1-sentence idea>"` to pre-fill `docs/BUSINESS_BRIEF.md` during spin-up.)*

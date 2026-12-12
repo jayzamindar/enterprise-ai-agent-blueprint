@@ -14,7 +14,8 @@
 - `CLAUDE.md` - Model-agnostic entrypoint pointer for Claude, Qwen, DeepSeek, and Cline agents.
 - `.cursorrules` - Model-agnostic governance ruleset for Cursor IDE agents.
 - `PROJECT_MAP.md` - Compact repository symbol and component index for targeted agent reads.
-- `modular_prompt.md` - 6-section operator prompt registry (Refiner, Autopilot, `AUDIT ONLY`, `CR-GUARD`, Runtime, Red-Team).
+- `modular_prompt.md` - 7-section operator prompt registry (Refiner, Autopilot, `AUDIT ONLY`, `CR-GUARD`, Runtime, Red-Team, `Enhance Template:`).
+- `governance/modules/README.md` - Tier-2 modular governance extension hub (keeps core docs < 400 lines).
 - `BUILD_PROMPT.md` - Target-project Phase -1..12 replayable prompt ledger (scaffolded Day-0, appended every phase).
 - `QUICKSTART_INSTRUCTIONS.md` - 1-command onboarding runbook & Daily Operator Trigger Matrix.
 - `INTERVIEW.md` - Live screen-share interview playbook (90s hook, plain-English table, 3 role pivots, 8 Q&As).
@@ -40,7 +41,7 @@
 - `skills/<skill_name>/SKILL.md` - Portable capability manifests & typed contracts (path-traversal & symlink guarded).
 
 ## Governance Triggers & Parity
-- `Refine Prompt:` | `"What is the first step?"` | `AUDIT BRIEF` (`Phase -1.5`) | `Where did we leave off?` | `Execute Phase <N>` | `AUDIT ONLY` | `CR-GUARD` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `Recommended Model Tier:` | `UNGROUNDED_CITATION` | `RLIMIT_DATA` | `uv lock --check` | `python init_project.py --check-template`
+- `Refine Prompt:` | `"What is the first step?"` | `AUDIT BRIEF` (`Phase -1.5`) | `Where did we leave off?` | `Execute Phase <N>` | `AUDIT ONLY` | `CR-GUARD` | `Enhance Template:` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `Recommended Model Tier:` | `UNGROUNDED_CITATION` | `RLIMIT_DATA` | `uv lock --check` | `python init_project.py --check-template`
 
 ## Test Suite Layout (`tests/`)
 - `test_schemas.py` - Contract validation, ActionType enum allowlist tests.
