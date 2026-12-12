@@ -2,7 +2,7 @@
 # modular_prompt.md — Universal PromptOps, Refiner & Guided Autopilot Registry
 # ==============================================================================
 # Project: {{PROJECT_TITLE}} (`{{PROJECT_ID}}`)
-# Standard: Enterprise AI Agent Blueprint v1.6.8
+# Standard: Enterprise AI Agent Blueprint v1.6.9
 # Purpose: Centralized, version-controlled registry for (1) Human-to-Architect
 #          Prompt Refinement, (2) Step-by-Step Guided Autopilot Progression,
 #          (3) Read-Only Forensic Audits (`Forensics.md`), (4) Mid-Build Change

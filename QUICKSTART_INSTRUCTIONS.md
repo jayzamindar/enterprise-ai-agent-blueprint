@@ -1,4 +1,4 @@
-# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.6.8)
+# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.6.9)
 
 > **Purpose:** Your 1-page daily operator manual to spin up a new Tier-1 Enterprise AI project from GitHub into VS Code with `.venv`, refine plain-English ideas into architectural blueprints, run read-only forensic audits (`Forensics.md`), and safely add mid-build requirements (`CR-GUARD`).
 

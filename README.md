@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Pydantic-v2.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Dual--Transport-blueviolet?style=for-the-badge" alt="MCP Dual-Transport" />
   <img src="https://img.shields.io/badge/Security-Cryptographic%20HMAC-success?style=for-the-badge" alt="Cryptographic HMAC" />
-  <img src="https://img.shields.io/badge/Governance-v1.6.8%20Enterprise-blue?style=for-the-badge" alt="v1.6.8 Enterprise Standard" />
+  <img src="https://img.shields.io/badge/Governance-v1.6.9%20Enterprise-blue?style=for-the-badge" alt="v1.6.9 Enterprise Standard" />
   <img src="https://img.shields.io/badge/Coverage-≥90%25-brightgreen?style=for-the-badge" alt="Coverage ≥90%" />
 </p>
 
@@ -23,6 +23,9 @@
 > **Status:** Turnkey Standalone Template Repository with `{{...}}` Universal Parameter Tokens.  
 > **Runtime:** Python 3.13+ Standard Library (Zero External Dependencies for Bootstrapping).  
 > **Forensic Memory:** 96 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`047` & `EBP-LH-001`–`049`).
+
+> **v1.6.9 Packaging Security Guardrails & 1-Click Automated Rollback Highlights (Closes #3):**
+> Adds the **4 Packaging & Deployment Security Guardrails** (`GEMINI.md` Sec 8 & `Enterprise_Blueprint.md` Phases 7.2, 8.1, 8.4): CIS non-root `10001:10001` / `read_only` / `cap_drop: ["ALL"]` / `no-new-privileges` / `{{MAX_MEMORY_MB}}MB` ceilings, mandatory live `/v1/health` HTTP 200 smoke probe before pushing any container tag, zero hardcoded secrets + immutable `v*` tag / `sha256:` digest pinning, and `pytest` manifest + workflow validation (`tests/test_deploy_manifests.py`). Upgrades Phase 8.1 & 10.1 with **1-Click Automated Rollback** via `.github/workflows/release-container.yml` (`action`: `deploy` vs. `rollback`, `rollback_tag`) and `<project>-deploy.sh --rollback --tag <v*>`.
 
 > **v1.6.8 Automated Multi-Cloud Container Release Highlights (Closes #2):**
 > Adds `.github/workflows/release-container.yml` generation to `Enterprise_Blueprint.md` Phase 8.1—triggered on `v*` tags and `workflow_dispatch` with a `target_cloud` selector (`ghcr-universal`, `aws-ecr`, `azure-acr`, `gcp-artifact-registry`), executing a live `/v1/health` container smoke probe, publishing to GHCR, and generating automated tag release notes.
@@ -56,7 +59,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 - **Ideal Regulated & High-Stakes Domains:** Built specifically for domains where hallucinated actions, math errors, or PII leaks are unacceptable—including **Insurance** (claims adjudication, underwriting triage, SIU fraud escalation), **Medical & Healthcare** (clinical intake, prior-authorization validation, HIPAA PII masking), **Pharmacy** (formulary checks, drug-interaction escalation, controlled-substance guardrails), **Banking & FinTech** (transaction compliance, credit/limit policy gates, tamper-evident audit trails), and **Cloud SecOps / FinOps**.
 - **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.6.8` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
 
-### Complete Template Capabilities & Enterprise Features (1–22)
+### Complete Template Capabilities & Enterprise Features (1–23)
 
 1. **1-Command Project Setup ([bootstrap.ps1](bootstrap.ps1) / [bootstrap.sh](bootstrap.sh) / [init_project.py](init_project.py)):** Spin up a brand-new repository or retrofit an existing codebase in seconds with one command—automatically setting up the Python environment, security hooks, and project docs (`--deploy-target`, `--orchestrator`, `--brief-file`, `--primary-model`, `--port`, `{{...}}` substitution, `.venv` provisioning).
 2. **Plain-English Idea Refinement ([modular_prompt.md](modular_prompt.md) & [INTERVIEW.md](INTERVIEW.md)):** Turn a rough 2-sentence business idea into a clear, engineer-ready specification before any code is written (`Refine Prompt: <idea>` generating `docs/BUSINESS_BRIEF.md`, protected by the Phase -1 Blank-Brief Guardrail).
@@ -80,6 +83,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 20. **Supply-Chain Lock Gate & POSIX Isolated Worker Memory Ceilings (`uv lock --check` + `RLIMIT_DATA` + RSS):** Pre-declare `"pyyaml>=6.0.2"` and `"types-PyYAML>=6.0.12"` in `pyproject.toml` `dev` extras with mandatory `uv lock --check` before `uv run --no-sync` in CI, and enforce `resource.RLIMIT_DATA` (clamped via `getrlimit`) + physical RSS checks (`psutil` / `/proc/self/statm`) instead of `RLIMIT_AS` for POSIX child-process workers so 64-bit `mmap` allocations never trigger false `MemoryError` hangs.
 21. **Plain-English Template Enhancement Gate, GitHub Issues Backlog & Tier-2 Modular Routing (`Enhance Template:`):** Log future template ideas directly via `gh issue create`, evolve the master template through a gated 4-stage `Enhance Template:` workflow ([modular_prompt.md](modular_prompt.md) Section 7), route overflow rules into Tier-2 modules ([governance/modules/README.md](governance/modules/README.md)) to keep core constitutions under 400 lines, and automatically enforce `(1–N)` Capabilities list parity via `python init_project.py --check-template`.
 22. **Automated Multi-Cloud Container Release & Tag Pipeline (`.github/workflows/release-container.yml`):** Ship tagged releases (`v*`) or manual `workflow_dispatch` builds with a `target_cloud` selector (`ghcr-universal`, `aws-ecr`, `azure-acr`, `gcp-artifact-registry`), executing a live `/v1/health` container smoke probe before publishing to GHCR and generating automated tag release notes.
+23. **Packaging Security Guardrails & 1-Click Automated Rollback (`v1.6.9`):** Enforce the **4 Packaging & Deployment Security Guardrails** (CIS `10001:10001` non-root + `read_only` + `cap_drop: ["ALL"]` + `no-new-privileges` + `{{MAX_MEMORY_MB}}MB` ceiling, mandatory live `/v1/health` HTTP 200 smoke probe before push, zero hardcoded secrets + immutable `v*`/`sha256:` pinning, and `tests/test_deploy_manifests.py` `pytest` validation) alongside **1-Click Automated Rollback** via `.github/workflows/release-container.yml` (`action=rollback`, `rollback_tag`) and `deploy/<project>-deploy.sh --rollback --tag <v*>` without rebuilding broken code.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────────────┐

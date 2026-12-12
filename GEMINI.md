@@ -305,6 +305,7 @@ When resolving requirements, architectural decisions, or ambiguity, adhere to th
   3. Scoped secret-scan exclusions (excluding `.github/workflows/ci.yml` itself and honoring `# pragma: allowlist secret` on synthetic test fixtures in `tests/` and `docs/`).
   4. Pinned lockfile hash verification (`uv.lock` or `requirements.lock`).
   5. Mandatory live green GitHub Actions verification (`git push origin main && gh run list --limit 1` or `gh run watch`) confirming `completed / success` before marking CI/CD tasks `[x]`.
+  6. **4 Packaging & Deployment Security Guardrails (`v1.6.9`):** (a) enforce CIS non-root `10001:10001`, `read_only: true`, `cap_drop: ["ALL"]`, `no-new-privileges:true`, and `{{MAX_MEMORY_MB}}MB` ceiling across `Dockerfile` and cloud manifests; (b) pass a mandatory live `/v1/health` HTTP 200 smoke probe **before** pushing any container tag; (c) enforce zero hardcoded secrets and immutable `v*` tag / `sha256:` digest pinning; and (d) validate manifests and release/rollback workflows via `pytest` in `tests/test_deploy_manifests.py`.
 - **Session Context Circuit Breaker & Fresh-Session Handoff Protocol:**
   - An AI agent session MUST NOT build more than **1–2 cohesive phases** (or exceed ~60% context window / 8–10 tool-heavy turns) in a single continuous chat session to avoid context rot, cognitive degradation, and hallucination loops.
   - Upon completing a phase batch (or detecting repeated lint/test retries or context bloat), the agent MUST:
