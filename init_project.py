@@ -1330,6 +1330,20 @@ def run_template_drift_check(repo_root: Path) -> bool:
         if missing_triggers:
             errors.append(f"Missing v1.6.5 governance triggers in {rel_path}: {missing_triggers}")
 
+    # 8. README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams
+    readme_tpl_path = repo_root / "README_TEMPLATE.md"
+    if readme_tpl_path.exists():
+        readme_tpl_text = readme_tpl_path.read_text(encoding="utf-8")
+        required_sections = [f"## {i}." for i in range(7)] + ["90-Second Interview Screen-Share Script"]
+        missing_sections = [s for s in required_sections if s not in readme_tpl_text]
+        if missing_sections:
+            errors.append(f"README_TEMPLATE.md missing required sections/markers: {missing_sections}")
+        mermaid_count = readme_tpl_text.count("```mermaid")
+        if mermaid_count < 5:
+            errors.append(f"README_TEMPLATE.md has {mermaid_count} ```mermaid blocks (expected >= 5)")
+    else:
+        errors.append("Missing README_TEMPLATE.md")
+
     if errors:
         for err in errors:
             print(f"  [FAIL] {err}")
@@ -1342,6 +1356,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print("  [PASS] Loophole registry count: 96/96 (47 GEM-LH + 49 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
+    print("  [PASS] README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams")
     print("  [PASS] Relative Markdown link check: missing=[]")
     print("=================================================================\n")
     return True

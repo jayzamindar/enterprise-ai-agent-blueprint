@@ -20,6 +20,23 @@
 - **Platform & Reliability Engineers:** Run `{{PROJECT_TITLE}}` inside a strict `{{MAX_MEMORY_MB}}MB` memory footprint with automatic 3-tier AI fallback, non-blocking concurrent reads, and OpenTelemetry tracing.
 - **Security & Compliance Reviewers:** Inspect a tamper-evident, append-only audit ledger where every approved or quarantined decision is cryptographically signed (`<=300s` expiry) and traced end-to-end.
 
+### Real-World Example: How It Works in 30 Seconds
+<!-- Domain Adaptation Note: Replace the 5 numbered steps below with a concrete, jargon-free 30-second story showing how a real user or operator interacts with this domain system from request to verified outcome. -->
+1. **The Request:** An operator (or partner agent via `[A2A]`) submits a plain-English or structured request to evaluate a target resource.
+2. **Context Lookup (`[RAG]`):** The system searches approved local policy docs and past decisions so answers are grounded in real facts—never guesswork.
+3. **AI Proposal (`[MCP]`):** The AI model proposes a structured action plan using strict JSON schemas, falling back automatically to offline rules if the cloud AI is down.
+4. **Safety & Tamper Check:** Deterministic Python guardrails verify the action is on the allowlist, check risk thresholds (pausing for human sign-off if high risk), and seal the plan with a cryptographic signature.
+5. **Verified Result:** The sealed decision and audit receipt are saved to the local ledger and returned to the operator with exact rollback instructions.
+
+### How RAG, MCP, and A2A Work Together
+<!-- Domain Adaptation Note: Include ONLY the capabilities actually implemented in src/{{PACKAGE_NAME}}/. Remove or mark N/A any row not used by the target project. -->
+
+| Capability | Plain-English Meaning | How It Helps Here |
+| :--- | :--- | :--- |
+| **RAG** *(Retrieval-Augmented Generation)* | Look up approved company facts before answering | Grounds every AI proposal in verified local documents (`chunk_id` + character offsets) instead of guessing |
+| **MCP** *(Model Context Protocol)* | A universal USB-C plug for AI tools | Lets any AI client or CLI call this service safely over `stdio` or authenticated HTTP/SSE (`{{MCP_URI_PREFIX}}://`) |
+| **A2A** *(Agent-to-Agent)* | Agents handing off work to other agents | Allows external partner agents to discover capabilities (`/.well-known/agent.json`) and delegate tasks with loop & SSRF protection |
+
 ### Concrete Input → Signed Output Example
 <!-- Domain Adaptation Note: Replace the sample input/output values below with a realistic domain-specific request and signed/quarantined response matching your ActionType Enum. -->
 
@@ -59,8 +76,8 @@
 
 ```mermaid
 flowchart LR
-    C["0. Client / MCP Host<br/>(CLI / stdio / SSE)"] -->|"1. Authenticated Request<br/>(<=10MB, HMAC / API Key)"| GW["2. FastAPI / MCP Gateway<br/>(Timing-Safe Auth & Body Cap)"]
-    GW -->|"3. Sanitized Input<br/>(&lt;untrusted_telemetry_data&gt;)"| R["4. Primary LLM Reasoner<br/>(Gemini + responseSchema)"]
+    C["0. Client / Partner Agent<br/>(CLI / [MCP] stdio-SSE / [A2A])"] -->|"1. Authenticated Request<br/>(<=10MB, HMAC / API Key)"| GW["2. FastAPI / [MCP] Gateway<br/>(Timing-Safe Auth & Body Cap)"]
+    GW -->|"3. Sanitized Input + [RAG] Context<br/>(&lt;untrusted_telemetry_data&gt;)"| R["4. Primary LLM Reasoner<br/>(Gemini + responseSchema)"]
     R -.->|"4a. Cascade on Error/OOM"| FB["4b. Secondary / Tertiary<br/>(OpenRouter -> Heuristics)"]
     R -->|"5. Proposed Action Plan"| GE["6. GuardrailEngine<br/>(ActionType Enum & Overwrite)"]
     FB -->|"5. Fallback Plan"| GE
@@ -86,9 +103,9 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    S0["0. Receive Payload via CLI / stdio / SSE"] --> S1{"1. Body <= 10MB &<br/>API Key Valid?"}
+    S0["0. Receive Payload via CLI / [MCP] / [A2A]"] --> S1{"1. Body <= 10MB &<br/>API Key Valid?"}
     S1 -->|"No"| R1["1a. Reject Fail-Closed (HTTP 401 / 413)"]
-    S1 -->|"Yes"| S2["2. Normalize NFKC & Check Idempotency Key"]
+    S1 -->|"Yes"| S2["2. Normalize NFKC, [RAG] Lookup & Idempotency"]
     S2 --> S3["3. Invoke Primary Reasoner (or Cascade to Tertiary)"]
     S3 --> S4{"4. Action in Allowlist &<br/>Risk &lt; 3 or Mitigated?"}
     S4 -->|"No"| Q1["4a. Quarantine Plan (quarantined=True)"]
@@ -98,7 +115,7 @@ flowchart TD
     S6 --> S7["7. Emit OpenTelemetry Span & Return Signed Response"]
 ```
 
-**Screen-Share Guide (4-Step Walkthrough):**
+**90-Second Interview Screen-Share Script (4 Clicks):**
 - **Step 0–1 (Perimeter Defense):** Point to the 10MB streaming byte counter and `hmac.compare_digest()` auth gate that block DoS and timing attacks before any JSON parsing occurs.
 - **Step 2–3 (Resilient Reasoning):** Highlight `<untrusted_telemetry_data>` prompt isolation, OpenAPI 3.0 `responseSchema` sanitization, and the 3-tier Gemini → OpenRouter → Deterministic Heuristics cascade.
 - **Step 4–5 (Zero-Hallucination Guardrails):** Emphasize that LLM-generated commands are never executed directly; `GuardrailEngine` enforces the `ActionType` Enum and deterministically overwrites execution payloads.
@@ -124,15 +141,15 @@ stateDiagram-v2
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Client as 0. Client / MCP Host
-    participant Gateway as 1. FastAPI / MCP Gateway
-    participant Reasoner as 2. Multi-Tier Reasoner
+    participant Client as 0. Client / [MCP] / [A2A]
+    participant Gateway as 1. FastAPI / [MCP] Gateway
+    participant Reasoner as 2. Multi-Tier Reasoner + [RAG]
     participant Guardrail as 3. GuardrailEngine
     participant Ledger as 4. SQLite WAL Ledger
 
     Client->>Gateway: 0. Submit request (<=10MB, API Key)
     Gateway->>Gateway: 1. Verify HMAC/API Key & NFKC normalize
-    Gateway->>Reasoner: 2. Evaluate wrapped telemetry
+    Gateway->>Reasoner: 2. Evaluate wrapped telemetry + [RAG] context
     Reasoner-->>Gateway: 3. Return structured proposal (or cascade to Tertiary)
     Gateway->>Guardrail: 4. Validate ActionType Enum & risk score
     Guardrail->>Guardrail: 5. Overwrite payload & sign canonical JSON (HMAC-SHA256)
@@ -146,7 +163,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    N0["0. Ingress & Perimeter Gate<br/>(Auth, 10MB Cap, NFKC, Idempotency)"] --> N1["1. Multi-Tier Reasoner & Context Graph<br/>(Gemini -> OpenRouter -> Heuristics)"]
+    N0["0. Ingress & Perimeter Gate<br/>([MCP] / [A2A] Auth, 10MB Cap, NFKC)"] --> N1["1. Multi-Tier Reasoner & [RAG] Context<br/>(Gemini -> OpenRouter -> Heuristics)"]
     N1 --> N2{"2. GuardrailEngine Risk &<br/>ActionType Enum Classifier"}
     N2 -->|"Tier 1: Risk 1 (Low / Read-Only)"| T1["3. Tier 1: Auto-Approved Execution<br/>(Deterministic Overwrite + HMAC Seal)"]
     N2 -->|"Tier 2: Risk 2 (Bounded / Reversible)"| T2["4. Tier 2: Automated Policy & Math Gate<br/>(Safety Floors + Deterministic Rollback)"]
@@ -303,6 +320,7 @@ flowchart TD
 
 ---
 
+<!-- STRICT STRUCTURE LOCK: Never delete or merge Section 5 (.env API Key Configuration Table) or Section 6 (Verification & Quality Gates) when customizing README.md. -->
 ## 5. Quickstart & Multi-Cloud Installation
 
 > **Where to Configure Your API Keys (`.env`):**
@@ -336,6 +354,7 @@ For production containerization (CIS non-root `python:3.13-slim` + `HEALTHCHECK`
 
 ---
 
+<!-- STRICT STRUCTURE LOCK: Never delete or merge Section 5 (.env API Key Configuration Table) or Section 6 (Verification & Quality Gates) when customizing README.md. -->
 ## 6. Verification & Quality Gates
 
 Run the consolidated local verification gate before every commit or phase sign-off:
