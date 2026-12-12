@@ -45,17 +45,22 @@ if ((Test-Path ".env.example") -and (-not (Test-Path ".env"))) {
 if (-not (Test-Path ".venv")) {
     Write-Host "[+] Creating Python virtual environment (.venv)..." -ForegroundColor Green
     python -m venv .venv
+    if ($LASTEXITCODE -ne 0) { throw "python -m venv .venv failed with exit code $LASTEXITCODE" }
 }
 
 $venvPython = ".\.venv\Scripts\python.exe"
-if (Test-Path $venvPython) {
-    Write-Host "[+] Upgrading pip and installing baseline quality/dev tools..." -ForegroundColor Green
-    & $venvPython -m pip install --upgrade pip --quiet
-    if (Test-Path "pyproject.toml") {
-        & $venvPython -m pip install -e ".[dev]" --quiet
-    } else {
-        & $venvPython -m pip install ruff mypy pytest pytest-asyncio pytest-cov pytest-timeout pre-commit --quiet
-    }
+if (-not (Test-Path $venvPython)) {
+    throw "Virtual environment Python not found at $venvPython"
+}
+Write-Host "[+] Upgrading pip and installing baseline quality/dev tools..." -ForegroundColor Green
+& $venvPython -m pip install --upgrade pip --quiet
+if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed with exit code $LASTEXITCODE" }
+if (Test-Path "pyproject.toml") {
+    & $venvPython -m pip install -e ".[dev]" --quiet
+    if ($LASTEXITCODE -ne 0) { throw "pip install -e .[dev] failed with exit code $LASTEXITCODE" }
+} else {
+    & $venvPython -m pip install ruff mypy pytest pytest-asyncio pytest-cov pytest-timeout pre-commit --quiet
+    if ($LASTEXITCODE -ne 0) { throw "pip install baseline dev tools failed with exit code $LASTEXITCODE" }
 }
 
 $preCommitExe = ".\.venv\Scripts\pre-commit.exe"
@@ -127,6 +132,7 @@ if (-not $Retrofit) {
     }
     if ((Test-Path ".git") -and (Get-Command git -ErrorAction SilentlyContinue)) {
         git add -A
+        if ($LASTEXITCODE -ne 0) { throw "git add -A failed with exit code $LASTEXITCODE" }
     }
     Write-Host "[+] Cleaned up template bootstrap files. Workspace is ready for Phase -1!" -ForegroundColor Green
 }

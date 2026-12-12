@@ -224,8 +224,8 @@ flowchart TD
 | **Multi-Step Trajectory Drift & Cross-Session Context Bloat** | Deterministic `ScriptedAnswerLLM` trajectory assertions, parallel eval grids, and bounded, PII-scrubbed `MemoryService` recall | `src/{{PACKAGE_NAME}}/reasoner/` & `evals/` |
 | **Ungrounded RAG Hallucination / Fabricated Citation** | Hybrid Retrieval (`SQLite FTS5` + vector similarity RRF, `k=60`) requiring exact `chunk_id` + `(start_offset, end_offset)` verification (`UNGROUNDED_CITATION` fail-closed quarantine) | `src/{{PACKAGE_NAME}}/ledger/` & `src/{{PACKAGE_NAME}}/guardrails/` |
 | **Lost / Replayed Paused HITL Approvals** | Stateful SQLite WAL `hitl_checkpoints` (`checkpoint_id`, `plan_id`, `requester_id`, `reviewer_id`, `approval_token_hash`, `checkpoint_signature`, `<=300s` TTL) resumed atomically via `BEGIN IMMEDIATE` CAS on `POST /v1/plans/{plan_id}/resume` | `src/{{PACKAGE_NAME}}/ledger/` & `src/{{PACKAGE_NAME}}/mcp/` |
-| **Stale / Cross-Tenant Semantic Cache Hits** | SQLite WAL `semantic_cache` partitioned by `(tenant_id, embedding_model_id, policy_version_hash)` with `SEMANTIC_CACHE_MAX_ENTRIES=1000` (`SEMANTIC_CACHE_GLOBAL_MAX_ENTRIES=5000`), vector guards, and strict `Risk >= 3` bypass | `src/{{PACKAGE_NAME}}/ledger/` & `src/{{PACKAGE_NAME}}/guardrails/` |
-| **Cross-Tenant Cache Bleed & Stale Mutation Caching** | Tenant-scoped SQLite WAL semantic cache (`WHERE tenant_id = ?`, NFKC SHA-256 + cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`) strictly bypassed for `Risk >= 3` mutations | `src/{{PACKAGE_NAME}}/ledger/` & `src/{{PACKAGE_NAME}}/reasoner/` |
+| **Stale / Cross-Tenant Semantic Cache Hits** | SQLite WAL `semantic_cache` partitioned by `(tenant_id, embedding_model_id, policy_version_hash)` with NFKC SHA-256 + cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`, `SEMANTIC_CACHE_MAX_ENTRIES=1000` (`SEMANTIC_CACHE_GLOBAL_MAX_ENTRIES=5000`), vector guards, and strict `Risk >= 3` bypass | `src/{{PACKAGE_NAME}}/ledger/`, `reasoner/` & `guardrails/` |
+| **Unverified Container / Rollback Supply Chain** | 4 Packaging Security Guardrails (CIS `10001:10001`, `read_only`, `cap_drop: ["ALL"]`, `no-new-privileges`), `.github/workflows/release-container.yml` (40-char SHA-pinned actions, `permissions:`, `/v1/health` live probe, `rollback_tag` semver + `sha256:` digest verification), and `tests/test_deploy_manifests.py` | `deploy/`, `.github/workflows/` & `tests/` |
 
 ---
 
@@ -282,11 +282,11 @@ flowchart TD
 │   └── modules/                   # Versioned, path-traversal-guarded prompt modules
 ├── skills/                        # Portable capability manifests (SKILL.md)
 ├── docs/                          # URD, PRD, TRD, Architecture, Deployment & Testing guides
-├── deploy/                        # Containerfile / Dockerfile & cloud deployment manifests
+├── deploy/                        # CIS non-root Dockerfile, cloud manifests & {{PROJECT_ID}}-deploy.sh (--rollback)
+├── .github/workflows/             # ci.yml & release-container.yml (40-char SHA-pinned, rollback_tag)
 ├── GEMINI.md                      # Master engineering & security handbook
 ├── Enterprise_Blueprint.md        # Phase-by-phase production build blueprint
 ├── CHEATSHEET.md                  # Executive study guide & architect Q&A
-├── CHEATSHEET_TEMPLATE.md         # Parameterized executive & interview study guide template
 ├── PROJECT_MAP.md                 # Compact module-to-symbol repository index
 ├── modular_prompt.md              # Centralized prompt registry
 ├── BUILD_PROMPT.md                # Replayable Phase -1 to Phase 12 build prompt chain
@@ -309,14 +309,14 @@ flowchart TD
 #### Governance, Study Guides, Evals & Audit Logs
 - [Master Engineering Handbook (`GEMINI.md`)](GEMINI.md) — Non-negotiable security invariants and engineering standards.
 - [Master Production Blueprint (`Enterprise_Blueprint.md`)](Enterprise_Blueprint.md) — Phase-by-phase build checklist and Definition of Done.
-- [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 12 Principal AI Architect Q&As (generated from [`CHEATSHEET_TEMPLATE.md`](CHEATSHEET_TEMPLATE.md)).
+- [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 15 Principal AI Architect Q&As.
 - [Compact Repository Index (`PROJECT_MAP.md`)](PROJECT_MAP.md) — Module-to-symbol map for targeted context reads.
 - [Prompt Registry (`modular_prompt.md`)](modular_prompt.md) — Centralized versioned prompt catalog.
 - [Build Prompt Chain (`BUILD_PROMPT.md`)](BUILD_PROMPT.md) — Replayable Phase -1 to Phase 12 build prompt chain.
 - [Golden Evaluation Dataset (`evals/golden_cases.json`)](evals/golden_cases.json) — Deterministic regression and guardrail verification cases.
 - [Debug & Loophole Registry (`Blueprint_Debug_Log.md`)](Blueprint_Debug_Log.md) — Historical incident resolutions and edge-case traps.
 - [Audit Remediation Log (`AUDIT_REMEDIATION_LOG.md`)](AUDIT_REMEDIATION_LOG.md) — Phase completion and security remediation trail.
-- [Forensics Audit Report (`Forensics.md`)](Forensics.md) — On-demand read-only security and compliance forensics report.
+- `Forensics.md` — On-demand read-only security and compliance forensics report (generated only during `AUDIT ONLY` runs).
 
 ---
 

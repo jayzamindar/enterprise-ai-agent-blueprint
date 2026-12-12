@@ -1,4 +1,4 @@
-# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.6.9)
+# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.7.0)
 
 > **Purpose:** Your 1-page daily operator manual to spin up a new Tier-1 Enterprise AI project from GitHub into VS Code with `.venv`, refine plain-English ideas into architectural blueprints, run read-only forensic audits (`Forensics.md`), and safely add mid-build requirements (`CR-GUARD`).
 
@@ -108,7 +108,7 @@ Change Request: <Describe the new feature, schema field, rule, or endpoint>
 
 ### Brownfield Retrofit Mode (`--retrofit`)
 
-To apply the v1.6.5 governance suite (including `UNGROUNDED_CITATION` RRF grounding, `POST /v1/plans/{plan_id}/resume` HITL checkpointing, and tenant-scoped semantic cache) to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
+To apply the v1.7.0 governance suite (including `UNGROUNDED_CITATION` RRF grounding, `POST /v1/plans/{plan_id}/resume` HITL checkpointing, tenant-scoped semantic cache, and 4 Packaging Security Guardrails + 1-click rollback) to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
 
 - **Windows PowerShell:**
   ```powershell

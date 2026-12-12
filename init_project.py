@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import json
 import keyword
 import os
 from pathlib import Path
@@ -25,7 +26,7 @@ import subprocess
 import sys
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.6.9"
+TEMPLATE_VERSION: Final[str] = "v1.7.0"
 
 # Canonical validation patterns
 PROJECT_ID_PATTERN: Final[str] = r"^[a-z][a-z0-9-]*[a-z0-9]$"
@@ -495,7 +496,6 @@ def clone_governance_files(
         "bootstrap.ps1",
         "bootstrap.sh",
         "evals/golden_cases.json",
-        "governance/modules/README.md",
     ]
     for opt_file in optional_files:
         if (source_root / opt_file).exists():
@@ -531,19 +531,20 @@ def clone_governance_files(
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
 
-    skills_src = source_root / "skills"
-    if skills_src.exists() and skills_src.is_dir():
-        for skill_item in sorted(skills_src.rglob("*")):
-            if skill_item.is_file():
-                rel_skill = skill_item.relative_to(source_root)
-                skill_dst = target_dir / rel_skill
-                if retrofit and skill_dst.exists():
-                    actions.append(f"Preserved existing {rel_skill} for non-destructive retrofit")
-                    continue
-                actions.append(f"Copy: {rel_skill} -> {skill_dst}")
-                if not dry_run:
-                    skill_dst.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(skill_item, skill_dst)
+    for mod_dir_name in ("skills", "governance/modules"):
+        mod_src = source_root / mod_dir_name
+        if mod_src.exists() and mod_src.is_dir():
+            for mod_item in sorted(mod_src.rglob("*")):
+                if mod_item.is_file():
+                    rel_mod = mod_item.relative_to(source_root)
+                    mod_dst = target_dir / rel_mod
+                    if retrofit and mod_dst.exists():
+                        actions.append(f"Preserved existing {rel_mod} for non-destructive retrofit")
+                        continue
+                    actions.append(f"Copy: {rel_mod} -> {mod_dst}")
+                    if not dry_run:
+                        mod_dst.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(mod_item, mod_dst)
 
     return actions
 
@@ -1193,24 +1194,28 @@ def run_template_drift_check(repo_root: Path) -> bool:
         gemini_lines = len(gemini_doc.read_text(encoding="utf-8").splitlines())
         if gemini_lines >= 420:
             errors.append(f"GEMINI.md has {gemini_lines} lines (must be < 420)")
+        elif gemini_lines >= 380:
+            print(f"  [WARN] GEMINI.md has {gemini_lines} lines (soft ceiling is 380; route new rules to governance/modules/)")
 
     ebp_doc = repo_root / "Enterprise_Blueprint.md"
     if ebp_doc.exists():
         ebp_lines = len(ebp_doc.read_text(encoding="utf-8").splitlines())
         if ebp_lines >= 480:
             errors.append(f"Enterprise_Blueprint.md has {ebp_lines} lines (must be < 480)")
+        elif ebp_lines >= 440:
+            print(f"  [WARN] Enterprise_Blueprint.md has {ebp_lines} lines (soft ceiling is 440; route new rules to governance/modules/)")
 
-    # 4. Loophole registry count (47 GEM-LH + 49 EBP-LH = 96)
+    # 4. Loophole registry count (48 GEM-LH + 50 EBP-LH = 98)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 47 or len(ebp_ids) != 49 or total_lh != 96:
+        if len(gem_ids) != 48 or len(ebp_ids) != 50 or total_lh != 98:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 47), EBP-LH={len(ebp_ids)} (expected 49), total={total_lh} (expected 96)"
+                f"GEM-LH={len(gem_ids)} (expected 48), EBP-LH={len(ebp_ids)} (expected 50), total={total_lh} (expected 98)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1267,6 +1272,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "skills/",
             "UNGROUNDED_CITATION",
             "/resume",
+            "release-container.yml",
+            "test_deploy_manifests.py",
         ],
         ".cursorrules": [
             "What is the first step?",
@@ -1279,6 +1286,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "skills/",
             "UNGROUNDED_CITATION",
             "/resume",
+            "release-container.yml",
+            "test_deploy_manifests.py",
         ],
         "modular_prompt.md": [
             "What is the first step?",
@@ -1291,6 +1300,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "skills/",
             "UNGROUNDED_CITATION",
             "/resume",
+            "release-container.yml",
+            "test_deploy_manifests.py",
+            "rollback_tag",
         ],
         "PROJECT_MAP.md": [
             "What is the first step?",
@@ -1303,6 +1315,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "skills/",
             "UNGROUNDED_CITATION",
             "/resume",
+            "release-container.yml",
+            "test_deploy_manifests.py",
+            "rollback_tag",
         ],
         "README_TEMPLATE.md": [
             "MemoryService",
@@ -1313,6 +1328,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "BUILD_PROMPT.md",
             "UNGROUNDED_CITATION",
             "/resume",
+            "release-container.yml",
+            "test_deploy_manifests.py",
+            "rollback_tag",
         ],
         "CHEATSHEET_TEMPLATE.md": [
             "MemoryService",
@@ -1323,6 +1341,15 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "BUILD_PROMPT.md",
             "UNGROUNDED_CITATION",
             "/resume",
+            "release-container.yml",
+            "test_deploy_manifests.py",
+            "rollback_tag",
+            "98 historical loophole defenses",
+            "15 Principal AI Architect",
+        ],
+        "INTERVIEW.md": [
+            TEMPLATE_VERSION,
+            "98 Historical Loophole Defenses",
         ],
     }
     for rel_path, triggers in required_triggers.items():
@@ -1333,7 +1360,24 @@ def run_template_drift_check(repo_root: Path) -> bool:
         text = p.read_text(encoding="utf-8")
         missing_triggers = [t for t in triggers if t not in text]
         if missing_triggers:
-            errors.append(f"Missing v1.6.5 governance triggers in {rel_path}: {missing_triggers}")
+            errors.append(f"Missing {TEMPLATE_VERSION} governance triggers in {rel_path}: {missing_triggers}")
+
+    # 7b. Golden evals JSON schema & count check
+    evals_path = repo_root / "evals" / "golden_cases.json"
+    if evals_path.exists():
+        try:
+            evals_data = json.loads(evals_path.read_text(encoding="utf-8"))
+            cases = evals_data.get("cases", [])
+            if len(cases) < 16:
+                errors.append(f"evals/golden_cases.json has {len(cases)} cases (expected >= 16)")
+            if evals_data.get("version") != TEMPLATE_VERSION.lstrip("v"):
+                errors.append(
+                    f"evals/golden_cases.json version={evals_data.get('version')} (expected {TEMPLATE_VERSION.lstrip('v')})"
+                )
+        except Exception as exc:
+            errors.append(f"Invalid evals/golden_cases.json: {exc}")
+    else:
+        errors.append("Missing evals/golden_cases.json")
 
     # 8. README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams
     readme_tpl_path = repo_root / "README_TEMPLATE.md"
@@ -1375,7 +1419,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
-    print("  [PASS] Loophole registry count: 96/96 (47 GEM-LH + 49 EBP-LH)")
+    print("  [PASS] Loophole registry count: 98/98 (48 GEM-LH + 50 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams")
@@ -1539,7 +1583,12 @@ def main() -> None:
     print(f"  Execution Mode:          {'[DRY-RUN PREVIEW]' if config.dry_run else '[LIVE APPLICATION]'}")
     print("-----------------------------------------------------------------\n")
 
-    # Safety check for in-place modification
+    # Safety check for in-place or ancestor directory overwrite
+    if config.target_dir != repo_root and repo_root.is_relative_to(config.target_dir):
+        print("[!] ERROR: Target directory is an ancestor of the master template repository root.")
+        print("    Choose a separate destination directory to avoid overwriting parent files.")
+        sys.exit(1)
+
     if config.target_dir == repo_root and not config.dry_run and not config.force:
         print("[!] ERROR: Target directory is the master template repository root.")
         print("    To modify the repository in-place, pass the --force flag.")

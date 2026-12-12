@@ -89,17 +89,24 @@ if [[ ! -d ".venv" ]]; then
   python3 -m venv .venv
 fi
 
-echo "[+] Upgrading pip and installing baseline quality/dev tools..."
-.venv/bin/python -m pip install --upgrade pip --quiet
-if [[ -f "pyproject.toml" ]]; then
-  .venv/bin/python -m pip install -e ".[dev]" --quiet
-else
-  .venv/bin/python -m pip install ruff mypy pytest pytest-asyncio pytest-cov pytest-timeout pre-commit --quiet
+VENV_PY=".venv/bin/python"
+PRE_COMMIT_BIN=".venv/bin/pre-commit"
+if [[ -x ".venv/Scripts/python.exe" ]]; then
+  VENV_PY=".venv/Scripts/python.exe"
+  PRE_COMMIT_BIN=".venv/Scripts/pre-commit.exe"
 fi
 
-if [[ -d ".git" && -f ".pre-commit-config.yaml" && -x ".venv/bin/pre-commit" ]]; then
+echo "[+] Upgrading pip and installing baseline quality/dev tools..."
+"${VENV_PY}" -m pip install --upgrade pip --quiet
+if [[ -f "pyproject.toml" ]]; then
+  "${VENV_PY}" -m pip install -e ".[dev]" --quiet
+else
+  "${VENV_PY}" -m pip install ruff mypy pytest pytest-asyncio pytest-cov pytest-timeout pre-commit --quiet
+fi
+
+if [[ -d ".git" && -f ".pre-commit-config.yaml" && -x "${PRE_COMMIT_BIN}" ]]; then
   echo "[+] Installing local pre-commit hooks (.pre-commit-config.yaml)..."
-  if ! .venv/bin/pre-commit install; then
+  if ! "${PRE_COMMIT_BIN}" install; then
     echo "[!] WARNING: pre-commit install failed. Writing fallback .git/hooks/pre-commit script..." >&2
     mkdir -p .git/hooks
     cat <<'EOF' > .git/hooks/pre-commit

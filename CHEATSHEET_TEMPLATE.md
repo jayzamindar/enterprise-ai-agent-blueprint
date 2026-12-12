@@ -35,16 +35,16 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 | `cli.py` | Console entrypoint (`{{PROJECT_ID}}`) | Validates inputs fail-closed and exposes operational/serve commands |
 | `skills/` | Portable Agent Skills (`SKILL.md` manifests) | Path-traversal-guarded skill loading (`Path.resolve().is_relative_to()`), symlink rejection, `exec()`/`eval()` ban, & explicit `encoding="utf-8"` |
 | `evals/` | `golden_cases.json` & `ScriptedAnswerLLM` trajectory evals | Deterministic tool-call trajectory assertions, parallel eval grids + scorecard export, & 1–5 LLM-as-a-Judge |
-| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md` | Incremental per-phase prompt replay, 90 historical loophole defenses, & versioned `CR-000` stakeholder sign-off |
+| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md` | Incremental per-phase prompt replay, 98 historical loophole defenses, & versioned `CR-000` stakeholder sign-off |
 
-### 2a. v1.6.5 Retrieval, HITL Checkpoint & Semantic Cache Defenses
+### 2a. v1.6.5–v1.7.0 Retrieval, HITL, Semantic Cache & Packaging Defenses
 
 | Capability / Failure Mode | Deterministic Guardrail Defense | Enforcement Location |
 |---|---|---|
 | **Hybrid Retrieval (RRF) & Citation Grounding** | `SQLite FTS5` lexical + vector similarity (`k=60`) requiring exact `chunk_id` and `(start_offset, end_offset)`; fails closed (`UNGROUNDED_CITATION`) on unverified claims | `ledger/` & `guardrails/` |
 | **Stateful HITL Interrupt & Resume Checkpointing** | SQLite WAL `hitl_checkpoints` (`checkpoint_id`, `plan_id`, `reviewer_id`, `approval_token_hash`, `checkpoint_signature`, `<=300s` TTL, SoD `reviewer_id != requester_id`) for Tier 3+ (`Risk 3–4`) resumed atomically via `POST /v1/plans/{plan_id}/resume` | `ledger/` & `mcp/` |
-| **Tenant Semantic Cache & Vector Guards** | SQLite WAL `semantic_cache` partitioned by `(tenant_id, embedding_model_id, policy_version_hash)`, `SEMANTIC_CACHE_MAX_ENTRIES=1000` (`SEMANTIC_CACHE_GLOBAL_MAX_ENTRIES=5000`), finite/non-zero cosine `>= 0.96`, and `Risk >= 3` bypass | `ledger/` & `guardrails/` |
-| **Tenant-Scoped Semantic Cache** | SQLite WAL cache (`WHERE tenant_id = ?`, NFKC SHA-256 + cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`) checked before Gemini and strictly bypassed for `Risk >= 3` mutations | `ledger/` & `reasoner/` |
+| **Tenant-Scoped Semantic Cache & Vector Guards** | SQLite WAL `semantic_cache` partitioned by `(tenant_id, embedding_model_id, policy_version_hash)`, NFKC SHA-256 + finite/non-zero cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`, `SEMANTIC_CACHE_MAX_ENTRIES=1000` (`SEMANTIC_CACHE_GLOBAL_MAX_ENTRIES=5000`), and `Risk >= 3` bypass | `ledger/`, `reasoner/` & `guardrails/` |
+| **Packaging Security & 1-Click Rollback** | CIS `10001:10001`, `read_only`, `cap_drop: ["ALL"]`, `no-new-privileges`, `.github/workflows/release-container.yml` (40-char SHA-pinned actions, `permissions:`, `/v1/health` probe, `rollback_tag` semver + `sha256:` digest), & `tests/test_deploy_manifests.py` | `deploy/`, `.github/workflows/` & `tests/` |
 
 ---
 
@@ -65,7 +65,7 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 
 ---
 
-## 4. 12 Principal AI Architect & Security Interview Q&As
+## 4. 15 Principal AI Architect & Security Interview Q&As
 
 > *Phase 12.5 Note: Customize metrics and domain examples below with actual shipped test counts, coverage %, and domain `ActionType` verbs before final release.*
 
