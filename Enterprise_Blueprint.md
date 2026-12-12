@@ -187,6 +187,7 @@ Every phase in this blueprint must satisfy the following **Definition of Done (D
   - `deploy/aws-ecs-task-definition.json` (AWS ECS Fargate)
   - `deploy/azure-container-app.yaml` (Azure Container Apps)
   - `deploy/gcp-cloud-run.yaml` (Google Cloud Run)
+  - `.github/workflows/release-container.yml` (automated container release workflow triggered on `v*` tags and `workflow_dispatch` with a `target_cloud` selector for `ghcr-universal`, `aws-ecr`, `azure-acr`, and `gcp-artifact-registry`, running a live `/v1/health` container smoke probe, GHCR publish, and automated tag release notes)
   all enforcing UID `10001`, `readOnlyRootFilesystem: true`, `{{MAX_MEMORY_MB}}MB` memory limit, `/v1/health` probe, and secret-store references.
 - [ ] **8.2 Serverless Container Blueprint:** Author serverless container deployment configuration and Dockerfile for zero-server, pay-per-request execution.
 - [ ] **8.3 Ephemeral Ledger Architecture Guide:** Author architectural guide detailing ephemeral storage considerations across serverless container runtimes and detailing persistent volume synchronization for ledger durability.
