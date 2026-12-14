@@ -26,20 +26,27 @@ import subprocess
 import sys
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.7.1"
+TEMPLATE_VERSION: Final[str] = "v1.7.2"
 
 REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
     ".env*",
+    "**/.env*",
     "*.pem",
     "*.key",
+    "*.p12",
+    "*.pfx",
+    "*.jks",
+    ".secrets/",
+    "*service-account*.json",
     "data/",
     "*.db*",
+    "*.sqlite*",
     "audit_logs/",
     "Forensics.md",
 )
 
 CONTEXT_FIREWALL_FILES: Final[dict[str, str]] = {
-    ".dockerignore": """# Zero-Trust Docker Build Context Firewall (v1.7.1)
+    ".dockerignore": """# Zero-Trust Docker Build Context Firewall (v1.7.2)
 .git/
 .venv/
 __pycache__/
@@ -48,32 +55,53 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .env*
+**/.env*
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+.secrets/
+*service-account*.json
 data/
 *.db*
+*.sqlite*
 audit_logs/
 Forensics.md
 """,
-    ".claudeignore": """# Zero-Trust AI Context Firewall for Claude (v1.7.1)
+    ".claudeignore": """# Zero-Trust AI Context Firewall for Claude (v1.7.2)
 .env*
+**/.env*
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+.secrets/
+*service-account*.json
 data/
 *.db*
+*.sqlite*
 audit_logs/
 Forensics.md
 .venv/
 """,
-    ".cursorignore": """# Zero-Trust AI Context Firewall for Cursor (v1.7.1)
+    ".cursorignore": """# Zero-Trust AI Context Firewall for Cursor (v1.7.2)
 .env*
+**/.env*
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+.secrets/
+*service-account*.json
 data/
 *.db*
+*.sqlite*
 audit_logs/
 Forensics.md
 .venv/
@@ -1276,17 +1304,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
         elif ebp_lines >= 440:
             print(f"  [WARN] Enterprise_Blueprint.md has {ebp_lines} lines (soft ceiling is 440; route new rules to governance/modules/)")
 
-    # 4. Loophole registry count (48 GEM-LH + 50 EBP-LH = 98)
+    # 4. Loophole registry count (50 GEM-LH + 52 EBP-LH = 102)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 49 or len(ebp_ids) != 51 or total_lh != 100:
+        if len(gem_ids) != 50 or len(ebp_ids) != 52 or total_lh != 102:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 49), EBP-LH={len(ebp_ids)} (expected 51), total={total_lh} (expected 100)"
+                f"GEM-LH={len(gem_ids)} (expected 50), EBP-LH={len(ebp_ids)} (expected 52), total={total_lh} (expected 102)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1345,6 +1373,10 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "/resume",
             "release-container.yml",
             "test_deploy_manifests.py",
+            "check-env",
+            "cosign",
+            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "tenancy_and_ledger.md",
         ],
         ".cursorrules": [
             "What is the first step?",
@@ -1359,6 +1391,10 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "/resume",
             "release-container.yml",
             "test_deploy_manifests.py",
+            "check-env",
+            "cosign",
+            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "tenancy_and_ledger.md",
         ],
         "modular_prompt.md": [
             "What is the first step?",
@@ -1374,6 +1410,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "release-container.yml",
             "test_deploy_manifests.py",
             "rollback_tag",
+            "check-env",
+            "cosign",
+            "PLAN_SIGNING_SECRET_PREVIOUS",
         ],
         "PROJECT_MAP.md": [
             "What is the first step?",
@@ -1389,6 +1428,10 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "release-container.yml",
             "test_deploy_manifests.py",
             "rollback_tag",
+            "check-env",
+            "cosign",
+            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "tenancy_and_ledger.md",
         ],
         "README_TEMPLATE.md": [
             "MemoryService",
@@ -1405,6 +1448,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "PLAN_SIGNING_SECRET_PREVIOUS",
             "check-env",
             ".claudeignore",
+            ".dockerignore",
+            ".cursorignore",
+            "cosign",
         ],
         "CHEATSHEET_TEMPLATE.md": [
             "MemoryService",
@@ -1418,19 +1464,39 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "release-container.yml",
             "test_deploy_manifests.py",
             "rollback_tag",
-            "100 historical loophole defenses",
+            "check-env",
+            "cosign",
+            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "102 historical loophole defenses",
             "15 Principal AI Architect",
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "100 Historical Loophole Defenses",
+            "102 Historical Loophole Defenses",
         ],
         "governance/modules/packaging_and_release.md": [
+            "## 1.",
+            "## 2.",
+            "## 3.",
+            "## 4.",
+            "## 5.",
+            "## 6.",
             "Zero-Trust Runtime Secret",
             "check-env",
-            "cosign",
+            "cosign attest --yes --type spdxjson",
+            "--certificate-oidc-issuer",
+            "--certificate-identity-regexp",
             "PLAN_SIGNING_SECRET_PREVIOUS",
             "Expand-and-Contract",
+            "SSE_DRAIN_TIMEOUT_SEC",
+        ],
+        "governance/modules/tenancy_and_ledger.md": [
+            "api_principals",
+            "X-Principal-Key",
+            "decision_ledger",
+            "BEFORE UPDATE",
+            "BEFORE DELETE",
+            "hmac_key_id",
         ],
     }
     for rel_path, triggers in required_triggers.items():
@@ -1449,8 +1515,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
         try:
             evals_data = json.loads(evals_path.read_text(encoding="utf-8"))
             cases = evals_data.get("cases", [])
-            if len(cases) < 16:
-                errors.append(f"evals/golden_cases.json has {len(cases)} cases (expected >= 16)")
+            if len(cases) < 20:
+                errors.append(f"evals/golden_cases.json has {len(cases)} cases (expected >= 20)")
             if evals_data.get("version") != TEMPLATE_VERSION.lstrip("v"):
                 errors.append(
                     f"evals/golden_cases.json version={evals_data.get('version')} (expected {TEMPLATE_VERSION.lstrip('v')})"
@@ -1497,6 +1563,20 @@ def run_template_drift_check(repo_root: Path) -> bool:
         if missing_fw:
             errors.append(f"Context firewall template {fw_name} missing required patterns: {missing_fw}")
 
+    # 9c. Bootstrapper wrappers parity (bootstrap.ps1, bootstrap.sh)
+    for bs_name, bs_tokens in {
+        "bootstrap.ps1": ["init_project.py", ".env.example", "git add -A"],
+        "bootstrap.sh": ["init_project.py", ".env.example", "git add -A"],
+    }.items():
+        bs_path = repo_root / bs_name
+        if not bs_path.exists():
+            errors.append(f"Missing bootstrapper wrapper: {bs_name}")
+        else:
+            bs_text = bs_path.read_text(encoding="utf-8")
+            missing_bs = [t for t in bs_tokens if t not in bs_text]
+            if missing_bs:
+                errors.append(f"Bootstrapper {bs_name} missing required tokens: {missing_bs}")
+
     if errors:
         for err in errors:
             print(f"  [FAIL] {err}")
@@ -1506,10 +1586,11 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
-    print("  [PASS] Loophole registry count: 100/100 (49 GEM-LH + 51 EBP-LH)")
+    print("  [PASS] Loophole registry count: 102/102 (50 GEM-LH + 52 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")
+    print("  [PASS] Bootstrapper wrappers (bootstrap.ps1, bootstrap.sh) parity verified")
     print("  [PASS] README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams")
     print("  [PASS] README.md Capabilities (1–N) heading and numbered list parity")
     print("  [PASS] Relative Markdown link check: missing=[]")
@@ -1530,7 +1611,15 @@ def initialize_git_repository(config: ProjectConfig) -> list[str]:
             gitignore_path.write_text(GITIGNORE_TEMPLATE, encoding="utf-8")
             actions.append(f"Created baseline .gitignore: {gitignore_path.name}")
         else:
-            actions.append(f"Baseline .gitignore already present: {gitignore_path.name}")
+            existing_gi = gitignore_path.read_text(encoding="utf-8")
+            required_gi_lines = [".env", ".env.*", "!.env.example", "*.db*", "*.sqlite*"]
+            missing_gi = [ln for ln in required_gi_lines if ln not in existing_gi.splitlines()]
+            if missing_gi:
+                updated_gi = existing_gi.rstrip() + "\n\n# Added by enterprise-ai-agent-blueprint (--retrofit)\n" + "\n".join(missing_gi) + "\n"
+                gitignore_path.write_text(updated_gi, encoding="utf-8")
+                actions.append(f"Hardened existing .gitignore with secret/DB patterns: {missing_gi}")
+            else:
+                actions.append(f"Baseline .gitignore already present: {gitignore_path.name}")
 
     # 2. Check git binary availability
     git_bin = shutil.which("git")

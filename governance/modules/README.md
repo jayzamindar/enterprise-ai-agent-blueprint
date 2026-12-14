@@ -10,3 +10,7 @@
 ## Adding a New Module
 - Trigger via `Enhance Template: <plain-English idea>` (see `modular_prompt.md` Section 7).
 - Use `encoding="utf-8"` for all file operations, preserve all existing invariants (additive-only), and run `python init_project.py --check-template` before committing.
+
+## Registered Modules
+- [`packaging_and_release.md`](packaging_and_release.md) — SHA-pinned CI/CD, OIDC `permissions:`, `cosign` SBOM attestation, `check-env`, dual-key rotation, and `v1.0.0 -> v1.x.y` upgrade/rollback.
+- [`tenancy_and_ledger.md`](tenancy_and_ledger.md) — `ADV-007` DB-backed `api_principals` (`X-Principal-Key`) tenancy and `ADV-008` append-only hash-chained `decision_ledger` (`BEFORE UPDATE`/`DELETE` abort triggers + `hmac_key_id` key-epoch verification).

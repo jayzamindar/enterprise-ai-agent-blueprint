@@ -328,7 +328,7 @@ flowchart TD
 > **3-Tier Zero-Trust Secret Boundary (Never Shared with AI Models):**
 > - **Local Dev (`.env.example` vs. `.env`):** `.env.example` is the committed template containing safe placeholders. **`.env`** (strictly ignored by `.gitignore`, `.dockerignore`, `.claudeignore`, and `.cursorignore`) is the designated local file (`chmod 600` on POSIX) where developers place real API keys and secrets.
 > - **AI Context & Build Firewalls:** `.dockerignore`, `.claudeignore`, and `.cursorignore` block `.env*`, `*.pem`, `*.key`, `data/`, `*.db*`, `audit_logs/`, and `Forensics.md` from Docker build contexts and AI assistant indexing.
-> - **Production Cloud Secret Stores:** In production, secrets and DB connection strings are injected at container boot from **AWS Secrets Manager / SSM**, **Azure Key Vault**, **GCP Secret Manager**, or **Kubernetes External Secrets** (via native secret references or `0400` `tmpfs` mounts) and validated by `{{PROJECT_ID}} check-env` before binding port `8080`.
+> - **Production Cloud Secret Stores:** In production, secrets and DB connection strings are injected at container boot from **AWS Secrets Manager / SSM**, **Azure Key Vault**, **GCP Secret Manager**, or **Kubernetes External Secrets** (via native secret references or `0400` `tmpfs` mounts) and validated by `{{PROJECT_ID}} check-env` before binding port `8080` (with `cosign` OIDC provenance & `tenancy_and_ledger.md` `api_principals` / `decision_ledger` integrity).
 > - Copy `.env.example` to `.env` if not already created during bootstrap (`cp .env.example .env` on macOS/Linux or `Copy-Item .env.example .env` on Windows PowerShell).
 >
 > | Variable | Local Development (`ENVIRONMENT=development`) | Production (`ENVIRONMENT=production`) |
