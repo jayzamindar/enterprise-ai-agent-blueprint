@@ -356,7 +356,7 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 {{PROJECT_ID}} serve --transport sse --port 8080
 ```
 
-For production containerization (CIS non-root `python:3.13-slim` + `HEALTHCHECK`) and multi-cloud deployment (`{{DEPLOY_TARGET_LABEL}}` / AWS ECS, Azure Container Apps, GCP Cloud Run), follow [docs/{{CLOUD_DEPLOYMENT_GUIDE}}](docs/{{CLOUD_DEPLOYMENT_GUIDE}}).
+For production containerization (CIS non-root `python:3.13-slim` + `HEALTHCHECK`), GitHub Actions `workflow_dispatch` releases (`action`, `rollback_tag`, `target_cloud` with `sbom.spdx.json` + keyless Sigstore `cosign` OIDC attestation), and multi-cloud deployment (`{{DEPLOY_TARGET_LABEL}}` / AWS ECS, Azure Container Apps, GCP Cloud Run), follow the step-by-step browser deploy, live `v1.0.0 -> v1.0.1` upgrade, and 1-click rollback runbook in [docs/{{CLOUD_DEPLOYMENT_GUIDE}}](docs/{{CLOUD_DEPLOYMENT_GUIDE}}).
 
 ---
 

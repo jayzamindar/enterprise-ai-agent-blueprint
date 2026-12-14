@@ -26,7 +26,7 @@ import subprocess
 import sys
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.7.3"
+TEMPLATE_VERSION: Final[str] = "v1.7.4"
 
 REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
     ".env*",
@@ -46,7 +46,7 @@ REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
 )
 
 CONTEXT_FIREWALL_FILES: Final[dict[str, str]] = {
-    ".dockerignore": """# Zero-Trust Docker Build Context Firewall (v1.7.3)
+    ".dockerignore": """# Zero-Trust Docker Build Context Firewall (v1.7.4)
 .git/
 .venv/
 __pycache__/
@@ -70,7 +70,7 @@ data/
 audit_logs/
 Forensics.md
 """,
-    ".claudeignore": """# Zero-Trust AI Context Firewall for Claude (v1.7.3)
+    ".claudeignore": """# Zero-Trust AI Context Firewall for Claude (v1.7.4)
 .env*
 **/.env*
 !.env.example
@@ -88,7 +88,7 @@ audit_logs/
 Forensics.md
 .venv/
 """,
-    ".cursorignore": """# Zero-Trust AI Context Firewall for Cursor (v1.7.3)
+    ".cursorignore": """# Zero-Trust AI Context Firewall for Cursor (v1.7.4)
 .env*
 **/.env*
 !.env.example
@@ -1304,17 +1304,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
         elif ebp_lines >= 440:
             print(f"  [WARN] Enterprise_Blueprint.md has {ebp_lines} lines (soft ceiling is 440; route new rules to governance/modules/)")
 
-    # 4. Loophole registry count (51 GEM-LH + 53 EBP-LH = 104)
+    # 4. Loophole registry count (52 GEM-LH + 54 EBP-LH = 106)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 51 or len(ebp_ids) != 53 or total_lh != 104:
+        if len(gem_ids) != 52 or len(ebp_ids) != 54 or total_lh != 106:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 51), EBP-LH={len(ebp_ids)} (expected 53), total={total_lh} (expected 104)"
+                f"GEM-LH={len(gem_ids)} (expected 52), EBP-LH={len(ebp_ids)} (expected 54), total={total_lh} (expected 106)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1451,6 +1451,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             ".dockerignore",
             ".cursorignore",
             "cosign",
+            "workflow_dispatch",
+            "sbom.spdx.json",
         ],
         "CHEATSHEET_TEMPLATE.md": [
             "MemoryService",
@@ -1467,12 +1469,12 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "check-env",
             "cosign",
             "PLAN_SIGNING_SECRET_PREVIOUS",
-            "104 historical loophole defenses",
+            "106 historical loophole defenses",
             "15 Principal AI Architect",
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "104 Historical Loophole Defenses",
+            "106 Historical Loophole Defenses",
         ],
         "governance/modules/packaging_and_release.md": [
             "## 1.",
@@ -1481,6 +1483,10 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "## 4.",
             "## 5.",
             "## 6.",
+            "## 7.",
+            "Run workflow",
+            "Draft a new release",
+            "rollback_tag",
             "Zero-Trust Runtime Secret",
             "check-env",
             "cosign attest --yes --type spdxjson",
@@ -1589,7 +1595,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
-    print("  [PASS] Loophole registry count: 104/104 (51 GEM-LH + 53 EBP-LH)")
+    print("  [PASS] Loophole registry count: 106/106 (52 GEM-LH + 54 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")

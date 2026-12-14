@@ -15,7 +15,7 @@
 - `.cursorrules` - Model-agnostic governance ruleset for Cursor IDE agents.
 - `PROJECT_MAP.md` - Compact repository symbol and component index for targeted agent reads.
 - `modular_prompt.md` - 7-section operator prompt registry (Refiner, Autopilot, `AUDIT ONLY`, `CR-GUARD`, Runtime, Red-Team, `Enhance Template:`).
-- `governance/modules/README.md`, `packaging_and_release.md`, & `tenancy_and_ledger.md` - Tier-2 modular governance hub, SHA-pinned CI/CD + `sha256:` rollback, & `ADV-007`/`ADV-008` tenancy/ledger rules.
+- `governance/modules/README.md`, `packaging_and_release.md`, & `tenancy_and_ledger.md` - Tier-2 modular governance hub, SHA-pinned CI/CD + `sha256:` rollback + Sec 7 UI runbook (`v1.7.4`), & `ADV-007`/`ADV-008` tenancy/ledger rules.
 - `BUILD_PROMPT.md` - Target-project Phase -1..12 replayable prompt ledger (scaffolded Day-0, appended every phase).
 - `QUICKSTART_INSTRUCTIONS.md` - 1-command onboarding runbook & Daily Operator Trigger Matrix.
 - `INTERVIEW.md` - Live screen-share interview playbook (90s hook, plain-English table, 3 role pivots, 16 Q&As).
