@@ -26,7 +26,7 @@ import subprocess
 import sys
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.7.4"
+TEMPLATE_VERSION: Final[str] = "v1.7.5"
 
 REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
     ".env*",
@@ -46,7 +46,7 @@ REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
 )
 
 CONTEXT_FIREWALL_FILES: Final[dict[str, str]] = {
-    ".dockerignore": """# Zero-Trust Docker Build Context Firewall (v1.7.4)
+    ".dockerignore": """# Zero-Trust Docker Build Context Firewall (v1.7.5)
 .git/
 .venv/
 __pycache__/
@@ -70,7 +70,7 @@ data/
 audit_logs/
 Forensics.md
 """,
-    ".claudeignore": """# Zero-Trust AI Context Firewall for Claude (v1.7.4)
+    ".claudeignore": """# Zero-Trust AI Context Firewall for Claude (v1.7.5)
 .env*
 **/.env*
 !.env.example
@@ -88,7 +88,7 @@ audit_logs/
 Forensics.md
 .venv/
 """,
-    ".cursorignore": """# Zero-Trust AI Context Firewall for Cursor (v1.7.4)
+    ".cursorignore": """# Zero-Trust AI Context Firewall for Cursor (v1.7.5)
 .env*
 **/.env*
 !.env.example
@@ -245,6 +245,7 @@ class ProjectConfig:
     memory_watch_mb: int
     max_output_tokens: int
     cloud_deployment_guide: str
+    keep_bootstrap: bool = False
 
 
 def validate_project_id(project_id: str) -> None:
@@ -395,7 +396,12 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
     parser.add_argument(
         "--check-template",
         action="store_true",
-        help="Run automated 6-file template drift, version parity, BUILD_PROMPT.md, loophole count (96/96), and link checks",
+        help="Run automated 6-file template drift, version parity, BUILD_PROMPT.md, loophole count (108/108), and link checks",
+    )
+    parser.add_argument(
+        "--keep-bootstrap",
+        action="store_true",
+        help="Keep template-only bootstrap files (init_project.py, QUICKSTART_INSTRUCTIONS.md, bootstrap.ps1/.sh) in fresh child repos",
     )
 
     args = parser.parse_args()
@@ -537,6 +543,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         memory_watch_mb=int(target_profile["memory_watch_mb"]),
         max_output_tokens=int(target_profile["max_output_tokens"]),
         cloud_deployment_guide=str(target_profile["guide"]),
+        keep_bootstrap=args.keep_bootstrap,
     )
 
 
@@ -618,7 +625,7 @@ def clone_governance_files(
                 if mod_item.is_file():
                     rel_mod = mod_item.relative_to(source_root)
                     mod_dst = target_dir / rel_mod
-                    if retrofit and mod_dst.exists():
+                    if retrofit and mod_dir_name == "skills" and mod_dst.exists():
                         actions.append(f"Preserved existing {rel_mod} for non-destructive retrofit")
                         continue
                     actions.append(f"Copy: {rel_mod} -> {mod_dst}")
@@ -1304,27 +1311,30 @@ def run_template_drift_check(repo_root: Path) -> bool:
         elif ebp_lines >= 440:
             print(f"  [WARN] Enterprise_Blueprint.md has {ebp_lines} lines (soft ceiling is 440; route new rules to governance/modules/)")
 
-    # 4. Loophole registry count (52 GEM-LH + 54 EBP-LH = 106)
+    # 4. Loophole registry count (53 GEM-LH + 55 EBP-LH = 108)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 52 or len(ebp_ids) != 54 or total_lh != 106:
+        if len(gem_ids) != 53 or len(ebp_ids) != 55 or total_lh != 108:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 52), EBP-LH={len(ebp_ids)} (expected 54), total={total_lh} (expected 106)"
+                f"GEM-LH={len(gem_ids)} (expected 53), EBP-LH={len(ebp_ids)} (expected 55), total={total_lh} (expected 108)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
 
-    # 5. Relative Markdown link check across active non-template .md files
+    # 5. Relative Markdown link check across active non-template .md files & governance/modules/*.md
     md_files = [
         p
         for p in sorted(repo_root.glob("*.md"))
         if p.name not in {"README_TEMPLATE.md", "Forensics.md"}
     ]
+    gov_mod_dir = repo_root / "governance" / "modules"
+    if gov_mod_dir.exists():
+        md_files.extend(sorted(gov_mod_dir.glob("*.md")))
     link_pattern = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
     missing_links: list[str] = []
     for md_path in md_files:
@@ -1341,7 +1351,22 @@ def run_template_drift_check(repo_root: Path) -> bool:
             if not target_path_str:
                 continue
             if not (md_path.parent / target_path_str).exists():
-                missing_links.append(f"{md_path.name} -> {target}")
+                missing_links.append(f"{md_path.relative_to(repo_root)} -> {target}")
+    readme_tpl_check = repo_root / "README_TEMPLATE.md"
+    if readme_tpl_check.exists():
+        tpl_content = readme_tpl_check.read_text(encoding="utf-8")
+        for match in link_pattern.finditer(tpl_content):
+            target = match.group(1).strip()
+            if (
+                not target
+                or target.startswith(("http://", "https://", "#", "mailto:", "docs/"))
+                or "{{" in target
+                or target in {"path/to/file.md", "CHEATSHEET.md", "BUILD_PROMPT.md"}
+            ):
+                continue
+            target_path_str = target.split("#", 1)[0]
+            if target_path_str and not (repo_root / target_path_str).exists():
+                missing_links.append(f"README_TEMPLATE.md -> {target}")
     if missing_links:
         errors.append(f"Broken relative Markdown links: {missing_links}")
 
@@ -1413,6 +1438,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "check-env",
             "cosign",
             "PLAN_SIGNING_SECRET_PREVIOUS",
+            "uid=10001,gid=10001",
+            "k8s-deployment.yaml",
+            "@sha256:",
         ],
         "PROJECT_MAP.md": [
             "What is the first step?",
@@ -1469,12 +1497,14 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "check-env",
             "cosign",
             "PLAN_SIGNING_SECRET_PREVIOUS",
-            "106 historical loophole defenses",
+            "108 historical loophole defenses",
             "15 Principal AI Architect",
+            "api_principals",
+            "decision_ledger",
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "106 Historical Loophole Defenses",
+            "108 Historical Loophole Defenses",
         ],
         "governance/modules/packaging_and_release.md": [
             "## 1.",
@@ -1498,6 +1528,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "uid=10001,gid=10001",
             "gh api repos/",
             "secrets.*",
+            "@sha256:",
+            "k8s-deployment.yaml",
+            "Smoke-Probe Container Env Parity",
         ],
         "governance/modules/tenancy_and_ledger.md": [
             "api_principals",
@@ -1506,6 +1539,11 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "BEFORE UPDATE",
             "BEFORE DELETE",
             "hmac_key_id",
+            "BEGIN IMMEDIATE",
+            "FileLock",
+            "expires_at_ms",
+            "MCP_URI_PREFIX",
+            "tenant_id",
         ],
     }
     for rel_path, triggers in required_triggers.items():
@@ -1518,7 +1556,13 @@ def run_template_drift_check(repo_root: Path) -> bool:
         if missing_triggers:
             errors.append(f"Missing {TEMPLATE_VERSION} governance triggers in {rel_path}: {missing_triggers}")
 
-    # 7b. Golden evals JSON schema & count check
+    # 7b. Golden evals JSON schema & count check + Enterprise_Blueprint tmpfs parity + simulated token check
+    bp_path = repo_root / "Enterprise_Blueprint.md"
+    if bp_path.exists():
+        for ln, line in enumerate(bp_path.read_text(encoding="utf-8").splitlines(), start=1):
+            if "tmpfs:" in line and "uid=10001,gid=10001" not in line:
+                errors.append(f"Enterprise_Blueprint.md:{ln} tmpfs: snippet missing uid=10001,gid=10001")
+
     evals_path = repo_root / "evals" / "golden_cases.json"
     if evals_path.exists():
         try:
@@ -1530,10 +1574,56 @@ def run_template_drift_check(repo_root: Path) -> bool:
                 errors.append(
                     f"evals/golden_cases.json version={evals_data.get('version')} (expected {TEMPLATE_VERSION.lstrip('v')})"
                 )
+            req_keys = {"id", "name", "category", "input", "expected", "expected_trajectory"}
+            seen_ids: set[str] = set()
+            for idx, case in enumerate(cases):
+                missing_k = sorted(req_keys - set(case.keys()))
+                if missing_k:
+                    errors.append(f"evals/golden_cases.json case[{idx}] missing keys: {missing_k}")
+                cid = str(case.get("id", ""))
+                if not cid or cid in seen_ids:
+                    errors.append(f"evals/golden_cases.json duplicate or empty case id: '{cid}'")
+                seen_ids.add(cid)
         except Exception as exc:
             errors.append(f"Invalid evals/golden_cases.json: {exc}")
     else:
         errors.append("Missing evals/golden_cases.json")
+
+    if gov_mod_dir.exists():
+        sim_cfg = ProjectConfig(
+            project_id="drift-check-svc",
+            project_title="Drift Check Svc",
+            package_name="drift_check_svc",
+            cli_entrypoint="drift-check-svc",
+            mcp_prefix="driftcheck",
+            db_prefix="drift_check_svc",
+            env_prefix="DRIFT_CHECK_SVC",
+            service_port=8080,
+            primary_model="gemini-3.8-flash-high",
+            webhook_secret="DRIFT_CHECK_SVC_WEBHOOK_SECRET",
+            target_dir=repo_root,
+            dry_run=True,
+            force=False,
+            retrofit=False,
+            git_init=False,
+            scaffold_dirs=False,
+            domain_brief=False,
+            brief_file=None,
+            idea=None,
+            deploy_target="standard-cloud",
+            deploy_target_label="Standard Cloud",
+            orchestrator="orchestrated",
+            orchestration_policy="Standard",
+            max_memory_mb=1024,
+            memory_watch_mb=850,
+            max_output_tokens=8192,
+            cloud_deployment_guide="CLOUD_DEPLOYMENT.md",
+        )
+        for mod_file in sorted(gov_mod_dir.glob("*.md")):
+            rendered, _ = replace_placeholder_tokens(mod_file.read_text(encoding="utf-8"), sim_cfg)
+            leftover = re.findall(UNREPLACED_TOKEN_PATTERN, rendered)
+            if leftover:
+                errors.append(f"Unrendered placeholder tokens in {mod_file.relative_to(repo_root)}: {sorted(set(leftover))}")
 
     # 8. README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams
     readme_tpl_path = repo_root / "README_TEMPLATE.md"
@@ -1595,7 +1685,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
-    print("  [PASS] Loophole registry count: 106/106 (52 GEM-LH + 54 EBP-LH)")
+    print("  [PASS] Loophole registry count: 108/108 (53 GEM-LH + 55 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")
@@ -1821,6 +1911,12 @@ def main() -> None:
         if src_extra.exists():
             targets.append((reconfigure_text_file, config.target_dir / extra_text, src_extra))
 
+    gov_mod_src_dir = repo_root / "governance" / "modules"
+    if gov_mod_src_dir.exists() and gov_mod_src_dir.is_dir():
+        for mod_src_file in sorted(gov_mod_src_dir.glob("*.md")):
+            rel_mod_path = mod_src_file.relative_to(repo_root)
+            targets.append((reconfigure_text_file, config.target_dir / rel_mod_path, mod_src_file))
+
     reconfigured_texts: dict[str, str] = {}
     for func, f_path, src_path in targets:
         _, msg, processed_text = func(f_path, config, src_path)
@@ -1865,6 +1961,16 @@ def main() -> None:
     fw_actions = scaffold_context_firewalls(config)
     for fw_act in fw_actions:
         print(f"  [+] {fw_act}")
+
+    # 4e. Clean up template-only bootstrap files in fresh child repos
+    if not config.retrofit and config.target_dir != repo_root and not config.keep_bootstrap:
+        for bs_file_name in ("init_project.py", "QUICKSTART_INSTRUCTIONS.md", "bootstrap.ps1", "bootstrap.sh"):
+            bs_target = config.target_dir / bs_file_name
+            if config.dry_run:
+                print(f"  [-] [DRY-RUN] Would remove template-only bootstrap file: {bs_file_name}")
+            elif bs_target.exists():
+                bs_target.unlink()
+                print(f"  [-] Removed template-only bootstrap file: {bs_file_name}")
 
     # 5. Optional git repository initialization
     if config.git_init:
