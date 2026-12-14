@@ -323,8 +323,12 @@ flowchart TD
 <!-- STRICT STRUCTURE LOCK: Never delete or merge Section 5 (.env API Key Configuration Table) or Section 6 (Verification & Quality Gates) when customizing README.md. -->
 ## 5. Quickstart & Multi-Cloud Installation
 
-> **Where to Configure Your API Keys (`.env`):**
-> `.env.example` is the committed template containing safe placeholders. **`.env`** (strictly ignored by `.gitignore`) is the designated local file where you place your real API keys and secrets.
+### Environment Variables & Zero-Trust Secret Injection
+
+> **3-Tier Zero-Trust Secret Boundary (Never Shared with AI Models):**
+> - **Local Dev (`.env.example` vs. `.env`):** `.env.example` is the committed template containing safe placeholders. **`.env`** (strictly ignored by `.gitignore`, `.dockerignore`, `.claudeignore`, and `.cursorignore`) is the designated local file (`chmod 600` on POSIX) where developers place real API keys and secrets.
+> - **AI Context & Build Firewalls:** `.dockerignore`, `.claudeignore`, and `.cursorignore` block `.env*`, `*.pem`, `*.key`, `data/`, `*.db*`, `audit_logs/`, and `Forensics.md` from Docker build contexts and AI assistant indexing.
+> - **Production Cloud Secret Stores:** In production, secrets and DB connection strings are injected at container boot from **AWS Secrets Manager / SSM**, **Azure Key Vault**, **GCP Secret Manager**, or **Kubernetes External Secrets** (via native secret references or `0400` `tmpfs` mounts) and validated by `{{PROJECT_ID}} check-env` before binding port `8080`.
 > - Copy `.env.example` to `.env` if not already created during bootstrap (`cp .env.example .env` on macOS/Linux or `Copy-Item .env.example .env` on Windows PowerShell).
 >
 > | Variable | Local Development (`ENVIRONMENT=development`) | Production (`ENVIRONMENT=production`) |
@@ -333,6 +337,7 @@ flowchart TD
 > | `OPENROUTER_API_KEY` | Optional secondary fallback API key | Required if secondary fallback is enabled |
 > | `MCP_API_KEY` | `local-demo-key` (or custom dev key) | **32+ char** cryptographically random key (fail-closed) |
 > | `PLAN_SIGNING_SECRET` | `local-demo-secret-32-chars-minimum` | **32+ char** cryptographically random HMAC secret (fail-closed) |
+> | `PLAN_SIGNING_SECRET_PREVIOUS` | Optional (unset locally) | Optional **32+ char** previous HMAC secret during `>= 300s` dual-key rotation window |
 > | `{{ENV_PREFIX}}_WEBHOOK_SECRET` | `local-demo-webhook-secret` | **32+ char** cryptographically random webhook secret (fail-closed) |
 
 ```bash
@@ -345,7 +350,8 @@ pip install -e ".[dev]"
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 # Edit .env to set your real GEMINI_API_KEY, MCP_API_KEY, PLAN_SIGNING_SECRET, etc.
 
-# 3. Run CLI or launch MCP server
+# 3. Preflight secret & DB check, then run CLI or launch MCP server
+{{PROJECT_ID}} check-env
 {{PROJECT_ID}} --help
 {{PROJECT_ID}} serve --transport sse --port 8080
 ```

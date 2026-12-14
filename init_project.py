@@ -26,7 +26,59 @@ import subprocess
 import sys
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.7.0"
+TEMPLATE_VERSION: Final[str] = "v1.7.1"
+
+REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
+    ".env*",
+    "*.pem",
+    "*.key",
+    "data/",
+    "*.db*",
+    "audit_logs/",
+    "Forensics.md",
+)
+
+CONTEXT_FIREWALL_FILES: Final[dict[str, str]] = {
+    ".dockerignore": """# Zero-Trust Docker Build Context Firewall (v1.7.1)
+.git/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env*
+!.env.example
+*.pem
+*.key
+data/
+*.db*
+audit_logs/
+Forensics.md
+""",
+    ".claudeignore": """# Zero-Trust AI Context Firewall for Claude (v1.7.1)
+.env*
+!.env.example
+*.pem
+*.key
+data/
+*.db*
+audit_logs/
+Forensics.md
+.venv/
+""",
+    ".cursorignore": """# Zero-Trust AI Context Firewall for Cursor (v1.7.1)
+.env*
+!.env.example
+*.pem
+*.key
+data/
+*.db*
+audit_logs/
+Forensics.md
+.venv/
+""",
+}
 
 # Canonical validation patterns
 PROJECT_ID_PATTERN: Final[str] = r"^[a-z][a-z0-9-]*[a-z0-9]$"
@@ -1145,8 +1197,27 @@ def scaffold_build_prompt(config: ProjectConfig) -> list[str]:
     return actions
 
 
+def scaffold_context_firewalls(config: ProjectConfig) -> list[str]:
+    """Scaffold .dockerignore, .claudeignore, and .cursorignore without overwriting existing user files."""
+    actions: list[str] = []
+    for filename, content in CONTEXT_FIREWALL_FILES.items():
+        fw_path = config.target_dir / filename
+        if config.dry_run:
+            if fw_path.exists():
+                actions.append(f"[DRY-RUN] File already exists (will preserve): {filename}")
+            else:
+                actions.append(f"[DRY-RUN] Would scaffold context firewall: {filename}")
+        else:
+            if fw_path.exists():
+                actions.append(f"Preserved existing file: {filename}")
+            else:
+                fw_path.write_text(content, encoding="utf-8")
+                actions.append(f"Scaffolded context firewall: {filename}")
+    return actions
+
+
 def run_template_drift_check(repo_root: Path) -> bool:
-    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, relative links, and 96/96 loopholes."""
+    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, firewalls, and 100/100 loopholes."""
     errors: list[str] = []
     print("\n=================================================================")
     print(f"  Running Master Template Drift & Parity Check ({TEMPLATE_VERSION})")
@@ -1212,10 +1283,10 @@ def run_template_drift_check(repo_root: Path) -> bool:
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 48 or len(ebp_ids) != 50 or total_lh != 98:
+        if len(gem_ids) != 49 or len(ebp_ids) != 51 or total_lh != 100:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 48), EBP-LH={len(ebp_ids)} (expected 50), total={total_lh} (expected 98)"
+                f"GEM-LH={len(gem_ids)} (expected 49), EBP-LH={len(ebp_ids)} (expected 51), total={total_lh} (expected 100)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1331,6 +1402,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "release-container.yml",
             "test_deploy_manifests.py",
             "rollback_tag",
+            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "check-env",
+            ".claudeignore",
         ],
         "CHEATSHEET_TEMPLATE.md": [
             "MemoryService",
@@ -1344,12 +1418,19 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "release-container.yml",
             "test_deploy_manifests.py",
             "rollback_tag",
-            "98 historical loophole defenses",
+            "100 historical loophole defenses",
             "15 Principal AI Architect",
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "98 Historical Loophole Defenses",
+            "100 Historical Loophole Defenses",
+        ],
+        "governance/modules/packaging_and_release.md": [
+            "Zero-Trust Runtime Secret",
+            "check-env",
+            "cosign",
+            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "Expand-and-Contract",
         ],
     }
     for rel_path, triggers in required_triggers.items():
@@ -1410,6 +1491,12 @@ def run_template_drift_check(repo_root: Path) -> bool:
                     f"README.md Capabilities (1–{expected_n}) count/numbering mismatch: found {found_nums}"
                 )
 
+    # 9b. Context firewall templates validation (.dockerignore, .claudeignore, .cursorignore)
+    for fw_name, fw_body in CONTEXT_FIREWALL_FILES.items():
+        missing_fw = [pat for pat in REQUIRED_FIREWALL_PATTERNS if pat not in fw_body]
+        if missing_fw:
+            errors.append(f"Context firewall template {fw_name} missing required patterns: {missing_fw}")
+
     if errors:
         for err in errors:
             print(f"  [FAIL] {err}")
@@ -1419,9 +1506,10 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
-    print("  [PASS] Loophole registry count: 98/98 (48 GEM-LH + 50 EBP-LH)")
+    print("  [PASS] Loophole registry count: 100/100 (49 GEM-LH + 51 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
+    print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")
     print("  [PASS] README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams")
     print("  [PASS] README.md Capabilities (1–N) heading and numbered list parity")
     print("  [PASS] Relative Markdown link check: missing=[]")
@@ -1673,6 +1761,12 @@ def main() -> None:
     bp_actions = scaffold_build_prompt(config)
     for bp_act in bp_actions:
         print(f"  [+] {bp_act}")
+
+    # 4d. Scaffold AI context & build firewalls (.dockerignore, .claudeignore, .cursorignore)
+    print("\n  Scaffolding AI context & build firewalls:")
+    fw_actions = scaffold_context_firewalls(config)
+    for fw_act in fw_actions:
+        print(f"  [+] {fw_act}")
 
     # 5. Optional git repository initialization
     if config.git_init:

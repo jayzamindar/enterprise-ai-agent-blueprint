@@ -1,6 +1,6 @@
 # Tier-2 Module: Packaging Security, Supply-Chain CI/CD & Rollback (`packaging_and_release.md`)
 
-> **Loaded on Demand For:** Phases `7.2`, `7.4`, `8.1`, `8.4`, and `10.1` (keeps `GEMINI.md < 380` and `Enterprise_Blueprint.md < 440` lines).
+> **Loaded on Demand For:** Phases `1.2`, `7.2`, `7.4`, `8.1`, `8.4`, and `10.1` (keeps `GEMINI.md < 380` and `Enterprise_Blueprint.md < 440` lines).
 
 ## 1. GitHub Actions Supply-Chain Pinning & Least-Privilege OIDC (`FOR-169-01`)
 1. **Immutable 40-Char Commit SHA Pinning:** Every third-party action in `.github/workflows/ci.yml` and `.github/workflows/release-container.yml` (`actions/checkout`, `actions/setup-python`, `astral-sh/setup-uv`, `docker/login-action`, `docker/setup-buildx-action`, `docker/build-push-action`, `aws-actions/configure-aws-credentials`, `azure/login`, `google-github-actions/auth`) **MUST** be pinned to a full 40-hex commit SHA with a human-readable version comment (e.g., `uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2`). Mutable `@v4` or `@main` tags are strictly forbidden.
@@ -17,3 +17,33 @@ Every project implementing Phase `8.1` must include `tests/test_deploy_manifests
 - Zero hardcoded secrets in manifests/workflows.
 - 40-char SHA-pinned `uses:` actions and explicit `permissions:` blocks in `.github/workflows/*.yml`.
 - `rollback_tag` semver regex validation, `sha256:` digest verification, and `/v1/health` smoke probes in `.github/workflows/release-container.yml` and `deploy/{{PROJECT_ID}}-deploy.sh`.
+
+
+## 4. Zero-Trust Runtime Secret & DB Connection Injection (Never Shared with AI Models) (`v1.7.1`)
+1. **3-Tier Secret Boundary:**
+   - **Tier 1 — Local Development:** Untracked `.env` (`chmod 600` on POSIX) copied from `.env.example` (never committed to Git).
+   - **Tier 2 — CI/CD:** Encrypted GitHub Environment Secrets + keyless OIDC federation (`aws-actions/configure-aws-credentials`, `azure/login`, `google-github-actions/auth`) with zero long-lived static cloud credentials.
+   - **Tier 3 — Production:** Cloud secret stores (AWS Secrets Manager / SSM Parameter Store, Azure Key Vault, GCP Secret Manager, Kubernetes External Secrets) injected at container boot via native secret references or `0400` `tmpfs` mounts—never hardcoded in Docker images, deployment manifests, or AI model context/prompts/telemetry.
+2. **AI Context & Build Firewalls (`.dockerignore`, `.claudeignore`, `.cursorignore`):**
+   - Every repository **MUST** ship `.dockerignore`, `.claudeignore`, and `.cursorignore` blocking `.env*`, `*.pem`, `*.key`, `data/`, `*.db*`, `audit_logs/`, and `Forensics.md` from Docker build contexts and AI coding assistant indexing.
+3. **`{{PROJECT_ID}} check-env` Container Entrypoint Preflight:**
+   - Container entrypoints **MUST** execute `{{PROJECT_ID}} check-env` before binding port `8080` (or configured `PORT`).
+   - Preflight validates: (a) all required secrets are present, (b) `>= 32`-char entropy for `MCP_API_KEY`, `PLAN_SIGNING_SECRET`, optional `PLAN_SIGNING_SECRET_PREVIOUS`, and `{{ENV_PREFIX}}_WEBHOOK_SECRET` when `ENVIRONMENT=production` (fail-closed), and (c) database connectivity + `PRAGMA user_version` schema compatibility.
+
+## 5. Hermetic Packaging, SBOM/Cosign Provenance & Dual-Key Secret Rotation (`v1.7.1`)
+1. **CycloneDX/SPDX SBOM & Sigstore `cosign` Keyless Provenance:**
+   - `.github/workflows/release-container.yml` **MUST** generate an SPDX/CycloneDX SBOM (`sbom.spdx.json`) for every released container image and sign/attest the pushed `@sha256:` image digest using keyless OIDC Sigstore `cosign` (with `cosign` / SBOM actions pinned to 40-char commit SHAs and `id-token: write` scoped strictly to the publish/attest job).
+2. **Dual-Key HMAC Secret Rotation (`PLAN_SIGNING_SECRET` + `PLAN_SIGNING_SECRET_PREVIOUS`):**
+   - Support an active `PLAN_SIGNING_SECRET` alongside an optional `PLAN_SIGNING_SECRET_PREVIOUS` during a `>= 300s` rotation window (matching the maximum HITL checkpoint / anti-replay TTL).
+   - `sign_plan()` always signs with `PLAN_SIGNING_SECRET`; `verify_plan_signature()` verifies against `PLAN_SIGNING_SECRET` first and falls back to `PLAN_SIGNING_SECRET_PREVIOUS` using constant-time `hmac.compare_digest` on both, ensuring key rotation never invalidates active HITL checkpoints mid-flight.
+
+## 6. Zero-Downtime Production Upgrade Lifecycle (`v1.0.0` -> `v1.x.y`) & Automated Rollback (`v1.7.1`)
+Every production deployment guide (`docs/{{CLOUD_DEPLOYMENT_GUIDE}}`) **MUST** document and enforce this 6-step upgrade & rollback runbook:
+1. **Pre-Upgrade Backup & WAL Checkpoint:** Execute `PRAGMA wal_checkpoint(TRUNCATE);` and snapshot `data/{{DB_PREFIX}}_ledger.db` (or the managed Postgres database) prior to cutover.
+2. **Expand-and-Contract Backward-Compatible `PRAGMA user_version` Migrations:** Maintain `N` and `N-1` schema compatibility (additive tables/columns first; never drop or rename in-use columns in the same release) so rollback to `N-1` never fails on DB drift.
+3. **`check-env` Secret & Config Diff Verification:** Run `{{PROJECT_ID}} check-env` against the target environment's injected secret store to verify rotated keys (`PLAN_SIGNING_SECRET_PREVIOUS`, etc.) and schema compatibility before shifting traffic.
+4. **Immutable `@sha256:` Digest Promotion:**
+   - **Single-Writer SQLite WAL:** Use `Recreate` strategy with graceful `SIGTERM` SSE stream drainage and `PRAGMA wal_checkpoint(TRUNCATE);` before booting the new `@sha256:` digest container.
+   - **Multi-Replica Stateless / Managed Postgres:** Shift `10%` Canary traffic to the new `@sha256:` digest and observe error/latency budgets before `100%` promotion.
+5. **Post-Cutover Health & Ledger Verification:** Confirm HTTP `200` on `/v1/health` and `/v1/ready`, and verify `decision_ledger` cryptographic chain integrity.
+6. **Automated Rollback on Breach:** On `/v1/health` or `/v1/ready` failure, elevated `5xx` rate, or `decision_ledger` chain mismatch, automatically roll back to the prior `v*` `@sha256:` digest via `.github/workflows/release-container.yml` (`action=rollback`, `rollback_tag`) or `deploy/{{PROJECT_ID}}-deploy.sh --rollback --tag <v*>` and assert `/v1/health` HTTP `200`.
