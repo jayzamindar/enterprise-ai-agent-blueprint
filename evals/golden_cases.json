@@ -1,5 +1,5 @@
 {
-  "version": "1.7.2",
+  "version": "1.7.3",
   "description": "Domain-adaptable deterministic golden evaluation dataset for verifying risk scoring, safety floors, HITL escalation, fail-closed quarantine, tenant-isolated memory, A2A SSRF/cycle defense, and skill path-traversal invariants.",
   "cases": [
     {

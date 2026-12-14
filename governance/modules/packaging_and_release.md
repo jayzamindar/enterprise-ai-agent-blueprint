@@ -5,11 +5,14 @@
 ## 1. GitHub Actions Supply-Chain Pinning & Least-Privilege OIDC (`FOR-169-01`)
 1. **Immutable 40-Char Commit SHA Pinning:** Every third-party action in `.github/workflows/ci.yml` and `.github/workflows/release-container.yml` (`actions/checkout`, `actions/setup-python`, `astral-sh/setup-uv`, `docker/login-action`, `docker/setup-buildx-action`, `docker/build-push-action`, `aws-actions/configure-aws-credentials`, `azure/login`, `google-github-actions/auth`) **MUST** be pinned to a full 40-hex commit SHA with a human-readable version comment (e.g., `uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2`). Mutable `@v4` or `@main` tags are strictly forbidden.
 2. **Least-Privilege `permissions:` Blocks:** Declare `permissions: contents: read` at the workflow or job level by default. Escalate `packages: write` or `id-token: write` (for cloud OIDC federation) **only** on the specific publish/deploy job that requires it.
+3. **Live `gh api` SHA Resolution & Node 24 Action Compatibility (`v1.7.3`):** Always resolve 40-char commit SHAs via live `gh api repos/<owner>/<repo>/commits/<tag>` (never writing commit SHAs from memory) and select Node 24-compatible action releases (`actions/checkout` `v5+`, `docker/setup-buildx-action` `v4+`, `docker/metadata-action` `v6+`, `docker/build-push-action` `v7+`).
+4. **Zero `${{ secrets.* }}` Inside GitHub Actions `if:` Expressions (`v1.7.3`):** Strictly forbid referencing `${{ secrets.* }}` directly inside job-level or step-level `if:` expressions (which triggers GitHub Actions workflow errors and VS Code linter `Unrecognized named-value: 'secrets'` warnings); always map secrets to `env:` first or check inside `run:` shell blocks.
 
 ## 2. 1-Click Automated Rollback & `sha256:` Digest Verification (`FOR-169-02`)
 1. **Strict Semver Tag Validation:** Both `.github/workflows/release-container.yml` (`workflow_dispatch` `rollback_tag` input) and `deploy/{{PROJECT_ID}}-deploy.sh --rollback --tag <v*>` **MUST** validate the tag against `^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$` before any registry or shell operation.
 2. **Immutable `sha256:` Digest Resolution:** Before re-tagging or deploying a rollback target, resolve and verify the target image's immutable `sha256:` manifest digest from the registry (`docker buildx imagetools inspect` / `crane digest` / `az acr` / `aws ecr`) and deploy/re-tag by `@sha256:...` digest.
 3. **Mandatory Post-Rollback `/v1/health` Probe:** Every rollback execution must run a live HTTP `200` `/v1/health` smoke probe against the restored container/service and fail closed on non-200 responses.
+4. **Non-Root Read-Only `--tmpfs` Ownership (`uid=10001,gid=10001`) (`v1.7.3`):** Every `--tmpfs` mount on a `--read-only --user 10001:10001` container (`docker run`, `docker-compose.prod.yml`, and `.github/workflows/release-container.yml` smoke probes) **MUST** explicitly specify `,uid=10001,gid=10001` (e.g., `--tmpfs /tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001` and `--tmpfs /app/data:rw,nosuid,size=64m,uid=10001,gid=10001`) so non-root `UID 10001` never hits `PermissionError` on root-owned (`0:0`) `tmpfs` mounts.
 
 ## 3. Automated Manifest & Workflow Validation (`tests/test_deploy_manifests.py`)
 Every project implementing Phase `8.1` must include `tests/test_deploy_manifests.py` asserting:
@@ -17,6 +20,7 @@ Every project implementing Phase `8.1` must include `tests/test_deploy_manifests
 - Zero hardcoded secrets in manifests/workflows.
 - 40-char SHA-pinned `uses:` actions and explicit `permissions:` blocks in `.github/workflows/*.yml`.
 - `rollback_tag` semver regex validation, `sha256:` digest verification, `cosign attest --type spdxjson`, `--certificate-oidc-issuer https://token.actions.githubusercontent.com`, `--certificate-identity-regexp`, and `/v1/health` smoke probes in `.github/workflows/release-container.yml` and `deploy/{{PROJECT_ID}}-deploy.sh`, plus `stop_grace_period` in `docker-compose.prod.yml`.
+- Every `--tmpfs` mount on `--read-only --user 10001:10001` containers across `docker-compose.prod.yml`, `.github/workflows/release-container.yml`, and `deploy/` manifests explicitly specifies `uid=10001,gid=10001`.
 
 
 ## 4. Zero-Trust Runtime Secret & DB Connection Injection (Never Shared with AI Models) (`v1.7.1`)
