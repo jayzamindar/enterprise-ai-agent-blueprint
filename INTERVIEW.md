@@ -1,4 +1,4 @@
-# Live Screen-Share Interview Playbook (`enterprise-ai-agent-blueprint` `v1.9.1`)
+# Live Screen-Share Interview Playbook (`enterprise-ai-agent-blueprint` `v1.9.2`)
 
 > **Purpose:** A practical, zero-jargon guide for walking hiring managers, VPs of Engineering, and Staff Engineers through this blueprint in **under 90 seconds** on a live screen-share—before pivoting to your live domain application.
 

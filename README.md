@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="#1-overview--architecture-of-the-governance-suite"><strong>Architecture</strong></a> •
+  <a href="#supported-ai-project-architectures-what-you-can-build"><strong>Architectures &amp; Industries</strong></a> •
   <a href="#2-universal-placeholder-token-specification"><strong>Token Matrix</strong></a> •
   <a href="#3-quick-start-automated-bootstrapper-init_projectpy"><strong>Quick Start</strong></a> •
   <a href="#4-the-first-5-minutes-after-cloning-quick-start-guide"><strong>First 5 Minutes</strong></a> •
@@ -15,7 +16,7 @@
   <img src="https://img.shields.io/badge/Pydantic-v2.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Dual--Transport-blueviolet?style=for-the-badge" alt="MCP Dual-Transport" />
   <img src="https://img.shields.io/badge/Security-Cryptographic%20HMAC-success?style=for-the-badge" alt="Cryptographic HMAC" />
-  <img src="https://img.shields.io/badge/Governance-v1.9.1%20Enterprise-blue?style=for-the-badge" alt="v1.9.1 Enterprise Standard" />
+  <img src="https://img.shields.io/badge/Governance-v1.9.2%20Enterprise-blue?style=for-the-badge" alt="v1.9.2 Enterprise Standard" />
   <img src="https://img.shields.io/badge/Coverage-≥90%25-brightgreen?style=for-the-badge" alt="Coverage ≥90%" />
 </p>
 
@@ -23,6 +24,9 @@
 > **Status:** Turnkey Standalone Template Repository with `{{...}}` Universal Parameter Tokens.  
 > **Runtime:** Python 3.13+ Standard Library (Zero External Dependencies for Bootstrapping).  
 > **Forensic Memory:** 128 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`063` & `EBP-LH-001`–`065`).
+>
+> **v1.9.2 Supported AI Project Architectures & Cross-Industry Adaptations Highlights:**
+> Expands `README.md` Section 1 with two scannable reference tables mapping **Supported AI Project Architectures (What You Can Build)** (Multi-Agent Orchestration, Enterprise RAG, MCP Split Gateways, A2A Federated Meshes, Zero-Bloat Policy Gateways, and Lakehouse Data-Platform Agents) and **Cross-Industry Adaptations & Domain Use Cases** (Banking/Accounting/FinTech, Global Shipping/Supply Chain/Logistics, Healthcare, Insurance, Pharmacy/Life Sciences, and Cloud FinOps/SecOps), enforced via `init_project.py --check-template`.
 >
 > **v1.9.1 7-Stage Ordered Propagation, Zero-Hallucination Audit & `Decimal` Canonicalization Highlights (`FOR-190-01`–`11`):**
 > Hardens every finding from the `v1.9.0` adversarial audit: (1) **Strict 7-Stage Ordered All-Files Propagation & Anti-Laziness Guardrail** across all 8 repository categories (`modular_prompt.md` Sec 7, `GEMINI.md`, `CLAUDE.md`, `.cursorrules`, `00-core-governance.mdc`); (2) **Zero-Hallucination & Evidence-Backed Audit Guardrail** (`AUDIT ONLY` physical-read, `file:line` proof, and verbatim terminal receipt mandate); (3) **Deterministic `Decimal` Fixed-Scale `.quantize(...)` Serialization** (`saga_and_resilience.md`, banning `Decimal.normalize()` `"1E+2"` exponent drift); (4) **Single `--domain-pack` Isolation & `INTERVIEW.md` Cleanup Parity** in `init_project.py`; and (5) **Expanded `--check-template` Drift Gate & Full `README.md` Sync** (`128` loopholes, `16` Q&As, `30` evals, `7`-section `modular_prompt.md`).
@@ -90,7 +94,29 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 
 - **What It Covers at a Glance:** End-to-end AI engineering governance from plain-English idea refinement (`Refine Prompt:`), Phase -1 architecture & FinOps token budgeting, TDD code + frozen Pydantic v2 contracts, deterministic execution overwriting, 3-tier LLM fallback cascades, canonical JSON HMAC-SHA256 sealing, dual-transport MCP (`stdio` + SSE), CI/CD supply-chain gates, and multi-cloud deployment manifests (AWS ECS, Azure Container Apps, GCP Cloud Run).
 - **Ideal Regulated & High-Stakes Domains:** Built specifically for domains where hallucinated actions, math errors, or PII leaks are unacceptable—including **Insurance** (claims adjudication, underwriting triage, SIU fraud escalation), **Medical & Healthcare** (clinical intake, prior-authorization validation, HIPAA PII masking), **Pharmacy** (formulary checks, drug-interaction escalation, controlled-substance guardrails), **Banking & FinTech** (transaction compliance, credit/limit policy gates, tamper-evident audit trails), and **Cloud SecOps / FinOps**.
-- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.9.1` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
+- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.9.2` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
+
+### Supported AI Project Architectures (What You Can Build)
+
+| Architecture Pattern | Supported Stacks & Protocols | Enforced Governance & Safety Controls |
+|---|---|---|
+| **Multi-Agent Orchestration** | `LangGraph`, `CrewAI`, `AutoGen`, `Google ADK` | Frozen Pydantic v2 (`extra="forbid", frozen=True`) contracts, `ActionType` Enum allowlists, per-`(tenant_id, session_id)` rate limits & step caps, `ScriptedAnswerLLM` trajectory evals |
+| **Enterprise RAG & Citation-Grounded Search** | `SQLite FTS5` + Vector RRF (`k=60`), `pgvector`, `FAISS`, `Chroma`, `Databricks Vector Search` | NFKC character-offset citation bounds (`UNGROUNDED_CITATION` fail-closed), `RAG_INSUFFICIENT_EVIDENCE` reranker gate, `(tenant_id, embedding_model_id, policy_version_hash)` semantic cache (`Risk >= 3` bypass) |
+| **Model Context Protocol (MCP) Servers & Split Gateways** | `stdio` JSON-RPC 2.0 + Starlette SSE `/v1/`, `read-gateway` vs. `ops-gateway` | Progressive tool disclosure (`K = 2..3`), `mode=ro` read boundary, JIT credential brokering after Cedar `ALLOW`, 10MB streaming body cap (HTTP 413), `SensitiveQueryParamFilter` |
+| **Agent-to-Agent (A2A) Federated Meshes** | `/.well-known/agent.json`, `/v1/a2a/tasks`, `A2ATaskEnvelope` | Outbound SSRF blocking (IPv4/IPv6/DNS-rebinding), `hop_count <= 5` & `visited_agents` cycle defense, `parent_trace_id` correlation, attenuated delegation scopes |
+| **Zero-Bloat Policy & Guardrail Gateways** | `Direct Typed SDK` + `Cedar` (`policies/*.cedar`) + HMAC-SHA256 | `default-deny` / `forbid-wins` Cedar evaluation (`POLICY_MODE=ENFORCE \| LOG_ONLY`), canonical JSON SHA-256 `plan_digest` + `<= 300s` TTL, two-stage HITL (`24h` queue / `<= 300s` token) |
+| **Lakehouse & Data-Platform Agents** | `Databricks Unity Catalog` (SQL Warehouse / Spark) + `Decimal` Sandbox | 3-part `DATABRICKS_ALLOWED_TABLES` allowlisting, parameterized SQL (`?` / `:param`), `LIMIT <= 500`, `<untrusted_telemetry_data>` wrapping, `Decimal`-only fixed-scale `.quantize(...)` verification |
+
+### Cross-Industry Adaptations & Domain Use Cases
+
+| Industry / Domain | Representative Workflows & Use Cases | Built-In Guardrails & Domain Packs |
+|---|---|---|
+| **Banking, Accounting & FinTech** | Month-end close, SOX-traceable Adjusting Journal Entries (AJEs), transaction compliance, credit/limit policy gates | `accounting-close` domain pack (`--domain-pack accounting-close`), `Decimal` balance checks (`SUM(debits) == SUM(credits)`), materiality HITL gates (`<$500` vs. `>=$5,000`), pre-LLM PII tokenization (`pii_token_vault`) |
+| **Global Shipping, Supply Chain & Logistics** | Customs clearance triage, carrier reroute approvals, detention/demurrage recovery, cold-chain SLA escalation | Multi-ERP LIFO Saga compensating rollbacks (`SAGA_STEP_EXEC` / `SAGA_COMPENSATE` / `SAGA_DEAD_LETTER`), `idempotency_key` deduplication, append-only `decision_ledger` |
+| **Healthcare & Clinical Operations** | Clinical intake triage, prior-authorization payer SOP verification, care-coordination handoffs | HIPAA PII masking (`pii_token_vault`), NFKC citation grounding on payer SOPs (`UNGROUNDED_CITATION`), clinician Tier 3+ HITL sign-off (`hitl_checkpoints`) |
+| **Insurance (P&C, Life & Health)** | Claims adjudication, underwriting triage, policy-clause citation verification, SIU fraud escalation | `RAG_INSUFFICIENT_EVIDENCE` fail-closed clause verification, Risk `>= 3` mandatory rollback & quarantine, separation-of-duties (`reviewer_id != requester_id`) |
+| **Pharmacy & Life Sciences** | Formulary checks, drug-interaction escalation, controlled-substance dispensing guardrails | Deterministic Python execution overwriting (zero LLM command/SQL synthesis), `ActionType` Enum allowlists, Cedar `forbid-wins` policy gates |
+| **Cloud FinOps & SecOps** | Cloud waste remediation, rightsizing, least-privilege IAM synthesis, incident containment | `finops` domain pack (`governance/domains/finops_reference.md`), EC2 `>65%` memory safety floors, commitment checks, `agent_registry.yaml` runtime kill-switch (`QUARANTINED`) |
 
 ### Complete Template Capabilities & Enterprise Features (1–37)
 

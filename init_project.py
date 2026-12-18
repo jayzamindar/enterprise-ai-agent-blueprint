@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.9.1"
+TEMPLATE_VERSION: Final[str] = "v1.9.2"
 
 DOMAIN_PACK_FILES: Final[dict[str, str]] = {
     "finops": "finops_reference.md",
@@ -1918,6 +1918,27 @@ def run_template_drift_check(repo_root: Path) -> bool:
                     f"README.md Capabilities (1–{expected_n}) count/numbering mismatch: found {found_nums}"
                 )
 
+        required_readme_sections_and_tokens = (
+            "Supported AI Project Architectures",
+            "Cross-Industry Adaptations",
+            "Multi-Agent",
+            "RAG",
+            "MCP",
+            "A2A",
+            "Banking",
+            "Global Shipping",
+            "Healthcare",
+            "Insurance",
+            "Pharmacy",
+        )
+        missing_readme_tokens = [
+            tok for tok in required_readme_sections_and_tokens if tok not in readme_text
+        ]
+        if missing_readme_tokens:
+            errors.append(
+                f"README.md missing Supported AI Project Architectures / Cross-Industry Adaptations tokens: {missing_readme_tokens}"
+            )
+
     # 9b. Context firewall templates validation (.dockerignore, .claudeignore, .cursorignore)
     for fw_name, fw_body in CONTEXT_FIREWALL_FILES.items():
         missing_fw = [pat for pat in REQUIRED_FIREWALL_PATTERNS if pat not in fw_body]
@@ -1958,6 +1979,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print("  [PASS] Bootstrapper wrappers (bootstrap.ps1, bootstrap.sh) parity verified")
     print("  [PASS] README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams")
     print("  [PASS] README.md Capabilities (1–N) heading and numbered list parity")
+    print("  [PASS] README.md Supported AI Project Architectures & Cross-Industry Adaptations tables verified")
     print("  [PASS] Relative Markdown link check: missing=[]")
     print("=================================================================\n")
     return True
