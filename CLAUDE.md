@@ -1,4 +1,4 @@
-# CLAUDE.md — Universal Agent Entrypoint Pointer (`v1.9.0`)
+# CLAUDE.md — Universal Agent Entrypoint Pointer (`v1.9.1`)
 
 > **Single Source of Truth:** Whether you are Claude, Qwen, DeepSeek, GPT, Cline, or any autonomous coding agent, load and strictly enforce [`GEMINI.md`](GEMINI.md) (Tier-1 Kernel), [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md) (12-Phase Roadmap), [`PROJECT_MAP.md`](PROJECT_MAP.md), [`governance/modules/`](governance/modules/README.md) (Tier-2 Specs), and [`governance/domains/finops_reference.md`](governance/domains/finops_reference.md) (Active Domain Pack).
 
@@ -14,5 +14,5 @@
 
 ## 3. Operational Modes, Handoffs & All-Files Propagation
 - **End-of-Phase Protocol:** Update `AUDIT_REMEDIATION_LOG.md` Sec 3, `PROJECT_MAP.md`, and `BUILD_PROMPT.md` (`encoding="utf-8"`), commit cleanly, and emit the 5-Part Fresh-Session Handoff Prompt (`Recommended Model Tier:` `[BUILDER TIER]` / `[DEEP-REASONING TIER]`).
-- **`AUDIT ONLY` & `CR-GUARD`:** `AUDIT ONLY` writes solely to `Forensics.md`. `CR-GUARD` enforces `CR-GATE-1..4` and the Additive-Only Invariant (`⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` + `"APPROVED"` halt before any rule removal).
-- **Template Evolution (`Enhance Template:`) & All-Files Propagation Guardrail:** Follow `modular_prompt.md` Sec 7, inspect/sync **every** file across all 8 repository categories (no skipping secondary files), emit the **Complete Repository File-Sync Audit Checklist**, and pass `python init_project.py --check-template`.
+- **`AUDIT ONLY` & `CR-GUARD`:** `AUDIT ONLY` writes solely to `Forensics.md` under the **Zero-Hallucination & Evidence-Backed Audit Guardrail** (physically read every file/Tier-2 module, cite verified `file:line`, never fabricate SHAs/regexes/counts, include verbatim terminal receipts). `CR-GUARD` enforces `CR-GATE-1..4` and the Additive-Only Invariant (`⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` + `"APPROVED"` halt before any rule removal).
+- **Template Evolution (`Enhance Template:`) & 7-Stage Ordered All-Files Propagation:** Follow `modular_prompt.md` Sec 7's **7-Stage Ordered Update Sequence**, inspect/sync **every** file across all 8 repository categories (no skipping secondary files), emit the **Complete Repository File-Sync Audit Checklist**, and pass `python init_project.py --check-template`.

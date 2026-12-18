@@ -1,6 +1,6 @@
 # Tier-2 Module: Packaging Security, Supply-Chain CI/CD & Rollback (`packaging_and_release.md`)
 
-> **Loaded on Demand For:** Phases `1.2`, `7.2`, `7.4`, `8.1`, `8.4`, and `10.1` (keeps `GEMINI.md < 380` and `Enterprise_Blueprint.md < 440` lines).
+> **Loaded on Demand For:** Phases `1.2`, `7.2`, `7.4`, `8.1`, `8.4`, and `10.1` (`v1.9.1` — keeps [`GEMINI.md`](../../GEMINI.md) `<= 240` and [`Enterprise_Blueprint.md`](../../Enterprise_Blueprint.md) `<= 260` lines).
 
 ## 1. GitHub Actions Supply-Chain Pinning & Least-Privilege OIDC (`FOR-169-01`)
 1. **Immutable 40-Char Commit SHA Pinning:** Every third-party action in `.github/workflows/ci.yml` and `.github/workflows/release-container.yml` (`actions/checkout`, `actions/setup-python`, `astral-sh/setup-uv`, `docker/login-action`, `docker/setup-buildx-action`, `docker/build-push-action`, `aws-actions/configure-aws-credentials`, `azure/login`, `google-github-actions/auth`) **MUST** be pinned to a full 40-hex commit SHA with a human-readable version comment (e.g., `uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2`). Mutable `@v4` or `@main` tags are strictly forbidden.

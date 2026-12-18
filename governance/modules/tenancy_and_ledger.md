@@ -1,6 +1,6 @@
 # Tier-2 Module: Multi-Principal Tenancy & Append-Only Decision Ledger (`tenancy_and_ledger.md`)
 
-> **Loaded on Demand For:** Phases `5.3`, `5.10`, `5.11`, `6.3`, `6.7`, `9.2`, and `9.10` (keeps `GEMINI.md < 380` and `Enterprise_Blueprint.md < 440` lines).
+> **Loaded on Demand For:** Phases `5.3`, `5.10`, `5.11`, `6.3`, `6.7`, `9.2`, and `9.10` (`v1.9.1` — keeps [`GEMINI.md`](../../GEMINI.md) `<= 240` and [`Enterprise_Blueprint.md`](../../Enterprise_Blueprint.md) `<= 260` lines).
 
 ## 1. DB-Backed Multi-Principal Tenancy (`ADV-007`: `api_principals` & `X-Principal-Key`)
 1. **Per-Principal Identity Table (`api_principals`):** Provision an `api_principals` SQLite WAL table via `PRAGMA user_version` migration with columns `(principal_id TEXT PRIMARY KEY, key_hash TEXT NOT NULL, tenant_id TEXT NOT NULL CHECK(length(trim(tenant_id)) > 0), role TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, expires_at_ms INTEGER, created_at_ms INTEGER NOT NULL)`.

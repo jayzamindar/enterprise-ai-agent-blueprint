@@ -1,6 +1,6 @@
 # Tier-2 Optional Module: Databricks Unity Catalog, SQL Warehouse & Spark Governance (`databricks.md`)
 
-> **Loaded on Demand For:** Projects integrating Databricks SQL Warehouses, Unity Catalog, or Spark compute (Phases `2`–`6`, `9`, and `10`), keeping `GEMINI.md < 380` and `Enterprise_Blueprint.md < 440` lines.
+> **Loaded on Demand For:** Projects integrating Databricks SQL Warehouses, Unity Catalog, or Spark compute (Phases `2`–`6`, `9`, and `10`, `v1.9.1` — keeps [`GEMINI.md`](../../GEMINI.md) `<= 240` and [`Enterprise_Blueprint.md`](../../Enterprise_Blueprint.md) `<= 260` lines).
 
 ## 1. Unity Catalog `catalog.schema.table` Allowlisting
 1. **Strict 3-Part Identifier Validation:** Every table or view accessed by `{{PROJECT_TITLE}}` (`{{PROJECT_ID}}`) **MUST** be validated against an explicit `DATABRICKS_ALLOWED_TABLES` allowlist using canonical 3-part Unity Catalog names (`catalog.schema.table`).

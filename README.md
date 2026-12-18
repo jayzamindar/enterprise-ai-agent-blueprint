@@ -15,14 +15,17 @@
   <img src="https://img.shields.io/badge/Pydantic-v2.0+-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Dual--Transport-blueviolet?style=for-the-badge" alt="MCP Dual-Transport" />
   <img src="https://img.shields.io/badge/Security-Cryptographic%20HMAC-success?style=for-the-badge" alt="Cryptographic HMAC" />
-  <img src="https://img.shields.io/badge/Governance-v1.9.0%20Enterprise-blue?style=for-the-badge" alt="v1.9.0 Enterprise Standard" />
+  <img src="https://img.shields.io/badge/Governance-v1.9.1%20Enterprise-blue?style=for-the-badge" alt="v1.9.1 Enterprise Standard" />
   <img src="https://img.shields.io/badge/Coverage-≥90%25-brightgreen?style=for-the-badge" alt="Coverage ≥90%" />
 </p>
 
 > **Universal Template Standard:** Tier-1 Enterprise Autonomous Agent Governance Framework.  
 > **Status:** Turnkey Standalone Template Repository with `{{...}}` Universal Parameter Tokens.  
 > **Runtime:** Python 3.13+ Standard Library (Zero External Dependencies for Bootstrapping).  
-> **Forensic Memory:** 126 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`062` & `EBP-LH-001`–`064`).
+> **Forensic Memory:** 128 Battle-Tested Historical Loophole Defenses (`GEM-LH-001`–`063` & `EBP-LH-001`–`065`).
+>
+> **v1.9.1 7-Stage Ordered Propagation, Zero-Hallucination Audit & `Decimal` Canonicalization Highlights (`FOR-190-01`–`11`):**
+> Hardens every finding from the `v1.9.0` adversarial audit: (1) **Strict 7-Stage Ordered All-Files Propagation & Anti-Laziness Guardrail** across all 8 repository categories (`modular_prompt.md` Sec 7, `GEMINI.md`, `CLAUDE.md`, `.cursorrules`, `00-core-governance.mdc`); (2) **Zero-Hallucination & Evidence-Backed Audit Guardrail** (`AUDIT ONLY` physical-read, `file:line` proof, and verbatim terminal receipt mandate); (3) **Deterministic `Decimal` Fixed-Scale `.quantize(...)` Serialization** (`saga_and_resilience.md`, banning `Decimal.normalize()` `"1E+2"` exponent drift); (4) **Single `--domain-pack` Isolation & `INTERVIEW.md` Cleanup Parity** in `init_project.py`; and (5) **Expanded `--check-template` Drift Gate & Full `README.md` Sync** (`128` loopholes, `16` Q&As, `30` evals, `7`-section `modular_prompt.md`).
 >
 > **v1.9.0 Saga Resilience, Split Gateway Topology, FDE Discovery & Accounting Close Highlights:**
 > Adds 2 new Tier-2 modules ([saga_and_resilience.md](governance/modules/saga_and_resilience.md), [gateway_topology_and_memory.md](governance/modules/gateway_topology_and_memory.md)), FDE discovery ([docs/DISCOVERY_WORKSHOP_TEMPLATE.md](docs/DISCOVERY_WORKSHOP_TEMPLATE.md)), and the CloseGuard AI domain pack ([accounting_close_reference.md](governance/domains/accounting_close_reference.md) via `--domain-pack accounting-close`): (1) **Saga LIFO Compensators & Strict `Decimal` Sandbox** (`idempotency_key`, append-only `SAGA_STEP_EXEC`/`SAGA_COMPENSATE`/`SAGA_DEAD_LETTER`, per-`(tenant_id, session_id)` token-bucket rate limits, `SUM(debits) == SUM(credits)`); (2) **Split `read-gateway` vs. `ops-gateway` & Zero-Secret JIT Credential Brokering** (`mode=ro` read boundary, JIT credentials only after Cedar `ALLOW`, `A2ATaskEnvelope` `hop_count <= 5`, `(tenant_id, user_id, agent_id)` `MemoryService`); (3) **Cedar `POLICY_MODE` + Trace-Replay CLI, Two-Stage HITL (`24h` queue / `<= 300s` token), Pre-LLM PII Tokenization (`pii_token_vault`), & `RAG_INSUFFICIENT_EVIDENCE`**; and (4) **30-Case Golden Evals** (`EVAL-024`–`EVAL-030`, `126` loopholes).
@@ -87,9 +90,9 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 
 - **What It Covers at a Glance:** End-to-end AI engineering governance from plain-English idea refinement (`Refine Prompt:`), Phase -1 architecture & FinOps token budgeting, TDD code + frozen Pydantic v2 contracts, deterministic execution overwriting, 3-tier LLM fallback cascades, canonical JSON HMAC-SHA256 sealing, dual-transport MCP (`stdio` + SSE), CI/CD supply-chain gates, and multi-cloud deployment manifests (AWS ECS, Azure Container Apps, GCP Cloud Run).
 - **Ideal Regulated & High-Stakes Domains:** Built specifically for domains where hallucinated actions, math errors, or PII leaks are unacceptable—including **Insurance** (claims adjudication, underwriting triage, SIU fraud escalation), **Medical & Healthcare** (clinical intake, prior-authorization validation, HIPAA PII masking), **Pharmacy** (formulary checks, drug-interaction escalation, controlled-substance guardrails), **Banking & FinTech** (transaction compliance, credit/limit policy gates, tamper-evident audit trails), and **Cloud SecOps / FinOps**.
-- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.9.0` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
+- **Enterprise Scale-Up Path (Single-Container Golden Path → Fortune 100 Platform):** `v1.9.1` ships as a zero-bloat single-container Golden Path (`SQLite WAL` + `numpy`, API-key/HMAC auth, `512MB–2048MB` RAM). At Fortune 100 scale, the hexagonal architecture extends cleanly with per-user OAuth2/OIDC JWT + RAG document ACLs, Managed PostgreSQL + `pgvector`, Terraform/Bicep IaC, and Kafka/EventBridge async event queues.
 
-### Complete Template Capabilities & Enterprise Features (1–36)
+### Complete Template Capabilities & Enterprise Features (1–37)
 
 1. **1-Command Project Setup ([bootstrap.ps1](bootstrap.ps1) / [bootstrap.sh](bootstrap.sh) / [init_project.py](init_project.py)):** Spin up a brand-new repository or retrofit an existing codebase in seconds with one command—automatically setting up the Python environment, security hooks, and project docs (`--deploy-target`, `--orchestrator`, `--brief-file`, `--primary-model`, `--port`, `{{...}}` substitution, `.venv` provisioning).
 2. **Plain-English Idea Refinement ([modular_prompt.md](modular_prompt.md) & [INTERVIEW.md](INTERVIEW.md)):** Turn a rough 2-sentence business idea into a clear, engineer-ready specification before any code is written (`Refine Prompt: <idea>` generating `docs/BUSINESS_BRIEF.md`, protected by the Phase -1 Blank-Brief Guardrail).
@@ -106,7 +109,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 13. **Automated Quality, Trajectory & Anti-Cheating Gates ([evals/golden_cases.json](evals/golden_cases.json)):** Catch behavioral regressions before release by testing exact AI decision steps across models and blocking agents from skipping or faking tests (`ScriptedAnswerLLM` trajectory & `expected_tool_args`/`forbidden_tools` assertions, parallel eval grids + scorecard export, 1–5 LLM-as-a-Judge, `>= 90%` `pytest-cov`, `pytest-timeout`, `0 warnings`).
 14. **Cloud-Ready Containers, Supply-Chain Security & Doc Sync:** Ship hardened containers to AWS, Azure, or GCP with automated dependency checks and documentation that always matches the shipped code (non-root `python:3.13-slim` Docker + `HEALTHCHECK`, ECS/ACA/Cloud Run manifests, [.pre-commit-config.yaml](.pre-commit-config.yaml), `ruff`/`mypy`/`pip-audit`, [README_TEMPLATE.md](README_TEMPLATE.md), [CHEATSHEET_TEMPLATE.md](CHEATSHEET_TEMPLATE.md), `1a–1f` Mermaid diagrams).
 15. **Full Build Cost & Change History Ledger ([AUDIT_REMEDIATION_LOG.md](AUDIT_REMEDIATION_LOG.md)):** Give leadership a clear, audit-ready timeline of every feature, security fix, change request, and AI token dollar spent (`CR-XXX` entries + Phase `-1`–`12` `Est.` vs. `Actual/Measured` FinOps ledger).
-16. **Institutional Bug Memory ([Blueprint_Debug_Log.md](Blueprint_Debug_Log.md)):** Stop teams from repeating the same subtle production bugs by baking **126 battle-tested loophole defenses** directly into every new project (`GEM-LH-001`–`062` and `EBP-LH-001`–`064`).
+16. **Institutional Bug Memory ([Blueprint_Debug_Log.md](Blueprint_Debug_Log.md)):** Stop teams from repeating the same subtle production bugs by baking **128 battle-tested loophole defenses** directly into every new project (`GEM-LH-001`–`063` and `EBP-LH-001`–`065`).
 17. **Hybrid Search & Verified Citation Grounding (`SQLite FTS5` + Vector RRF):** Combine keyword and semantic search so every AI claim must point to an exact verified document chunk and character span—automatically quarantining ungrounded answers (`RRF k=60`, NFKC-normalized offset bounds `0 <= start_offset < end_offset <= len(canonical_chunk_text)`, `UNGROUNDED_CITATION` fail-closed gate).
 18. **Stateful Human-in-the-Loop (HITL) Pause & Resume (`POST /v1/plans/{plan_id}/resume`):** Pause high-risk (`Tier 3+`) approvals mid-workflow in a tamper-evident database checkpoint and resume cleanly after verified human sign-off (HMAC-SHA256 `checkpoint_signature`, authenticated `reviewer_id` binding, single-use `approval_token` atomic SQLite WAL compare-and-swap, `<= 300s` TTL).
 19. **Tenant-Isolated Semantic Caching & Token Deduplication:** Reuse verified answers for repeat low-risk questions per tenant to slash API spend while blocking cross-tenant leaks and high-risk cache shortcuts (`(tenant_id, embedding_model_id)` partitioning, cosine `>= 0.96`, `SEMANTIC_CACHE_MAX_ENTRIES=1000` eviction, `Risk >= 3` bypass, and post-cache `GuardrailEngine` HMAC re-sealing).
@@ -127,6 +130,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 34. **Split `read-gateway` / `ops-gateway`, JIT Credential Brokering, `A2ATaskEnvelope` & 3-Tuple Memory (`v1.9.0`):** Isolate `read-gateway` (`mode=ro`, zero write secrets) from `ops-gateway`, broker JIT credentials only after Cedar `ALLOW`, enforce `A2ATaskEnvelope` (`hop_count <= 5`, `parent_trace_id`, `attenuated_scopes`), and partition `MemoryService` by `(tenant_id, user_id, agent_id)` with Cedar gating in [governance/modules/gateway_topology_and_memory.md](governance/modules/gateway_topology_and_memory.md).
 35. **Cedar Shadow Mode + Trace-Replay CLI, Two-Stage HITL (`24h` / `<=300s`), Pre-LLM PII Tokenization & `RAG_INSUFFICIENT_EVIDENCE` (`v1.9.0`):** Add `POLICY_MODE=ENFORCE | LOG_ONLY` (forbidden in prod) + offline `mode=ro` `decision_ledger` trace-replay CLI, `24h` `PENDING_APPROVAL` -> `EXPIRED_VOIDED` & `REJECTED_WITH_FEEDBACK` (max 3 revisions) while keeping `<= 300s` execution tokens, `pii_token_vault` (`BANK_ACCT_****4821`), and pre-generation reranker gating (`[doc_id:section:chunk_hash]`, `RAG_INSUFFICIENT_EVIDENCE`) in [governance/modules/agentcore_and_policy.md](governance/modules/agentcore_and_policy.md).
 36. **FDE Discovery Workshop Template, CloseGuard AI Domain Pack & 30-Case Golden Evals (`v1.9.0`):** Ship [docs/DISCOVERY_WORKSHOP_TEMPLATE.md](docs/DISCOVERY_WORKSHOP_TEMPLATE.md) (Working Backwards BRD, As-Is vs. To-Be Mermaid, Rules vs. AI vs. HITL table), [governance/domains/accounting_close_reference.md](governance/domains/accounting_close_reference.md) (`--domain-pack accounting-close`, `10d -> 3d` KPIs, `policies/close_guard.cedar`, `data/mock_gl/` planted `$50,000` injection fixture), and `EVAL-024`–`EVAL-030` (`30` cases) in [evals/golden_cases.json](evals/golden_cases.json).
+37. **7-Stage Ordered All-Files Propagation & Zero-Hallucination Audit Guardrails (`v1.9.1`):** Enforce a strict 7-stage dependency-ordered update sequence across all 8 repository categories during `Enhance Template:`, require physical file reads + exact `file:line` citations + verbatim terminal receipts during `AUDIT ONLY`, ban `Decimal.normalize()` scientific notation drift in favor of fixed-scale `.quantize(...)`, and isolate the selected `--domain-pack` in greenfield child repos.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -146,7 +150,7 @@ Autonomous coding agents frequently suffer from context drift, hallucinated APIs
 │                        ▼                                                 ▼                  │
 │   ┌──────────────────────────────────────────┐      ┌───────────────────────────────────┐   │
 │   │          Blueprint_Debug_Log.md          │      │          PROJECT_MAP.md           │   │
-│   │   (Incidents & 114 Forensic Loopholes)   │      │  (Compact < 60-Line Target Index) │   │
+│   │   (Incidents & 128 Forensic Loopholes)   │      │  (Compact < 60-Line Target Index) │   │
 │   └────────────────────┬─────────────────────┘      └───────────────────────────────────┘   │
 │                        │ Tracks Feature & Remediation Milestones                            │
 │                        ▼                                                                    │
@@ -176,7 +180,7 @@ flowchart LR
 
 2. **[`README_TEMPLATE.md`](README_TEMPLATE.md) & [`CHEATSHEET_TEMPLATE.md`](CHEATSHEET_TEMPLATE.md) (Target Project README & Study Cheatsheet Blueprints):**
    - `README_TEMPLATE.md` is cloned into new projects as the standardized target `README.md` template featuring sequential `0., 1., 2., 3...` Mermaid diagrams, pipeline tables, N-tier HITL semantic color-harmony walkthroughs, and quickstart guides.
-   - `CHEATSHEET_TEMPLATE.md` provides a parameter-driven executive/interview study guide out of the box (45-second screen-share hook, quick-recall module map, architectural trade-off defenses, 15 Principal AI Architect & Security Q&As, and Phase 12.5 FinOps cost summary).
+   - `CHEATSHEET_TEMPLATE.md` provides a parameter-driven executive/interview study guide out of the box (45-second screen-share hook, quick-recall module map, architectural trade-off defenses, 16 Principal AI Architect & Security Q&As, and Phase 12.5 FinOps cost summary).
 
 3. **[`CLAUDE.md`](CLAUDE.md) & [`.cursorrules`](.cursorrules) (Universal Model Entrypoint Pointers):**
    - Model-agnostic governance entrypoints instructing Claude, Qwen, DeepSeek, Cline, and Cursor agents to enforce `GEMINI.md`, `Enterprise_Blueprint.md`, Phase -1 Architect PLAN Mode, operational modes (`Refine Prompt`, `AUDIT ONLY`, `CR-GUARD`), and the 5-Part Handoff Standard.
@@ -193,7 +197,7 @@ flowchart LR
 
 6. **[`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) (Living Operational Ledger & Forensic Memory):**
    - Centralizes real-time incident tracking across all build phases using a strict 5-step operational protocol (quarantine, forensic RCA, fix implementation, regression test, ledger recording).
-   - **Historical Loophole Registry:** Permanently preserves **114 battle-tested architectural loophole entries** (`GEM-LH-001` through `GEM-LH-056` and `EBP-LH-001` through `EBP-LH-058`) documenting edge cases so new projects never repeat identical design flaws.
+   - **Historical Loophole Registry:** Permanently preserves **128 battle-tested architectural loophole entries** (`GEM-LH-001` through `GEM-LH-063` and `EBP-LH-001` through `EBP-LH-065`) documenting edge cases so new projects never repeat identical design flaws.
 
 7. **[`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md) (Chronological Feature & Remediation Ledger):**
    - Standardized, permanent chronological ledger of all proactive feature additions, architectural enhancements, Build Token & Cost FinOps Ledger (`Section 3`), and red-team security remediations across all versions and build phases.
@@ -203,7 +207,7 @@ flowchart LR
    - Enables targeted line-range reads and eliminates prompt context rot from re-reading whole repository trees.
 
 9. **[`modular_prompt.md`](modular_prompt.md) (7-Section Reusable Operator Prompt Registry & `BUILD_PROMPT.md`):**
-   - Standardized copy-paste prompt templates for: (1) Human-to-Architect Prompt Refiner, (2) Guided Autopilot Progression, (3) Read-Only Forensic Audit (`AUDIT ONLY` $\to$ `Forensics.md`), (4) Mid-Build Change Request (`CR-GUARD`), (5) Runtime Application Prompts, and (6) Cross-Model Red-Team Reviews, paired with Day-0 `BUILD_PROMPT.md` scaffolding and incremental per-phase prompt appending (`Phase -1` through `Phase 12`).
+   - Standardized copy-paste prompt templates for: (1) Human-to-Architect Prompt Refiner, (2) Guided Autopilot Progression, (3) Read-Only Forensic Audit (`AUDIT ONLY` $\to$ `Forensics.md`), (4) Mid-Build Change Request (`CR-GUARD`), (5) Runtime Application Prompts, (6) Cross-Model Red-Team Reviews, and (7) Master Template Evolution (`Enhance Template:` 7-Stage Ordered Update Sequence), paired with Day-0 `BUILD_PROMPT.md` scaffolding and incremental per-phase prompt appending (`Phase -1` through `Phase 12`).
 
 10. **[`QUICKSTART_INSTRUCTIONS.md`](QUICKSTART_INSTRUCTIONS.md) (1-Command Operator Onboarding & Daily Triggers):**
     - Concise operator manual for spinning up greenfield GitHub template repos or retrofitting existing brownfield repositories with `bootstrap.ps1` / `bootstrap.sh`, `.venv`, and VS Code.
@@ -212,14 +216,14 @@ flowchart LR
     - Automated Windows PowerShell and POSIX Bash wrappers that create `.venv`, install `ruff`/`mypy`/`pytest`/`pytest-cov`/`pytest-timeout`/`pre-commit`, activate `.pre-commit-config.yaml` hooks, invoke `init_project.py` (including `--retrofit`), and launch VS Code.
 
 12. **[`.pre-commit-config.yaml`](.pre-commit-config.yaml) & [`evals/golden_cases.json`](evals/golden_cases.json) (Local Pre-Commit Gates & Golden Evaluation Dataset):**
-    - Enforces local `ruff`, `mypy`, secret-hygiene, and UTF-8 checks prior to commit, alongside a 23-case domain-adaptable deterministic evaluation dataset (`EVAL-001`–`EVAL-023`) verifying risk scoring, HITL escalation, fail-closed quarantine, tenant-isolated memory, A2A SSRF/cycle defense, Databricks Unity Catalog allowlisting, Cedar `forbid-wins` policy-as-code, quarantined agent kill-switches, and skill path-traversal invariants.
+    - Enforces local `ruff`, `mypy`, secret-hygiene, and UTF-8 checks prior to commit, alongside a 30-case domain-adaptable deterministic evaluation dataset (`EVAL-001`–`EVAL-030`) verifying risk scoring, HITL escalation, fail-closed quarantine, tenant-isolated memory, A2A SSRF/cycle defense, Databricks Unity Catalog allowlisting, Cedar `forbid-wins` policy-as-code, quarantined agent kill-switches, LIFO Saga rollbacks, strict `Decimal` sandboxes, split gateways, and skill path-traversal invariants.
 
 13. **[`init_project.py`](init_project.py) (The Zero-Dependency Project Bootstrapper):**
     - Standalone Python 3.13+ standard library automation script.
     - Automates cloning, input validation, atomic `{{...}}` token substitutions, checkbox re-initialization, Day-0 `BUILD_PROMPT.md` scaffolding, non-destructive `--retrofit` brownfield onboarding, directory scaffolding, Git repository initialization, `--check-template` 6-file drift verification, and post-run residual audits.
 
 14. **[`INTERVIEW.md`](INTERVIEW.md) (Live Screen-Share Interview Playbook):**
-    - Plain-English executive walkthrough for live technical interviews: 90-second 4-click screen-share hook, technical-to-business translation table, 3 role-specific portfolio pivot bridges, top 8 interview Q&As, and a 30-second pre-call checklist (automatically cleaned up in fresh child repos, which use [`CHEATSHEET.md`](CHEATSHEET_TEMPLATE.md)).
+    - Plain-English executive walkthrough for live technical interviews: 90-second 4-click screen-share hook, technical-to-business translation table, 3 role-specific portfolio pivot bridges, top 16 interview Q&As, and a 30-second pre-call checklist (automatically cleaned up in fresh child repos, which use [`CHEATSHEET.md`](CHEATSHEET_TEMPLATE.md)).
 
 ---
 
@@ -349,14 +353,15 @@ python init_project.py --retrofit --project-id my-existing-service --target-dir 
 | `--brief-file` | `path \| None` | `None` | Copy and render a pre-written business brief Markdown file directly into `docs/BUSINESS_BRIEF.md` during spin-up |
 | `--idea` | `str \| None` | `None` | Pre-fill `docs/BUSINESS_BRIEF.md` Section 1 with a plain-English 1-sentence business idea |
 | `--keep-bootstrap` | Flag | `False` | Retain `init_project.py`, `QUICKSTART_INSTRUCTIONS.md`, `bootstrap.ps1`, and `bootstrap.sh` in fresh child repos |
+| `--domain-pack` | `finops`, `accounting-close` | `finops` | Pluggable domain pack copied into `governance/domains/` and pre-seeded in `docs/BUSINESS_BRIEF.md` |
 | `--check-template` | Flag | `False` | Run the master template drift, parity, link, and loophole verification suite and exit |
 
 ### What `init_project.py` Automates:
 1. **Input Validation:** Enforces kebab-case project IDs (`^[a-z][a-z0-9-]*[a-z0-9]$`), PEP 8 package identifiers (`^[a-z][a-z0-9_]*$`), and valid port numbers (`1024`–`65535`).
-2. **Safe Isolated Cloning:** Copies [`GEMINI.md`](GEMINI.md), [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md), [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md), [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md), [`README.md`](README.md), [`README_TEMPLATE.md`](README_TEMPLATE.md), [`CHEATSHEET_TEMPLATE.md`](CHEATSHEET_TEMPLATE.md), [`CLAUDE.md`](CLAUDE.md), [`.cursorrules`](.cursorrules), [`PROJECT_MAP.md`](PROJECT_MAP.md), [`modular_prompt.md`](modular_prompt.md), [`QUICKSTART_INSTRUCTIONS.md`](QUICKSTART_INSTRUCTIONS.md), [`bootstrap.ps1`](bootstrap.ps1), [`bootstrap.sh`](bootstrap.sh), [`.pre-commit-config.yaml`](.pre-commit-config.yaml), [`evals/golden_cases.json`](evals/golden_cases.json), and [`init_project.py`](init_project.py) into `--target-dir`, leaving the original template repository pristine (or requires explicit `--force` / `--retrofit` for in-place modifications).
+2. **Safe Isolated Cloning:** Copies [`GEMINI.md`](GEMINI.md), [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md), [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md), [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md), [`README.md`](README.md), [`README_TEMPLATE.md`](README_TEMPLATE.md), [`CHEATSHEET_TEMPLATE.md`](CHEATSHEET_TEMPLATE.md), [`CLAUDE.md`](CLAUDE.md), [`.cursorrules`](.cursorrules), [`.cursor/rules/*.mdc`](.cursor/rules/00-core-governance.mdc), [`PROJECT_MAP.md`](PROJECT_MAP.md), [`modular_prompt.md`](modular_prompt.md), [`QUICKSTART_INSTRUCTIONS.md`](QUICKSTART_INSTRUCTIONS.md), [`bootstrap.ps1`](bootstrap.ps1), [`bootstrap.sh`](bootstrap.sh), [`.pre-commit-config.yaml`](.pre-commit-config.yaml), [`evals/golden_cases.json`](evals/golden_cases.json), [`docs/DISCOVERY_WORKSHOP_TEMPLATE.md`](docs/DISCOVERY_WORKSHOP_TEMPLATE.md), [`governance/modules/`](governance/modules/README.md), the selected [`governance/domains/`](governance/domains/finops_reference.md) pack, and [`init_project.py`](init_project.py) into `--target-dir`, leaving the original template repository pristine (or requires explicit `--force` / `--retrofit` for in-place modifications).
 3. **Universal Placeholder Reconfiguration:** Replaces `{{PROJECT_ID}}`, `{{PACKAGE_NAME}}`, `{{PROJECT_TITLE}}`, `{{MCP_URI_PREFIX}}`, `{{DB_PREFIX}}`, `{{ENV_PREFIX}}`, `{{DEPLOY_TARGET_LABEL}}`, `{{MAX_MEMORY_MB}}`, `{{MEMORY_WATCH_MB}}`, `{{MAX_OUTPUT_TOKENS}}`, `{{ORCHESTRATION_POLICY}}`, and `{{CLOUD_DEPLOYMENT_GUIDE}}` across all files.
 4. **Task & Checkbox Reset:** Re-initializes all completed tasks (`- [x]`) in [`Enterprise_Blueprint.md`](Enterprise_Blueprint.md) back to open status (`- [ ]`) (skipped in `--retrofit` mode to preserve brownfield progress).
-5. **State & Incident Ledger Reset:** Resets Section 2 of [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) to a single clean baseline initialization entry while **100% preserving Section 3 historical architectural loopholes** (`GEM-LH-001` through `GEM-LH-054` and `EBP-LH-001` through `EBP-LH-056`), and resets Section 2 of [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md) to a clean baseline initialization entry (preserved in `--retrofit` mode).
+5. **State & Incident Ledger Reset:** Resets Section 2 of [`Blueprint_Debug_Log.md`](Blueprint_Debug_Log.md) to a single clean baseline initialization entry while **100% preserving Section 3 historical architectural loopholes** (`GEM-LH-001` through `GEM-LH-063` and `EBP-LH-001` through `EBP-LH-065`), and resets Section 2 of [`AUDIT_REMEDIATION_LOG.md`](AUDIT_REMEDIATION_LOG.md) to a clean baseline initialization entry (preserved in `--retrofit` mode).
 6. **Starter Skeleton Scaffolding (`--scaffold-dirs`):** Generates package and test skeletons (`src/<package>/__init__.py`, `tests/__init__.py`, `docs/`, `prompts/modules/`, `skills/`) with valid package metadata.
 7. **Git Repository Initialization (`--git-init`):** Initializes a fresh Git repository on branch `main`, generates a comprehensive production `.gitignore`, and stages initial governance files (`git add .`).
 8. **Automated Post-Run Residual & Token Audit:** Scans all generated files to guarantee **zero unreplaced `{{...}}` tokens** and **zero legacy template tokens** remain, printing `[PASS]` confirmations.
@@ -370,7 +375,7 @@ python init_project.py --retrofit --project-id my-existing-service --target-dir 
 | **Phase -1 Architect PLAN Mode** | Upload `URD.md` / `PRD.md` / `docs/BUSINESS_BRIEF.md` or send initial prompt | 5-artifact plan (gap analysis, model/pricing, trade-off matrix, FinOps budget, domain contract) + `APPROVED` halt gate. |
 | **Read-Only Forensic Audit** | `Run Read-Only Forensic Audit` (`AUDIT ONLY` Mode) | 5-pillar inspection written exclusively to `Forensics.md` with `APPROVED` halt gate; zero `src/`/`tests/` edits. |
 | **Mid-Build Change Request** | `Change Request: <requirement>` (`CR-GUARD` Mode) | Enforces `CR-GATE-1`..`4` (baseline green lock, additive-only check, blast-radius `APPROVED` gate, regression + `CR-XXX` log). |
-| **Master Template Evolution** | `Enhance Template: <plain-English idea>` (or `implement issue #<N>`) | 4-stage critique, Tier-2 modular routing (`governance/modules/`), 6-file + `README.md` `(1–N)` sync, and `--check-template`. |
+| **Master Template Evolution** | `Enhance Template: <plain-English idea>` (or `implement issue #<N>`) | 7-Stage Ordered Update Sequence, Tier-2 modular routing (`governance/modules/`), 8-category + `README.md` `(1–N)` sync, and `--check-template`. |
 
 ---
 
@@ -382,9 +387,9 @@ Whether you are a human engineer or an autonomous AI coding agent, follow this e
    - Copy `.env.example` to `.env` (`cp .env.example .env` on Linux/macOS, or `Copy-Item .env.example .env` on Windows PowerShell).
    - Configure secrets: `GEMINI_API_KEY`, `PLAN_SIGNING_SECRET`, `MCP_API_KEY`, and optional `OPENROUTER_API_KEY`.
    - Review [`PROJECT_MAP.md`](PROJECT_MAP.md) to familiarize with the module layout and target file responsibilities without running full directory scans.
-2. **Review Domain Action Permits in `GEMINI.md`:**
-   - Locate `[DOMAIN REFERENCE]` in Section 3.1: Replace reference cloud infrastructure verbs (`TERMINATE_INSTANCE`, `STOP_INSTANCE`, etc.) with your domain's canonical state mutations (e.g., `REVOKE_ACCESS`, `ISOLATE_HOST`, `EXECUTE_TRADE`, `FLAG_TRANSACTION`).
-   - In Section 3.2: Bind those canonical action verbs to deterministic Python templates (IAM policies, CLI strings, rollback routines) ensuring zero LLM command synthesis.
+2. **Review Domain Action Permits in `governance/domains/`:**
+   - Locate `[DOMAIN REFERENCE]` in [`governance/domains/finops_reference.md`](governance/domains/finops_reference.md) (or [`accounting_close_reference.md`](governance/domains/accounting_close_reference.md)): Replace reference actions with your domain's canonical `ActionType` Literal Enum state mutations (e.g., `REVOKE_ACCESS`, `ISOLATE_HOST`, `EXECUTE_TRADE`, `FLAG_TRANSACTION`).
+   - Bind those canonical action verbs to deterministic Python templates (IAM policies, CLI strings, rollback routines) ensuring zero LLM command synthesis.
 3. **Align Living Roadmap in `Enterprise_Blueprint.md` & Initialize Ledgers:**
    - In Phase 2.1: Adjust domain model filenames under `src/{{PACKAGE_NAME}}/models/` and heuristics under `src/{{PACKAGE_NAME}}/heuristics/`.
    - In Phase 5: Adjust registered MCP tools and prompts under `{{MCP_URI_PREFIX}}://...`.
@@ -399,13 +404,13 @@ Whether you are a human engineer or an autonomous AI coding agent, follow this e
 
 ## 5. Post-Bootstrap Domain Customization Protocol
 
-After running [`init_project.py`](init_project.py), engineers must manually customize **five domain-specific sections** to align the governance suite with their project's domain requirements (e.g., healthcare informatics, cybersecurity, financial trading):
+After running [`init_project.py`](init_project.py), Phase `-1` (`"APPROVED"` Gate) adapts the active domain pack in `governance/domains/` and `Enterprise_Blueprint.md` (replacing `[DOMAIN REFERENCE: CLOUD FINOPS]` defaults with your target domain, e.g., healthcare informatics, cybersecurity, or financial trading):
 
-1. **[`GEMINI.md`](GEMINI.md) Section 3.1 (`ActionType` Enum Allowlist):**
+1. **Active Domain Pack (`governance/domains/<domain>.md`) `ActionType` Enum Allowlist:**
    - Replace the reference FinOps cloud infrastructure actions (`TERMINATE_INSTANCE`, `STOP_INSTANCE`, `MODIFY_S3_LIFECYCLE`, etc.) with your domain's canonical state mutations (e.g., `BLOCK_IP`, `REVOKE_CREDENTIAL`, `ISOLATE_NODE`, `FLAG_TRANSACTION`).
-2. **[`GEMINI.md`](GEMINI.md) Section 3.2 (`Deterministic Execution Overwriting`):**
+2. **Active Domain Pack (`governance/domains/<domain>.md`) Deterministic Execution Overwriting:**
    - Bind each canonical action verb to deterministic Python template functions (IAM policies, API execution payloads, rollback commands), ensuring the LLM never synthesizes executable commands directly.
-3. **[`GEMINI.md`](GEMINI.md) Section 3.8 (`[Reference Domain Implementation: Cloud FinOps & SRE]`):**
+3. **Active Domain Pack (`governance/domains/<domain>.md`) Safety Floors & Catalogs:**
    - Replace reference FinOps heuristics (EC2 CPU/memory floors, S3 object size thresholds) with your domain's specific safety bounds (e.g., maximum transaction velocity, blast-radius container caps, patient data redaction rules).
 4. **[`Enterprise_Blueprint.md`](Enterprise_Blueprint.md) Phases 2–4 (`Domain Heuristics & Guardrails`):**
    - Replace the reference FinOps heuristics (EC2, RDS, S3, EBS, EIP rules) with your domain's deterministic rule engines, automated rollback generators, and catalog lookup structures.

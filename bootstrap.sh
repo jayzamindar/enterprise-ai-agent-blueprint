@@ -149,6 +149,7 @@ if "$PY_BIN" -m ruff --version >/dev/null 2>&1; then
   [ -d "tests" ] && RUFF_TARGETS="$RUFF_TARGETS tests/"
   if [ -n "$RUFF_TARGETS" ]; then
     "$PY_BIN" -m ruff check $RUFF_TARGETS
+    "$PY_BIN" -m ruff format --check $RUFF_TARGETS
   fi
 else
   echo "[pre-commit] WARNING: ruff not installed in .venv; skipping ruff check." >&2

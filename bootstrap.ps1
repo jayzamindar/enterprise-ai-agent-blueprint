@@ -101,6 +101,7 @@ if ((Test-Path ".git") -and (Test-Path ".pre-commit-config.yaml") -and (Test-Pat
             "  [ -d `"tests`" ] && RUFF_TARGETS=`"`$RUFF_TARGETS tests/`""
             "  if [ -n `"`$RUFF_TARGETS`" ]; then"
             "    `"`$PY_BIN`" -m ruff check `$RUFF_TARGETS"
+            "    `"`$PY_BIN`" -m ruff format --check `$RUFF_TARGETS"
             "  fi"
             "else"
             "  echo `"[pre-commit] WARNING: ruff not installed in .venv; skipping ruff check.`" >&2"

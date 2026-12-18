@@ -1,12 +1,12 @@
 # Project Map — Universal Enterprise AI Agent Blueprint
 
-> Compact repository index (`< 60` lines) | Python 3.13+ | True 2-Tier Hub-and-Spoke Architecture (`v1.9.0`).
+> Compact repository index (`< 60` lines) | Python 3.13+ | True 2-Tier Hub-and-Spoke Architecture (`v1.9.1`).
 
 ## Tier-1 Kernel, Entrypoints & Ledgers
 - `GEMINI.md` (`<=240` lines) - Tier-1 Constitutional Kernel, Phase `-1` gate, All-Files Propagation Guardrail, & Tier-2 Routing Table.
 - `Enterprise_Blueprint.md` (`<=260` lines) - 12-phase engineering roadmap, DoD, and active checklist.
 - `CLAUDE.md`, `.cursorrules` (`<=60` lines) & `.cursor/rules/*.mdc` - Thin entrypoints & glob-scoped Cursor rules (`00-core`, `10-security`, `20-rag`, `30-deploy`).
-- `Blueprint_Debug_Log.md` & `AUDIT_REMEDIATION_LOG.md` - `126/126` loophole registry (`GEM-LH`/`EBP-LH`), `CR-XXX`, & FinOps ledger.
+- `Blueprint_Debug_Log.md` & `AUDIT_REMEDIATION_LOG.md` - `128/128` loophole registry (`GEM-LH`/`EBP-LH`), `CR-XXX`, & FinOps ledger.
 - `README.md`, `README_TEMPLATE.md`, `CHEATSHEET_TEMPLATE.md`, `QUICKSTART_INSTRUCTIONS.md`, `INTERVIEW.md`, `BUILD_PROMPT.md` - Docs & Phase `-1..12` replay ledger.
 - `modular_prompt.md` - 7-section PromptOps registry (`Refine Prompt:`, Autopilot, `AUDIT ONLY`, `CR-GUARD`, Runtime, Red-Team, `Enhance Template:`).
 - `init_project.py`, `bootstrap.ps1`, `bootstrap.sh`, `.pre-commit-config.yaml`, `pyproject.toml`, `evals/golden_cases.json`, `tests/test_init_project.py`, `.github/workflows/ci.yml`.
@@ -31,4 +31,4 @@
 - `tests/`: `test_schemas.py`, `test_heuristics.py`, `test_reasoner.py`, `test_mcp.py`, `test_ledger.py`, `test_phase9_hardening.py`, `test_deploy_manifests.py`.
 
 ## Governance Triggers & Parity
-- `Refine Prompt:` | `"What is the first step?"` | `AUDIT BRIEF` (`Phase -1.5`) | `Where did we leave off?` | `Execute Phase <N>` | `AUDIT ONLY` | `CR-GUARD` | `Enhance Template:` | `All-Files Propagation` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `Recommended Model Tier:` | `python init_project.py --check-template`
+- `Refine Prompt:` | `"What is the first step?"` | `AUDIT BRIEF` (`Phase -1.5`) | `Where did we leave off?` | `Execute Phase <N>` | `AUDIT ONLY` (`Zero-Hallucination`) | `CR-GUARD` | `Enhance Template:` (`7-Stage`) | `All-Files Propagation` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `Recommended Model Tier:` | `python init_project.py --check-template`

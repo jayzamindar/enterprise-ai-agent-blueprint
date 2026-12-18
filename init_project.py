@@ -26,7 +26,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.9.0"
+TEMPLATE_VERSION: Final[str] = "v1.9.1"
+
+DOMAIN_PACK_FILES: Final[dict[str, str]] = {
+    "finops": "finops_reference.md",
+    "accounting-close": "accounting_close_reference.md",
+}
 
 REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
     ".env*",
@@ -404,7 +409,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
     parser.add_argument(
         "--check-template",
         action="store_true",
-        help="Run automated 6-file template drift, version parity, BUILD_PROMPT.md, loophole count (108/108), and link checks",
+        help="Run automated 8-category template drift, version parity, BUILD_PROMPT.md, loophole count (128/128), and link checks",
     )
     parser.add_argument(
         "--keep-bootstrap",
@@ -563,7 +568,11 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
 
 
 def clone_governance_files(
-    source_root: Path, target_dir: Path, dry_run: bool, retrofit: bool = False
+    source_root: Path,
+    target_dir: Path,
+    dry_run: bool,
+    retrofit: bool = False,
+    domain_pack: str = "finops",
 ) -> list[str]:
     """Clone master governance documents and blueprint files to target directory."""
     actions: list[str] = []
@@ -634,11 +643,14 @@ def clone_governance_files(
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
 
+    selected_domain_file = DOMAIN_PACK_FILES.get(domain_pack, "finops_reference.md")
     for mod_dir_name in ("skills", "governance/modules", "governance/domains", ".cursor/rules"):
         mod_src = source_root / mod_dir_name
         if mod_src.exists() and mod_src.is_dir():
             for mod_item in sorted(mod_src.rglob("*")):
                 if mod_item.is_file():
+                    if mod_dir_name == "governance/domains" and not retrofit and mod_item.name != selected_domain_file:
+                        continue
                     rel_mod = mod_item.relative_to(source_root)
                     mod_dst = target_dir / rel_mod
                     if retrofit and mod_dir_name == "skills" and mod_dst.exists():
@@ -1320,22 +1332,23 @@ def scaffold_context_firewalls(config: ProjectConfig) -> list[str]:
 
 
 def run_template_drift_check(repo_root: Path) -> bool:
-    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, firewalls, CI/tests, and 110/110 loopholes."""
+    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, firewalls, CI/tests, and 128/128 loopholes."""
     errors: list[str] = []
     print("\n=================================================================")
     print(f"  Running Master Template Drift & Parity Check ({TEMPLATE_VERSION})")
     print("=================================================================")
 
     # 1. Version stamp parity
-    version_files = ["README.md", "QUICKSTART_INSTRUCTIONS.md", "modular_prompt.md", "AUDIT_REMEDIATION_LOG.md", "init_project.py"]
+    version_files = ["README.md", "QUICKSTART_INSTRUCTIONS.md", "modular_prompt.md", "AUDIT_REMEDIATION_LOG.md", "init_project.py", "pyproject.toml"]
     for rel_path in version_files:
         p = repo_root / rel_path
         if not p.exists():
             errors.append(f"Missing version-checked file: {rel_path}")
             continue
         text = p.read_text(encoding="utf-8")
-        if TEMPLATE_VERSION not in text:
-            errors.append(f"Version drift in {rel_path}: expected '{TEMPLATE_VERSION}'")
+        expected_ver = f'version = "{TEMPLATE_VERSION.lstrip("v")}"' if rel_path == "pyproject.toml" else TEMPLATE_VERSION
+        if expected_ver not in text:
+            errors.append(f"Version drift in {rel_path}: expected '{expected_ver}'")
 
     # 2. BUILD_PROMPT.md presence across all 8 touchpoints
     touchpoints = [
@@ -1387,17 +1400,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
                 if rel_tier2 not in pmap_text_for_route:
                     errors.append(f"Unindexed Tier-2/domain file in PROJECT_MAP.md: {rel_tier2}")
 
-    # 4. Loophole registry count (62 GEM-LH + 64 EBP-LH = 126)
+    # 4. Loophole registry count (63 GEM-LH + 65 EBP-LH = 128)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 62 or len(ebp_ids) != 64 or total_lh != 126:
+        if len(gem_ids) != 63 or len(ebp_ids) != 65 or total_lh != 128:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 62), EBP-LH={len(ebp_ids)} (expected 64), total={total_lh} (expected 126)"
+                f"GEM-LH={len(gem_ids)} (expected 63), EBP-LH={len(ebp_ids)} (expected 65), total={total_lh} (expected 128)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1455,7 +1468,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     if readme_path.exists():
         readme_text = readme_path.read_text(encoding="utf-8")
         stale_lh_matches = re.findall(
-            r"\b(?:80|82|84|90|92|96|108)\s+(?:[Bb]attle-[Tt]ested|[Ff]orensic|[Hh]istorical)|\bGEM-LH-0(?:3[0-9]|4[0-9])\b|\bEBP-LH-0(?:3[89]|4[0-9])\b",
+            r"\b(?:80|82|84|90|92|96|108|110|112|114|126)\s+(?:[Bb]attle-[Tt]ested|[Ff]orensic|[Hh]istorical)|\bGEM-LH-0(?:3[0-9]|4[0-9]|5[0-9]|6[0-2])\b|\bEBP-LH-0(?:3[89]|4[0-9]|5[0-9]|6[0-4])\b",
             readme_text,
         )
         if stale_lh_matches:
@@ -1466,7 +1479,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
     # 7. Core v1.8.0 governance triggers across entrypoint, Tier-2 modules, domain packs & templates
     required_triggers: dict[str, list[str]] = {
         "GEMINI.md": [
-            "All-Files Propagation & Anti-Laziness Guardrail",
+            "7-Stage Ordered All-Files Propagation & Anti-Laziness Guardrail",
+            "Zero-Hallucination & Evidence-Backed Audit Guardrail",
             "Complete Repository File-Sync Audit Checklist",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
             "Recommended Model Tier:",
@@ -1492,7 +1506,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "Where did we leave off?",
             "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
-            "All-Files Propagation",
+            "7-Stage Ordered All-Files Propagation",
+            "Zero-Hallucination & Evidence-Backed Audit Guardrail",
             "Complete Repository File-Sync Audit Checklist",
             "security_and_hitl.md",
             "rag_and_memory.md",
@@ -1512,6 +1527,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "Where did we leave off?",
             "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
+            "7-Stage Ordered Update Sequence",
+            "Zero-Hallucination & Evidence-Backed Audit Guardrail",
             "All-Files Propagation",
             "Complete Repository File-Sync Audit Checklist",
             ".cursor/rules/*.mdc",
@@ -1533,7 +1550,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "Where did we leave off?",
             "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
-            "All-Files Propagation & Anti-Laziness Guardrail",
+            "Strict 7-Stage Ordered All-Files Propagation & Anti-Laziness Guardrail",
+            "Zero-Hallucination & Evidence-Backed Audit Guardrail",
             "Complete Repository File-Sync Audit Checklist",
             "ScriptedAnswerLLM",
             "MemoryService",
@@ -1615,7 +1633,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "check-env",
             "cosign",
             "PLAN_SIGNING_SECRET_PREVIOUS",
-            "126 historical loophole defenses",
+            "128 historical loophole defenses",
             "16 Principal AI Architect",
             "api_principals",
             "decision_ledger",
@@ -1627,7 +1645,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "126 Historical Loophole Defenses",
+            "128 Historical Loophole Defenses",
         ],
         "governance/modules/security_and_hitl.md": [
             "current_time >= expires_at",
@@ -1684,7 +1702,11 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "128 KB",
             "730.0",
         ],
-        ".cursor/rules/00-core-governance.mdc": ["alwaysApply: true", "All-Files Propagation"],
+        ".cursor/rules/00-core-governance.mdc": [
+            "alwaysApply: true",
+            "7-Stage Ordered Update Sequence",
+            "Zero-Hallucination Audit Guardrail",
+        ],
         ".cursor/rules/10-security-hitl.mdc": ["security_and_hitl.md", "agentcore_and_policy.md", "finops_reference.md"],
         ".cursor/rules/20-rag-ledger.mdc": ["rag_and_memory.md", "tenancy_and_ledger.md", "agentcore_and_policy.md"],
         ".cursor/rules/30-deploy-cicd.mdc": ["packaging_and_release.md", "10001:10001"],
@@ -1754,6 +1776,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "SAGA_DEAD_LETTER",
             "MAX_AGENT_STEPS",
             "Decimal",
+            ".quantize(",
+            "Decimal.normalize()",
             "verify_double_entry_balance",
         ],
         "governance/modules/gateway_topology_and_memory.md": [
@@ -1927,7 +1951,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md <= 240, Enterprise_Blueprint.md <= 260, CLAUDE.md <= 60, .cursorrules <= 60")
-    print("  [PASS] Loophole registry count: 126/126 (62 GEM-LH + 64 EBP-LH)")
+    print("  [PASS] Loophole registry count: 128/128 (63 GEM-LH + 65 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")
@@ -2129,7 +2153,13 @@ def main() -> None:
         sys.exit(1)
 
     # 1. Clone files if destination is different
-    clone_actions = clone_governance_files(repo_root, config.target_dir, config.dry_run, retrofit=config.retrofit)
+    clone_actions = clone_governance_files(
+        repo_root,
+        config.target_dir,
+        config.dry_run,
+        retrofit=config.retrofit,
+        domain_pack=config.domain_pack,
+    )
     for act in clone_actions:
         print(f"  [+] {act}")
 
@@ -2169,6 +2199,7 @@ def main() -> None:
         if src_extra.exists():
             targets.append((reconfigure_text_file, config.target_dir / extra_text, src_extra))
 
+    selected_domain_file = DOMAIN_PACK_FILES.get(config.domain_pack, "finops_reference.md")
     for render_dir, render_glob in (
         (repo_root / "governance" / "modules", "*.md"),
         (repo_root / "governance" / "domains", "*.md"),
@@ -2176,6 +2207,13 @@ def main() -> None:
     ):
         if render_dir.exists() and render_dir.is_dir():
             for mod_src_file in sorted(render_dir.glob(render_glob)):
+                if (
+                    render_dir.name == "domains"
+                    and not config.retrofit
+                    and config.target_dir != repo_root
+                    and mod_src_file.name != selected_domain_file
+                ):
+                    continue
                 rel_mod_path = mod_src_file.relative_to(repo_root)
                 targets.append((reconfigure_text_file, config.target_dir / rel_mod_path, mod_src_file))
 
@@ -2226,7 +2264,7 @@ def main() -> None:
 
     # 4e. Clean up template-only bootstrap files in fresh child repos
     if not config.retrofit and config.target_dir != repo_root and not config.keep_bootstrap:
-        for bs_file_name in ("init_project.py", "QUICKSTART_INSTRUCTIONS.md", "bootstrap.ps1", "bootstrap.sh"):
+        for bs_file_name in ("init_project.py", "QUICKSTART_INSTRUCTIONS.md", "INTERVIEW.md", "bootstrap.ps1", "bootstrap.sh"):
             bs_target = config.target_dir / bs_file_name
             if config.dry_run:
                 print(f"  [-] [DRY-RUN] Would remove template-only bootstrap file: {bs_file_name}")
@@ -2283,7 +2321,7 @@ def main() -> None:
     print("  2. Trigger Phase -1 (Architect PLAN Mode) in your AI Coding Agent:")
     print("     - The agent will perform Requirement Gap Analysis, ask 3-5 clarifying questions,")
     print("       present a tech-stack trade-off comparison, and await your approval before")
-    print("       rewriting [DOMAIN REFERENCE] sections in GEMINI.md and Enterprise_Blueprint.md.")
+    print("       adapting governance/domains/ and Enterprise_Blueprint.md Phases 2/4.")
     print("  3. Proceed to Phase 0.1 Forensic Baseline Audit & Phase 1 Modular Build:")
     print(f"     - Configure .env, author docs/, and scaffold src/{config.package_name}/.")
     print("=================================================================\n")

@@ -2,7 +2,7 @@
 # modular_prompt.md — Universal PromptOps, Refiner & Guided Autopilot Registry
 # ==============================================================================
 # Project: {{PROJECT_TITLE}} (`{{PROJECT_ID}}`)
-# Standard: Enterprise AI Agent Blueprint v1.9.0
+# Standard: Enterprise AI Agent Blueprint v1.9.1
 # Purpose: Centralized, version-controlled registry for (1) Human-to-Architect
 #          Prompt Refinement, (2) Step-by-Step Guided Autopilot Progression,
 #          (3) Read-Only Forensic Audits (`Forensics.md`), (4) Mid-Build Change
@@ -71,6 +71,11 @@ Act as an Independent Staff Security Engineer and Forensic SRE conducting a Read
 
 **HARD CONSTRAINT:** Do NOT modify `src/`, `tests/`, `pyproject.toml`, or governance files (`GEMINI.md`, `Enterprise_Blueprint.md`, `PROJECT_MAP.md`). Write audit outputs EXCLUSIVELY to `Forensics.md` (with `encoding="utf-8"`).
 
+**Zero-Hallucination & Evidence-Backed Audit Guardrail:**
+- Physically read **every** target file—including all Tier-2 `governance/modules/*.md`, `governance/domains/*.md`, `.cursor/rules/*.mdc`, `evals/`, scripts, and CI workflows—before commenting on it (zero skipping).
+- Cite exact verified `file:line` evidence for every claim; never guess or fabricate commit SHAs, regexes, line numbers, or test counts.
+- Include verbatim terminal receipts (`python init_project.py --check-template`, `ruff`, `mypy`, `pytest -q`).
+
 Execute the 5-Pillar Inspection:
 1. **Baseline Health (`git` / `ruff` / `mypy` / `pytest`):** Capture `git status --short` and run `ruff`, `mypy`, and `pytest -q` in read-only inspection mode to record the exact current baseline.
 2. **Doc-to-Code Assertion Check:** Cross-check claims, CLI flags, schemas, and endpoint paths in `README.md`, `CHEATSHEET.md`, `PROJECT_MAP.md`, and `docs/*.md` against actual `src/` implementations. Flag any drift or `"TBD"`/`"Planned"` stubs.
@@ -132,12 +137,19 @@ Every confirmed finding must be converted into an automated regression test in `
 
 ## 7. Template Evolution & Modularization Protocol (`Enhance Template: <plain-English idea>`)
 
-> **Trigger:** When upgrading the master template itself (`Enhance Template: <plain-English idea>` or `Enhance Template: implement issue #<N>`), follow this 4-stage additive-only workflow.
+> **Trigger:** When upgrading the master template itself (`Enhance Template: <plain-English idea>` or `Enhance Template: implement issue #<N>`), follow this **7-Stage Ordered Update Sequence** & additive-only workflow.
 
 ~~~text
-Act as a Principal AI Systems Architect & Lead SRE. Execute the 4-stage `Enhance Template:` protocol:
+Act as a Principal AI Systems Architect & Lead SRE. Execute the 7-Stage Ordered `Enhance Template:` protocol:
 1. **Architect Critique & Bloat Check:** Evaluate operational need vs. complexity, check `GEMINI.md` (`<= 240` lines), `Enterprise_Blueprint.md` (`<= 260` lines), `PROJECT_MAP.md` (`< 60` lines), `CLAUDE.md` (`<= 60` lines), and `.cursorrules` (`<= 60` lines), and **HALT** for `"APPROVED"` before editing any files.
 2. **True 2-Tier Hub-and-Spoke Routing Rule:** Route deep specifications into `governance/modules/<topic>.md` and domain-specific rules into `governance/domains/<domain>.md`, keeping only a 1-line index/routing row in `GEMINI.md` + `PROJECT_MAP.md`.
-3. **All-Files Propagation & Anti-Laziness Guardrail (`v1.8.0`):** Inspect and update (or verify up-to-date) **every** file across all 8 repository categories—strictly forbidding skipping secondary files: (1) all `.md` files (`README.md`, `README_TEMPLATE.md`, `CHEATSHEET_TEMPLATE.md`, `QUICKSTART_INSTRUCTIONS.md`, `INTERVIEW.md`, `PROJECT_MAP.md`, `AUDIT_REMEDIATION_LOG.md`, `Blueprint_Debug_Log.md`, `governance/modules/*.md`, `governance/domains/*.md`), (2) entrypoints (`GEMINI.md`, `Enterprise_Blueprint.md`, `CLAUDE.md`, `.cursorrules`, `.cursor/rules/*.mdc`, `modular_prompt.md`), (3) scripts (`init_project.py`, `bootstrap.ps1`, `bootstrap.sh`), (4) configs (`.pre-commit-config.yaml`, `pyproject.toml`, `.gitignore`), (5) `evals/golden_cases.json`, (6) `tests/test_init_project.py`, and (7) `.github/workflows/ci.yml`—and always update `README.md` `Complete Template Capabilities & Enterprise Features (1–N)`. Output the **Complete Repository File-Sync Audit Checklist** proving every category was inspected.
-4. **Verification Gate:** Run `python init_project.py --check-template`, `ruff`, `mypy`, and `pytest -q` before committing.
+3. **Strict 7-Stage Ordered All-Files Propagation & Anti-Laziness Guardrail (`v1.9.1`):** Inspect and update (or verify up-to-date) **every** file across all **8 repository categories** in dependency order—strictly forbidding skipping secondary files:
+   - **Stage 1 — Tier-2 Modules & Domain Packs (Cat. 1):** `governance/modules/*.md`, `governance/domains/*.md`
+   - **Stage 2 — Tier-1 Kernel & Blueprint (Cat. 2):** `GEMINI.md`, `Enterprise_Blueprint.md`
+   - **Stage 3 — IDE Entrypoints & Cursor Rules (Cat. 3):** `CLAUDE.md`, `.cursorrules`, `.cursor/rules/*.mdc`, `modular_prompt.md`
+   - **Stage 4 — Secondary Docs & Templates (Cat. 4):** `README.md` (including `Complete Template Capabilities & Enterprise Features (1–N)`), `README_TEMPLATE.md`, `CHEATSHEET_TEMPLATE.md`, `QUICKSTART_INSTRUCTIONS.md`, `INTERVIEW.md`, `PROJECT_MAP.md`, `docs/*.md`
+   - **Stage 5 — Golden Evals & Ledgers (Cat. 5):** `evals/golden_cases.json`, `Blueprint_Debug_Log.md`, `AUDIT_REMEDIATION_LOG.md`
+   - **Stage 6 — Scripts, Wrappers & Configs (Cat. 6 & 7):** `init_project.py`, `bootstrap.ps1`, `bootstrap.sh`, `.pre-commit-config.yaml`, `pyproject.toml`, `.gitignore`
+   - **Stage 7 — Tests, CI/CD & Verification Gate (Cat. 8):** `tests/test_init_project.py`, `.github/workflows/ci.yml`, plus `python init_project.py --check-template`, `ruff`, `mypy`, and `pytest -q`.
+   Output the **Complete Repository File-Sync Audit Checklist** proving all 8 categories were inspected.
 ~~~
