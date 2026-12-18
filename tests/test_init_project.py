@@ -210,11 +210,12 @@ def test_validate_mcp_prefix_rejects_invalid(bad_prefix: str) -> None:
 
 def test_v190_modules_domain_pack_discovery_and_evals(tmp_path: Path) -> None:
     """v1.9.1 modules, accounting-close domain pack isolation, discovery workshop, guardrails, and EVAL-024..030 are wired."""
-    assert init_project.TEMPLATE_VERSION == "v1.9.2"
+    assert init_project.TEMPLATE_VERSION == "v1.9.3"
     for mod_name, tokens in (
         ("agentcore_and_policy.md", ("default-deny", "forbid-wins", "POLICY_MODE", "EXPIRED_VOIDED", "pii_token_vault", "RAG_INSUFFICIENT_EVIDENCE")),
         ("saga_and_resilience.md", ("idempotency_key", "SAGA_COMPENSATE", "SAGA_DEAD_LETTER", "MAX_AGENT_STEPS", "Decimal", ".quantize(", "Decimal.normalize()", "verify_double_entry_balance")),
         ("gateway_topology_and_memory.md", ("read-gateway", "ops-gateway", "A2ATaskEnvelope", "hop_count <= 5", "attenuated_scopes", "(tenant_id, user_id, agent_id)")),
+        ("evals_and_observability.md", ("Build-Time Token Efficiency, Phase Budget Watchdog & Global Model Anti-Drift Guardrails", "> 25%", "prompt-cache")),
     ):
         mod_path = REPO_ROOT / "governance" / "modules" / mod_name
         assert mod_path.exists(), f"Missing {mod_name}"
@@ -226,10 +227,10 @@ def test_v190_modules_domain_pack_discovery_and_evals(tmp_path: Path) -> None:
     assert (REPO_ROOT / "docs" / "DISCOVERY_WORKSHOP_TEMPLATE.md").exists()
 
     evals_data = json.loads((REPO_ROOT / "evals" / "golden_cases.json").read_text(encoding="utf-8"))
-    assert evals_data["version"] == "1.9.2"
+    assert evals_data["version"] == "1.9.3"
     case_ids = {c["id"] for c in evals_data["cases"]}
-    assert {f"EVAL-{i:03d}" for i in range(22, 31)}.issubset(case_ids)
-    assert len(evals_data["cases"]) >= 30
+    assert {f"EVAL-{i:03d}" for i in range(22, 32)}.issubset(case_ids)
+    assert len(evals_data["cases"]) >= 31
 
     target = tmp_path / "closeguard-svc"
     res = _run_cli(

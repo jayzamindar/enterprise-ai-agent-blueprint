@@ -1,12 +1,12 @@
 # Project Map — Universal Enterprise AI Agent Blueprint
 
-> Compact repository index (`< 60` lines) | Python 3.13+ | True 2-Tier Hub-and-Spoke Architecture (`v1.9.1`).
+> Compact repository index (`< 60` lines) | Python 3.13+ | True 2-Tier Hub-and-Spoke Architecture (`v1.9.3`).
 
 ## Tier-1 Kernel, Entrypoints & Ledgers
 - `GEMINI.md` (`<=240` lines) - Tier-1 Constitutional Kernel, Phase `-1` gate, All-Files Propagation Guardrail, & Tier-2 Routing Table.
 - `Enterprise_Blueprint.md` (`<=260` lines) - 12-phase engineering roadmap, DoD, and active checklist.
 - `CLAUDE.md`, `.cursorrules` (`<=60` lines) & `.cursor/rules/*.mdc` - Thin entrypoints & glob-scoped Cursor rules (`00-core`, `10-security`, `20-rag`, `30-deploy`).
-- `Blueprint_Debug_Log.md` & `AUDIT_REMEDIATION_LOG.md` - `128/128` loophole registry (`GEM-LH`/`EBP-LH`), `CR-XXX`, & FinOps ledger.
+- `Blueprint_Debug_Log.md` & `AUDIT_REMEDIATION_LOG.md` - `130/130` loophole registry (`GEM-LH`/`EBP-LH`), `CR-XXX`, & FinOps ledger.
 - `README.md`, `README_TEMPLATE.md`, `CHEATSHEET_TEMPLATE.md`, `QUICKSTART_INSTRUCTIONS.md`, `INTERVIEW.md`, `BUILD_PROMPT.md` - Docs & Phase `-1..12` replay ledger.
 - `modular_prompt.md` - 7-section PromptOps registry (`Refine Prompt:`, Autopilot, `AUDIT ONLY`, `CR-GUARD`, Runtime, Red-Team, `Enhance Template:`).
 - `init_project.py`, `bootstrap.ps1`, `bootstrap.sh`, `.pre-commit-config.yaml`, `pyproject.toml`, `evals/golden_cases.json`, `tests/test_init_project.py`, `.github/workflows/ci.yml`.
@@ -17,7 +17,7 @@
 - `governance/modules/security_and_hitl.md` - Canonical HMAC, `<=300s` replay, `idempotency_key`, 10MB cap, `<untrusted_telemetry_data>`, NFKC, & `hitl_checkpoints` CAS/SoD (`/resume`).
 - `governance/modules/rag_and_memory.md` - Context compaction, `SQLite FTS5` + RRF (`k=60`, `UNGROUNDED_CITATION`), `MemoryService` (`tenant_id`), & `semantic_cache` (`Risk >= 3` bypass).
 - `governance/modules/mcp_and_concurrency.md` - MCP (`stdio`/`SSE`, `SSE_DRAIN_TIMEOUT_SEC`), A2A (SSRF/cycle defense), SQLite WAL MVCC/`FileLock`, & POSIX `RLIMIT_DATA`.
-- `governance/modules/evals_and_observability.md` - 3-tier cascade + cost/RAM breakers, `ALLOWED_GEMINI_FIELDS`, `skills/`, `ScriptedAnswerLLM` evals, & Four Golden Signals.
+- `governance/modules/evals_and_observability.md` - 3-tier cascade + cost/RAM breakers, `ALLOWED_GEMINI_FIELDS`, `skills/`, `ScriptedAnswerLLM` evals, Four Golden Signals, & Phase Budget Watchdog.
 - `governance/modules/packaging_and_release.md` - SHA-pinned CI/CD, `@sha256:`, `uid=10001,gid=10001`, `k8s-deployment.yaml`, `release-container.yml`, `test_deploy_manifests.py`, `rollback_tag`, `check-env`, `cosign`, & `PLAN_SIGNING_SECRET_PREVIOUS`.
 - `governance/modules/tenancy_and_ledger.md` - `api_principals` (`X-Principal-Key`) tenancy & append-only `decision_ledger` (`BEFORE UPDATE`/`DELETE` triggers, `hmac_key_id`).
 - `governance/modules/databricks.md` - Optional Unity Catalog allowlisting, parameterized SQL, OAuth M2M/`DATABRICKS_TOKEN`, & row/token caps.
