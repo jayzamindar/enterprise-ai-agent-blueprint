@@ -307,9 +307,15 @@ flowchart TD
 - [Manual Testing & Live Data Guide](docs/MANUAL_TESTING_GUIDE.md) — Copy-pasteable PowerShell/Bash commands, sample JSON payloads, and end-to-end live walkthroughs.
 
 #### Governance, Study Guides, Evals & Audit Logs
+- [Tier-2 Modules Index (`governance/modules/README.md`)](governance/modules/README.md) — Hub for all 7 specialized Tier-2 governance modules.
+- [Security & Stateful HITL Module (`governance/modules/security_and_hitl.md`)](governance/modules/security_and_hitl.md) — Canonical HMAC-SHA256, `<=300s` anti-replay, 10MB streaming cap, `<untrusted_telemetry_data>`, NFKC, & `hitl_checkpoints` CAS/SoD.
+- [Hybrid RAG, Memory & Cache Module (`governance/modules/rag_and_memory.md`)](governance/modules/rag_and_memory.md) — `SQLite FTS5` + vector RRF (`k=60`, `UNGROUNDED_CITATION`), `MemoryService` (`tenant_id`), & `semantic_cache`.
+- [MCP, A2A & SQLite Concurrency Module (`governance/modules/mcp_and_concurrency.md`)](governance/modules/mcp_and_concurrency.md) — `stdio`/SSE `/v1/` + `SSE_DRAIN_TIMEOUT_SEC`, A2A SSRF/cycle defense, WAL MVCC/`FileLock`, & `RLIMIT_DATA`.
+- [LLM Cascade, Evals & Observability Module (`governance/modules/evals_and_observability.md`)](governance/modules/evals_and_observability.md) — 3-tier cascade + cost/RAM breakers, `ALLOWED_GEMINI_FIELDS`, `skills/`, `ScriptedAnswerLLM` evals, & Four Golden Signals.
 - [Packaging & Release Module (`governance/modules/packaging_and_release.md`)](governance/modules/packaging_and_release.md) — Tier-2 supply-chain CI/CD, `@sha256:` pinning, `check-env`, & 1-click rollback runbook.
 - [Tenancy & Ledger Module (`governance/modules/tenancy_and_ledger.md`)](governance/modules/tenancy_and_ledger.md) — Tier-2 `api_principals` (`X-Principal-Key`) tenancy & atomic hash-chained `decision_ledger`.
 - [Databricks Governance Module (`governance/modules/databricks.md`)](governance/modules/databricks.md) — Optional Tier-2 Unity Catalog allowlisting, parameterized SQL & bounded warehouse/Spark caps.
+- [Active Domain Pack (`governance/domains/finops_reference.md`)](governance/domains/finops_reference.md) — Swappable `[DOMAIN REFERENCE: CLOUD FINOPS]` `ActionType` Enum, deterministic templates, & safety floors.
 - [Master Engineering Handbook (`GEMINI.md`)](GEMINI.md) — Non-negotiable security invariants and engineering standards.
 - [Master Production Blueprint (`Enterprise_Blueprint.md`)](Enterprise_Blueprint.md) — Phase-by-phase build checklist and Definition of Done.
 - [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 15 Principal AI Architect Q&As.

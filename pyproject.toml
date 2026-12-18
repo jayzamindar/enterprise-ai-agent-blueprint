@@ -1,6 +1,6 @@
 [project]
 name = "enterprise-ai-agent-blueprint"
-version = "1.7.6"
+version = "1.8.0"
 description = "Universal Enterprise AI Agent Blueprint & Governance Framework (Master Template)"
 requires-python = ">=3.13"
 

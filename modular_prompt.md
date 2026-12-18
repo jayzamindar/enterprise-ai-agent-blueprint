@@ -2,7 +2,7 @@
 # modular_prompt.md — Universal PromptOps, Refiner & Guided Autopilot Registry
 # ==============================================================================
 # Project: {{PROJECT_TITLE}} (`{{PROJECT_ID}}`)
-# Standard: Enterprise AI Agent Blueprint v1.7.6
+# Standard: Enterprise AI Agent Blueprint v1.8.0
 # Purpose: Centralized, version-controlled registry for (1) Human-to-Architect
 #          Prompt Refinement, (2) Step-by-Step Guided Autopilot Progression,
 #          (3) Read-Only Forensic Audits (`Forensics.md`), (4) Mid-Build Change
@@ -136,8 +136,8 @@ Every confirmed finding must be converted into an automated regression test in `
 
 ~~~text
 Act as a Principal AI Systems Architect & Lead SRE. Execute the 4-stage `Enhance Template:` protocol:
-1. **Architect Critique & Bloat Check:** Evaluate operational need vs. complexity, check `GEMINI.md` (< 380 soft / < 420 hard) and `Enterprise_Blueprint.md` (< 440 soft / < 480 hard) line counts, and **HALT** for `"APPROVED"` before editing any files.
-2. **Tier-2 Modular Routing Rule:** If `GEMINI.md >= 380` lines or `Enterprise_Blueprint.md >= 440` lines, extract detailed rules into `governance/modules/<topic>.md` and leave only a 1-line index pointer in `GEMINI.md` + `PROJECT_MAP.md`.
-3. **6-File Cross-Propagation & `README.md` Capabilities Sync:** Sync triggers across `GEMINI.md`, `CLAUDE.md`, `.cursorrules`, `modular_prompt.md`, `PROJECT_MAP.md`, and `init_project.py`, and **always update `README.md` `Complete Template Capabilities & Enterprise Features (1–N)`** so the numbered list and `(1–N)` heading stay 100% synchronized with every new template capability.
-4. **Verification Gate:** Run `python init_project.py --check-template` before committing.
+1. **Architect Critique & Bloat Check:** Evaluate operational need vs. complexity, check `GEMINI.md` (`<= 240` lines), `Enterprise_Blueprint.md` (`<= 260` lines), `PROJECT_MAP.md` (`< 60` lines), `CLAUDE.md` (`<= 60` lines), and `.cursorrules` (`<= 60` lines), and **HALT** for `"APPROVED"` before editing any files.
+2. **True 2-Tier Hub-and-Spoke Routing Rule:** Route deep specifications into `governance/modules/<topic>.md` and domain-specific rules into `governance/domains/<domain>.md`, keeping only a 1-line index/routing row in `GEMINI.md` + `PROJECT_MAP.md`.
+3. **All-Files Propagation & Anti-Laziness Guardrail (`v1.8.0`):** Inspect and update (or verify up-to-date) **every** file across all 8 repository categories—strictly forbidding skipping secondary files: (1) all `.md` files (`README.md`, `README_TEMPLATE.md`, `CHEATSHEET_TEMPLATE.md`, `QUICKSTART_INSTRUCTIONS.md`, `INTERVIEW.md`, `PROJECT_MAP.md`, `AUDIT_REMEDIATION_LOG.md`, `Blueprint_Debug_Log.md`, `governance/modules/*.md`, `governance/domains/*.md`), (2) entrypoints (`GEMINI.md`, `Enterprise_Blueprint.md`, `CLAUDE.md`, `.cursorrules`, `.cursor/rules/*.mdc`, `modular_prompt.md`), (3) scripts (`init_project.py`, `bootstrap.ps1`, `bootstrap.sh`), (4) configs (`.pre-commit-config.yaml`, `pyproject.toml`, `.gitignore`), (5) `evals/golden_cases.json`, (6) `tests/test_init_project.py`, and (7) `.github/workflows/ci.yml`—and always update `README.md` `Complete Template Capabilities & Enterprise Features (1–N)`. Output the **Complete Repository File-Sync Audit Checklist** proving every category was inspected.
+4. **Verification Gate:** Run `python init_project.py --check-template`, `ruff`, `mypy`, and `pytest -q` before committing.
 ~~~

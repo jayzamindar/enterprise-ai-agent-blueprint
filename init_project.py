@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.7.6"
+TEMPLATE_VERSION: Final[str] = "v1.8.0"
 
 REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
     ".env*",
@@ -625,7 +625,7 @@ def clone_governance_files(
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
 
-    for mod_dir_name in ("skills", "governance/modules"):
+    for mod_dir_name in ("skills", "governance/modules", "governance/domains", ".cursor/rules"):
         mod_src = source_root / mod_dir_name
         if mod_src.exists() and mod_src.is_dir():
             for mod_item in sorted(mod_src.rglob("*")):
@@ -1314,53 +1314,65 @@ def run_template_drift_check(repo_root: Path) -> bool:
         if "BUILD_PROMPT.md" not in p.read_text(encoding="utf-8"):
             errors.append(f"BUILD_PROMPT.md missing from {rel_path}")
 
-    # 3. Line-count ceilings (PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480)
+    # 3. Line-count ceilings (PROJECT_MAP.md < 60, GEMINI.md <= 240, Enterprise_Blueprint.md <= 260, CLAUDE.md <= 60, .cursorrules <= 60)
     pmap = repo_root / "PROJECT_MAP.md"
     if pmap.exists():
         pmap_lines = len(pmap.read_text(encoding="utf-8").splitlines())
         if pmap_lines >= 60:
             errors.append(f"PROJECT_MAP.md has {pmap_lines} lines (must be < 60)")
 
-    gemini_doc = repo_root / "GEMINI.md"
-    if gemini_doc.exists():
-        gemini_lines = len(gemini_doc.read_text(encoding="utf-8").splitlines())
-        if gemini_lines >= 420:
-            errors.append(f"GEMINI.md has {gemini_lines} lines (must be < 420)")
-        elif gemini_lines >= 380:
-            print(f"  [WARN] GEMINI.md has {gemini_lines} lines (soft ceiling is 380; route new rules to governance/modules/)")
+    for capped_name, max_lines in (
+        ("GEMINI.md", 240),
+        ("Enterprise_Blueprint.md", 260),
+        ("CLAUDE.md", 60),
+        (".cursorrules", 60),
+    ):
+        capped_doc = repo_root / capped_name
+        if capped_doc.exists():
+            line_cnt = len(capped_doc.read_text(encoding="utf-8").splitlines())
+            if line_cnt > max_lines:
+                errors.append(f"{capped_name} has {line_cnt} lines (must be <= {max_lines})")
 
-    ebp_doc = repo_root / "Enterprise_Blueprint.md"
-    if ebp_doc.exists():
-        ebp_lines = len(ebp_doc.read_text(encoding="utf-8").splitlines())
-        if ebp_lines >= 480:
-            errors.append(f"Enterprise_Blueprint.md has {ebp_lines} lines (must be < 480)")
-        elif ebp_lines >= 440:
-            print(f"  [WARN] Enterprise_Blueprint.md has {ebp_lines} lines (soft ceiling is 440; route new rules to governance/modules/)")
+    # 3b. Tier-2 module & domain pack routing parity in GEMINI.md and PROJECT_MAP.md
+    gemini_text_for_route = (repo_root / "GEMINI.md").read_text(encoding="utf-8") if (repo_root / "GEMINI.md").exists() else ""
+    pmap_text_for_route = pmap.read_text(encoding="utf-8") if pmap.exists() else ""
+    for tier2_dir in (repo_root / "governance" / "modules", repo_root / "governance" / "domains"):
+        if tier2_dir.exists():
+            for tier2_file in sorted(tier2_file for tier2_file in tier2_dir.glob("*.md") if tier2_file.name != "README.md"):
+                rel_tier2 = str(tier2_file.relative_to(repo_root)).replace("\\", "/")
+                if rel_tier2 not in gemini_text_for_route:
+                    errors.append(f"Unrouted Tier-2/domain file in GEMINI.md: {rel_tier2}")
+                if rel_tier2 not in pmap_text_for_route:
+                    errors.append(f"Unindexed Tier-2/domain file in PROJECT_MAP.md: {rel_tier2}")
 
-    # 4. Loophole registry count (54 GEM-LH + 56 EBP-LH = 110)
+    # 4. Loophole registry count (55 GEM-LH + 57 EBP-LH = 112)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 54 or len(ebp_ids) != 56 or total_lh != 110:
+        if len(gem_ids) != 55 or len(ebp_ids) != 57 or total_lh != 112:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 54), EBP-LH={len(ebp_ids)} (expected 56), total={total_lh} (expected 110)"
+                f"GEM-LH={len(gem_ids)} (expected 55), EBP-LH={len(ebp_ids)} (expected 57), total={total_lh} (expected 112)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
 
-    # 5. Relative Markdown link check across active non-template .md files & governance/modules/*.md
+    # 5. Relative Markdown link check across active non-template .md files, governance/modules/*.md, governance/domains/*.md, & .cursor/rules/*.mdc
     md_files = [
         p
         for p in sorted(repo_root.glob("*.md"))
         if p.name not in {"README_TEMPLATE.md", "Forensics.md"}
     ]
-    gov_mod_dir = repo_root / "governance" / "modules"
-    if gov_mod_dir.exists():
-        md_files.extend(sorted(gov_mod_dir.glob("*.md")))
+    for sub_dir, sub_glob in (
+        (repo_root / "governance" / "modules", "*.md"),
+        (repo_root / "governance" / "domains", "*.md"),
+        (repo_root / ".cursor" / "rules", "*.mdc"),
+    ):
+        if sub_dir.exists():
+            md_files.extend(sorted(sub_dir.glob(sub_glob)))
     link_pattern = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
     missing_links: list[str] = []
     for md_path in md_files:
@@ -1409,25 +1421,40 @@ def run_template_drift_check(repo_root: Path) -> bool:
     else:
         errors.append("Missing README.md")
 
-    # 7. Core v1.6.7 governance triggers across entrypoint & child-project templates
+    # 7. Core v1.8.0 governance triggers across entrypoint, Tier-2 modules, domain packs & templates
     required_triggers: dict[str, list[str]] = {
+        "GEMINI.md": [
+            "All-Files Propagation & Anti-Laziness Guardrail",
+            "Complete Repository File-Sync Audit Checklist",
+            "GOVERNANCE REMOVAL / CONFLICT GATE",
+            "Recommended Model Tier:",
+            "Where did we leave off?",
+            "Enhance Template:",
+            "governance/modules/security_and_hitl.md",
+            "governance/modules/rag_and_memory.md",
+            "governance/modules/mcp_and_concurrency.md",
+            "governance/modules/evals_and_observability.md",
+            "governance/modules/packaging_and_release.md",
+            "governance/modules/tenancy_and_ledger.md",
+            "governance/modules/databricks.md",
+            "governance/domains/finops_reference.md",
+        ],
         "CLAUDE.md": [
             "What is the first step?",
             "Recommended Model Tier:",
             "Where did we leave off?",
             "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
-            "ScriptedAnswerLLM",
-            "MemoryService",
-            "skills/",
-            "UNGROUNDED_CITATION",
-            "/resume",
-            "release-container.yml",
-            "test_deploy_manifests.py",
-            "check-env",
-            "cosign",
-            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "All-Files Propagation",
+            "Complete Repository File-Sync Audit Checklist",
+            "security_and_hitl.md",
+            "rag_and_memory.md",
+            "mcp_and_concurrency.md",
+            "evals_and_observability.md",
+            "packaging_and_release.md",
             "tenancy_and_ledger.md",
+            "databricks.md",
+            "finops_reference.md",
         ],
         ".cursorrules": [
             "What is the first step?",
@@ -1435,17 +1462,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "Where did we leave off?",
             "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
-            "ScriptedAnswerLLM",
-            "MemoryService",
-            "skills/",
-            "UNGROUNDED_CITATION",
-            "/resume",
-            "release-container.yml",
-            "test_deploy_manifests.py",
-            "check-env",
-            "cosign",
-            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "All-Files Propagation",
+            "Complete Repository File-Sync Audit Checklist",
+            ".cursor/rules/*.mdc",
+            "security_and_hitl.md",
+            "rag_and_memory.md",
+            "mcp_and_concurrency.md",
+            "evals_and_observability.md",
+            "packaging_and_release.md",
             "tenancy_and_ledger.md",
+            "databricks.md",
+            "finops_reference.md",
         ],
         "modular_prompt.md": [
             "What is the first step?",
@@ -1453,6 +1480,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "Where did we leave off?",
             "Enhance Template:",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
+            "All-Files Propagation & Anti-Laziness Guardrail",
+            "Complete Repository File-Sync Audit Checklist",
             "ScriptedAnswerLLM",
             "MemoryService",
             "skills/",
@@ -1473,19 +1502,16 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "Recommended Model Tier:",
             "Where did we leave off?",
             "Enhance Template:",
+            "All-Files Propagation",
             "GOVERNANCE REMOVAL / CONFLICT GATE",
-            "ScriptedAnswerLLM",
-            "MemoryService",
-            "skills/",
-            "UNGROUNDED_CITATION",
-            "/resume",
-            "release-container.yml",
-            "test_deploy_manifests.py",
-            "rollback_tag",
-            "check-env",
-            "cosign",
-            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "security_and_hitl.md",
+            "rag_and_memory.md",
+            "mcp_and_concurrency.md",
+            "evals_and_observability.md",
+            "packaging_and_release.md",
             "tenancy_and_ledger.md",
+            "databricks.md",
+            "finops_reference.md",
         ],
         "README_TEMPLATE.md": [
             "MemoryService",
@@ -1507,6 +1533,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "cosign",
             "workflow_dispatch",
             "sbom.spdx.json",
+            "governance/domains/finops_reference.md",
         ],
         "CHEATSHEET_TEMPLATE.md": [
             "MemoryService",
@@ -1523,15 +1550,76 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "check-env",
             "cosign",
             "PLAN_SIGNING_SECRET_PREVIOUS",
-            "110 historical loophole defenses",
+            "112 historical loophole defenses",
             "15 Principal AI Architect",
             "api_principals",
             "decision_ledger",
+            "governance/modules/databricks.md",
+            "governance/domains/finops_reference.md",
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "110 Historical Loophole Defenses",
+            "112 Historical Loophole Defenses",
         ],
+        "governance/modules/security_and_hitl.md": [
+            "current_time >= expires_at",
+            "hmac.compare_digest()",
+            "idempotency_key",
+            "SensitiveQueryParamFilter",
+            "10,485,760",
+            "re.IGNORECASE",
+            "is_relative_to",
+            "hitl_checkpoints",
+            "POST /v1/plans/{plan_id}/resume",
+            "BEGIN IMMEDIATE",
+            "rowcount == 1",
+        ],
+        "governance/modules/rag_and_memory.md": [
+            "SQLite FTS5",
+            "k=60",
+            "UNGROUNDED_CITATION",
+            "list[CitationSpan]",
+            "MemoryService",
+            "LONG_TERM_MEMORY_TTL_DAYS=90",
+            "policy_version_hash",
+            "1e-12",
+            "SEMANTIC_CACHE_MAX_ENTRIES=1000",
+            "SEMANTIC_CACHE_GLOBAL_MAX_ENTRIES=5000",
+        ],
+        "governance/modules/mcp_and_concurrency.md": [
+            "BrokenPipeError",
+            "2024-11-05",
+            "SSE_DRAIN_TIMEOUT_SEC",
+            "/.well-known/agent.json",
+            "/v1/a2a/tasks",
+            "delegation_depth",
+            "visited_agents",
+            "PRAGMA busy_timeout = 5000;",
+            "asyncio.to_thread()",
+            "PRAGMA user_version",
+            "RLIMIT_DATA",
+        ],
+        "governance/modules/evals_and_observability.md": [
+            "ALLOWED_GEMINI_FIELDS",
+            "MAX_SESSION_TOKEN_BUDGET",
+            "DAILY_API_COST_LIMIT_USD",
+            "ScriptedAnswerLLM",
+            "SkillManifest",
+            "AUDIT_LOG_MAX_RETENTION_DAYS=30",
+            "AUDIT_LOG_MAX_SIZE_MB=500",
+            "Four Golden Signals",
+        ],
+        "governance/domains/finops_reference.md": [
+            "TERMINATE_INSTANCE",
+            "CatalogNotFoundError",
+            "memory_utilization_avg_pct > 65.0%",
+            "128 KB",
+            "730.0",
+        ],
+        ".cursor/rules/00-core-governance.mdc": ["alwaysApply: true", "All-Files Propagation"],
+        ".cursor/rules/10-security-hitl.mdc": ["security_and_hitl.md", "finops_reference.md"],
+        ".cursor/rules/20-rag-ledger.mdc": ["rag_and_memory.md", "tenancy_and_ledger.md"],
+        ".cursor/rules/30-deploy-cicd.mdc": ["packaging_and_release.md", "10001:10001"],
         "governance/modules/packaging_and_release.md": [
             "## 1.",
             "## 2.",
@@ -1601,8 +1689,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
         try:
             evals_data = json.loads(evals_path.read_text(encoding="utf-8"))
             cases = evals_data.get("cases", [])
-            if len(cases) < 20:
-                errors.append(f"evals/golden_cases.json has {len(cases)} cases (expected >= 20)")
+            if len(cases) < 21:
+                errors.append(f"evals/golden_cases.json has {len(cases)} cases (expected >= 21)")
             if evals_data.get("version") != TEMPLATE_VERSION.lstrip("v"):
                 errors.append(
                     f"evals/golden_cases.json version={evals_data.get('version')} (expected {TEMPLATE_VERSION.lstrip('v')})"
@@ -1622,41 +1710,48 @@ def run_template_drift_check(repo_root: Path) -> bool:
     else:
         errors.append("Missing evals/golden_cases.json")
 
-    if gov_mod_dir.exists():
-        sim_cfg = ProjectConfig(
-            project_id="drift-check-svc",
-            project_title="Drift Check Svc",
-            package_name="drift_check_svc",
-            cli_entrypoint="drift-check-svc",
-            mcp_prefix="driftcheck",
-            db_prefix="drift_check_svc",
-            env_prefix="DRIFT_CHECK_SVC",
-            service_port=8080,
-            primary_model="gemini-3.8-flash-high",
-            webhook_secret="DRIFT_CHECK_SVC_WEBHOOK_SECRET",
-            target_dir=repo_root,
-            dry_run=True,
-            force=False,
-            retrofit=False,
-            git_init=False,
-            scaffold_dirs=False,
-            domain_brief=False,
-            brief_file=None,
-            idea=None,
-            deploy_target="standard-cloud",
-            deploy_target_label="Standard Cloud",
-            orchestrator="orchestrated",
-            orchestration_policy="Standard",
-            max_memory_mb=1024,
-            memory_watch_mb=850,
-            max_output_tokens=8192,
-            cloud_deployment_guide="CLOUD_DEPLOYMENT.md",
-        )
-        for mod_file in sorted(gov_mod_dir.glob("*.md")):
-            rendered, _ = replace_placeholder_tokens(mod_file.read_text(encoding="utf-8"), sim_cfg)
-            leftover = re.findall(UNREPLACED_TOKEN_PATTERN, rendered)
-            if leftover:
-                errors.append(f"Unrendered placeholder tokens in {mod_file.relative_to(repo_root)}: {sorted(set(leftover))}")
+    sim_cfg = ProjectConfig(
+        project_id="drift-check-svc",
+        project_title="Drift Check Svc",
+        package_name="drift_check_svc",
+        cli_entrypoint="drift-check-svc",
+        mcp_prefix="driftcheck",
+        db_prefix="drift_check_svc",
+        env_prefix="DRIFT_CHECK_SVC",
+        service_port=8080,
+        primary_model="gemini-3.8-flash-high",
+        webhook_secret="DRIFT_CHECK_SVC_WEBHOOK_SECRET",
+        target_dir=repo_root,
+        dry_run=True,
+        force=False,
+        retrofit=False,
+        git_init=False,
+        scaffold_dirs=False,
+        domain_brief=False,
+        brief_file=None,
+        idea=None,
+        deploy_target="standard-cloud",
+        deploy_target_label="Standard Cloud",
+        orchestrator="orchestrated",
+        orchestration_policy="Standard",
+        max_memory_mb=1024,
+        memory_watch_mb=850,
+        max_output_tokens=8192,
+        cloud_deployment_guide="CLOUD_DEPLOYMENT.md",
+    )
+    for token_dir, token_glob in (
+        (repo_root / "governance" / "modules", "*.md"),
+        (repo_root / "governance" / "domains", "*.md"),
+        (repo_root / ".cursor" / "rules", "*.mdc"),
+    ):
+        if token_dir.exists():
+            for mod_file in sorted(token_dir.glob(token_glob)):
+                rendered, _ = replace_placeholder_tokens(mod_file.read_text(encoding="utf-8"), sim_cfg)
+                leftover = re.findall(UNREPLACED_TOKEN_PATTERN, rendered)
+                if leftover:
+                    errors.append(
+                        f"Unrendered placeholder tokens in {mod_file.relative_to(repo_root)}: {sorted(set(leftover))}"
+                    )
 
     # 8. README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams
     readme_tpl_path = repo_root / "README_TEMPLATE.md"
@@ -1721,8 +1816,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
 
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
-    print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
-    print("  [PASS] Loophole registry count: 110/110 (54 GEM-LH + 56 EBP-LH)")
+    print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md <= 240, Enterprise_Blueprint.md <= 260, CLAUDE.md <= 60, .cursorrules <= 60")
+    print("  [PASS] Loophole registry count: 112/112 (55 GEM-LH + 57 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")
@@ -1964,11 +2059,15 @@ def main() -> None:
         if src_extra.exists():
             targets.append((reconfigure_text_file, config.target_dir / extra_text, src_extra))
 
-    gov_mod_src_dir = repo_root / "governance" / "modules"
-    if gov_mod_src_dir.exists() and gov_mod_src_dir.is_dir():
-        for mod_src_file in sorted(gov_mod_src_dir.glob("*.md")):
-            rel_mod_path = mod_src_file.relative_to(repo_root)
-            targets.append((reconfigure_text_file, config.target_dir / rel_mod_path, mod_src_file))
+    for render_dir, render_glob in (
+        (repo_root / "governance" / "modules", "*.md"),
+        (repo_root / "governance" / "domains", "*.md"),
+        (repo_root / ".cursor" / "rules", "*.mdc"),
+    ):
+        if render_dir.exists() and render_dir.is_dir():
+            for mod_src_file in sorted(render_dir.glob(render_glob)):
+                rel_mod_path = mod_src_file.relative_to(repo_root)
+                targets.append((reconfigure_text_file, config.target_dir / rel_mod_path, mod_src_file))
 
     reconfigured_texts: dict[str, str] = {}
     for func, f_path, src_path in targets:

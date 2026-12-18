@@ -1,0 +1,9 @@
+---
+description: Container Hardening, Supply-Chain CI/CD, Zero-Trust Secrets, and 1-Click Rollback rules for {{PROJECT_ID}}.
+globs: ["Dockerfile*", "docker-compose*.yml", "deploy/**", ".github/workflows/**", "tests/test_deploy_manifests.py"]
+---
+
+# Packaging, Supply-Chain CI/CD & Rollback (`30-deploy-cicd.mdc`)
+- Load and enforce `governance/modules/packaging_and_release.md`.
+- **4 Packaging Security Guardrails:** CIS non-root `10001:10001`, `read_only: true`, `--tmpfs ...uid=10001,gid=10001`, `cap_drop: ["ALL"]`, `no-new-privileges:true`, `{{MAX_MEMORY_MB}}MB` ceiling, immutable `FROM ...@sha256:` pinning, `deploy/k8s-deployment.yaml` (`Recreate`), live `/v1/health` HTTP 200 smoke probe before push, zero hardcoded secrets, and `tests/test_deploy_manifests.py` validation.
+- **Supply-Chain & Secrets:** Pin all GitHub Actions to 40-char commit SHAs (Node 24 compatible, resolved via live `gh api`), declare least-privilege `permissions:` OIDC blocks, forbid `${{ secrets.* }}` inside `if:` expressions, generate `sbom.spdx.json` + keyless `cosign` `@sha256:` provenance, run `{{PROJECT_ID}} check-env` preflight, support dual-key `PLAN_SIGNING_SECRET_PREVIOUS` rotation, and enforce semver `rollback_tag` + `sha256:` digest verification + post-rollback `/v1/health` probe.

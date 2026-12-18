@@ -1,4 +1,4 @@
-# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.7.6)
+# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.8.0)
 
 > **Purpose:** Your 1-page daily operator manual to spin up a new Tier-1 Enterprise AI project from GitHub into VS Code with `.venv`, refine plain-English ideas into architectural blueprints, run read-only forensic audits (`Forensics.md`), and safely add mid-build requirements (`CR-GUARD`).
 
@@ -71,7 +71,7 @@ Read GEMINI.md and docs/BUSINESS_BRIEF.md and execute Phase -1 (Interactive Arch
 1. Review the agent's **Gap Analysis & Plain-English `A / B / C` Clarifying Questions** (and the generated `docs/Business_Brief_Questions.md` stakeholder handout).
 2. Confirm your **Active Coding Model(s) & Token Pricing** (`[User-Confirmed Rate]` or `[Estimated Planning Rate]`).
 3. Review the **Tech Stack Trade-Off Matrix** and **Upfront Build Token & Cost Budget Table** in `AUDIT_REMEDIATION_LOG.md`.
-4. Edit any `[x]` checkboxes in `docs/Business_Brief_Questions.md` if needed, then reply **`APPROVED`** (or `"Read docs/Business_Brief_Questions.md and proceed"`) to unlock automatic `[DOMAIN REFERENCE]` customization and begin **Phase 0 → Phase 12** (one cohesive phase per chat session using the **5-Part Fresh-Session Handoff Prompt**).
+4. Edit any `[x]` checkboxes in `docs/Business_Brief_Questions.md` if needed, then reply **`APPROVED`** (or `"Read docs/Business_Brief_Questions.md and proceed"`) to unlock automatic domain-pack customization (`governance/domains/finops_reference.md` → your domain) and begin **Phase 0 → Phase 12** (one cohesive phase per chat session using the **5-Part Fresh-Session Handoff Prompt**).
 
 > **Instant Session Recovery (`Where did we leave off?` / `Resume`):** Starting a fresh chat or returning after a break? Type **`Where did we leave off?`** or **`Resume`**—the agent will inspect `Enterprise_Blueprint.md`, `AUDIT_REMEDIATION_LOG.md`, and `git status --short` / `git log -n 2` and tell you in plain English what is done, whether Phase -1 domain adaptation is finished, and the exact 5-Part Fresh-Session Handoff Prompt to run next.
 
@@ -108,7 +108,7 @@ Change Request: <Describe the new feature, schema field, rule, or endpoint>
 
 ### Brownfield Retrofit Mode (`--retrofit`)
 
-To apply the v1.7.6 governance suite (including `UNGROUNDED_CITATION` RRF grounding, `POST /v1/plans/{plan_id}/resume` HITL checkpointing, tenant-scoped semantic cache, and 4 Packaging Security Guardrails + 1-click rollback) to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
+To apply the v1.8.0 True 2-Tier Modular governance suite (including `UNGROUNDED_CITATION` RRF grounding, `POST /v1/plans/{plan_id}/resume` HITL checkpointing, tenant-scoped semantic cache, 4 Packaging Security Guardrails + 1-click rollback, `governance/domains/`, and `.cursor/rules/*.mdc`) to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
 
 - **Windows PowerShell:**
   ```powershell

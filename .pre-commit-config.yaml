@@ -4,7 +4,7 @@ repos:
     hooks:
       - id: pure-python-utf8-secret-and-size-check
         name: Pure-Python UTF-8, Secret & Large-File Check (>500KB)
-        entry: python -c 'import pathlib, re, sys; pat = re.compile(r"-----BEGIN ((RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----"); errs = []; [errs.append(f"{p}: >500KB") for f in sys.argv[1:] if (p := pathlib.Path(f)).is_file() and p.stat().st_size > 512000]; [errs.append(f"{p}: private key") for f in sys.argv[1:] if (p := pathlib.Path(f)).is_file() and p.suffix in {".py",".md",".yml",".yaml",".json",".toml",".txt",".sh",".ps1"} and pat.search(p.read_text(encoding="utf-8", errors="replace"))]; sys.exit("\n".join(errs) if errs else 0)'
+        entry: python -c 'import pathlib, re, sys; pat = re.compile(r"-----BEGIN ((RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----"); errs = []; [errs.append(f"{p}: >500KB") for f in sys.argv[1:] if (p := pathlib.Path(f)).is_file() and p.stat().st_size > 512000]; [errs.append(f"{p}: private key") for f in sys.argv[1:] if (p := pathlib.Path(f)).is_file() and p.suffix in {".py",".md",".mdc",".yml",".yaml",".json",".toml",".txt",".sh",".ps1"} and pat.search(p.read_text(encoding="utf-8", errors="replace"))]; sys.exit("\n".join(errs) if errs else 0)'
         language: system
         types: [file]
       - id: ruff-check

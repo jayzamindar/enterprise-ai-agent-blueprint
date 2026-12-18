@@ -76,13 +76,32 @@ def test_greenfield_bootstrap_renders_tokens_and_firewalls(tmp_path: Path) -> No
     # BUILD_PROMPT.md & evals/golden_cases.json
     assert (target / "BUILD_PROMPT.md").exists()
     evals_data = json.loads((target / "evals" / "golden_cases.json").read_text(encoding="utf-8"))
-    assert len(evals_data["cases"]) >= 20
+    assert len(evals_data["cases"]) >= 21
 
-    # Zero unreplaced {{...}} tokens across governance/modules/*.md and root docs
-    for md_file in [*(target.glob("*.md")), *(target / "governance" / "modules").glob("*.md")]:
+    # Zero unreplaced {{...}} tokens across root docs, governance/modules/*.md, governance/domains/*.md & .cursor/rules/*.mdc
+    for md_file in [
+        *(target.glob("*.md")),
+        *(target / "governance" / "modules").glob("*.md"),
+        *(target / "governance" / "domains").glob("*.md"),
+        *(target / ".cursor" / "rules").glob("*.mdc"),
+    ]:
         content = md_file.read_text(encoding="utf-8")
         leftover = re.findall(init_project.UNREPLACED_TOKEN_PATTERN, content)
         assert not leftover, f"Unrendered tokens in {md_file.name}: {leftover}"
+
+    # Verify new Tier-2 modules, domain pack, and native Cursor rules exist in child repo
+    for expected_rel in (
+        "governance/modules/security_and_hitl.md",
+        "governance/modules/rag_and_memory.md",
+        "governance/modules/mcp_and_concurrency.md",
+        "governance/modules/evals_and_observability.md",
+        "governance/domains/finops_reference.md",
+        ".cursor/rules/00-core-governance.mdc",
+        ".cursor/rules/10-security-hitl.mdc",
+        ".cursor/rules/20-rag-ledger.mdc",
+        ".cursor/rules/30-deploy-cicd.mdc",
+    ):
+        assert (target / expected_rel).exists(), f"Missing {expected_rel}"
 
     # Context firewalls & .gitignore include all required patterns
     for fw_name in init_project.CONTEXT_FIREWALL_FILES:
@@ -145,6 +164,19 @@ def test_retrofit_preserves_existing_and_merges_firewalls(tmp_path: Path) -> Non
     dockerignore_text = (target / ".dockerignore").read_text(encoding="utf-8")
     for pat in init_project.REQUIRED_FIREWALL_PATTERNS:
         assert pat in dockerignore_text
+
+    assert (target / "governance" / "domains" / "finops_reference.md").exists()
+    assert (target / ".cursor" / "rules" / "00-core-governance.mdc").exists()
+    assert "brownfield-svc" in (target / ".cursor" / "rules" / "00-core-governance.mdc").read_text(encoding="utf-8")
+
+
+def test_tier1_line_budgets_and_routing_parity() -> None:
+    """Tier-1 entrypoints stay within line caps and route all Tier-2 modules and domain packs."""
+    assert len((REPO_ROOT / "GEMINI.md").read_text(encoding="utf-8").splitlines()) <= 240
+    assert len((REPO_ROOT / "Enterprise_Blueprint.md").read_text(encoding="utf-8").splitlines()) <= 260
+    assert len((REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8").splitlines()) <= 60
+    assert len((REPO_ROOT / ".cursorrules").read_text(encoding="utf-8").splitlines()) <= 60
+    assert len((REPO_ROOT / "PROJECT_MAP.md").read_text(encoding="utf-8").splitlines()) < 60
 
 
 @pytest.mark.parametrize("bad_id", ["ab", "A-Bad", "bad_id", "-leading", "trailing-", "x" * 65])

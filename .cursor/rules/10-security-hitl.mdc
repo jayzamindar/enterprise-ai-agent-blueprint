@@ -1,0 +1,10 @@
+---
+description: Security, Cryptography, Prompt Isolation, Stateful HITL, and Domain Guardrail rules for {{PROJECT_ID}}.
+globs: ["src/**/guardrails/**", "src/**/models/**", "src/**/reasoner/**", "tests/**"]
+---
+
+# Security, Cryptography & Stateful HITL (`10-security-hitl.mdc`)
+- Load and enforce `governance/modules/security_and_hitl.md`, `governance/modules/evals_and_observability.md`, and the active domain pack (`governance/domains/finops_reference.md`).
+- Enforce frozen Pydantic v2 contracts (`ConfigDict(extra="forbid", frozen=True)`), `ActionType` Enum allowlist validation, deterministic execution overwriting (zero LLM command synthesis), and fail-closed quarantine (`INVALID_ACTION_ENUM_TYPE`, `MISSING_MANDATORY_ROLLBACK`).
+- Enforce canonical JSON HMAC-SHA256 signing (`sort_keys=True, separators=(',', ':'), ensure_ascii=False`), `<=300s` TTL (`current_time >= expires_at`), `hmac.compare_digest()`, `idempotency_key`, Unicode NFKC normalization, and case-insensitive (`re.IGNORECASE`) `<untrusted_telemetry_data>` sanitization.
+- For Tier 3+ HITL pauses, persist HMAC-sealed `hitl_checkpoints` with Separation of Duties (`reviewer_id != requester_id`) and atomic `BEGIN IMMEDIATE` CAS via `POST /v1/plans/{plan_id}/resume`.
