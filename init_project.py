@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.8.0"
+TEMPLATE_VERSION: Final[str] = "v1.8.1"
 
 REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
     ".env*",
@@ -1345,17 +1345,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
                 if rel_tier2 not in pmap_text_for_route:
                     errors.append(f"Unindexed Tier-2/domain file in PROJECT_MAP.md: {rel_tier2}")
 
-    # 4. Loophole registry count (55 GEM-LH + 57 EBP-LH = 112)
+    # 4. Loophole registry count (56 GEM-LH + 58 EBP-LH = 114)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 55 or len(ebp_ids) != 57 or total_lh != 112:
+        if len(gem_ids) != 56 or len(ebp_ids) != 58 or total_lh != 114:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 55), EBP-LH={len(ebp_ids)} (expected 57), total={total_lh} (expected 112)"
+                f"GEM-LH={len(gem_ids)} (expected 56), EBP-LH={len(ebp_ids)} (expected 58), total={total_lh} (expected 114)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1437,6 +1437,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "governance/modules/packaging_and_release.md",
             "governance/modules/tenancy_and_ledger.md",
             "governance/modules/databricks.md",
+            "governance/modules/agentcore_and_policy.md",
             "governance/domains/finops_reference.md",
         ],
         "CLAUDE.md": [
@@ -1454,6 +1455,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "packaging_and_release.md",
             "tenancy_and_ledger.md",
             "databricks.md",
+            "agentcore_and_policy.md",
             "finops_reference.md",
         ],
         ".cursorrules": [
@@ -1472,6 +1474,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "packaging_and_release.md",
             "tenancy_and_ledger.md",
             "databricks.md",
+            "agentcore_and_policy.md",
             "finops_reference.md",
         ],
         "modular_prompt.md": [
@@ -1511,6 +1514,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "packaging_and_release.md",
             "tenancy_and_ledger.md",
             "databricks.md",
+            "agentcore_and_policy.md",
             "finops_reference.md",
         ],
         "README_TEMPLATE.md": [
@@ -1533,6 +1537,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "cosign",
             "workflow_dispatch",
             "sbom.spdx.json",
+            "policies/*.cedar",
+            "config/agent_registry.yaml",
+            "governance/modules/agentcore_and_policy.md",
             "governance/domains/finops_reference.md",
         ],
         "CHEATSHEET_TEMPLATE.md": [
@@ -1550,16 +1557,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "check-env",
             "cosign",
             "PLAN_SIGNING_SECRET_PREVIOUS",
-            "112 historical loophole defenses",
-            "15 Principal AI Architect",
+            "114 historical loophole defenses",
+            "16 Principal AI Architect",
             "api_principals",
             "decision_ledger",
             "governance/modules/databricks.md",
+            "governance/modules/agentcore_and_policy.md",
             "governance/domains/finops_reference.md",
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "112 Historical Loophole Defenses",
+            "114 Historical Loophole Defenses",
         ],
         "governance/modules/security_and_hitl.md": [
             "current_time >= expires_at",
@@ -1617,8 +1625,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "730.0",
         ],
         ".cursor/rules/00-core-governance.mdc": ["alwaysApply: true", "All-Files Propagation"],
-        ".cursor/rules/10-security-hitl.mdc": ["security_and_hitl.md", "finops_reference.md"],
-        ".cursor/rules/20-rag-ledger.mdc": ["rag_and_memory.md", "tenancy_and_ledger.md"],
+        ".cursor/rules/10-security-hitl.mdc": ["security_and_hitl.md", "agentcore_and_policy.md", "finops_reference.md"],
+        ".cursor/rules/20-rag-ledger.mdc": ["rag_and_memory.md", "tenancy_and_ledger.md", "agentcore_and_policy.md"],
         ".cursor/rules/30-deploy-cicd.mdc": ["packaging_and_release.md", "10001:10001"],
         "governance/modules/packaging_and_release.md": [
             "## 1.",
@@ -1666,6 +1674,14 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "MAX_MEMORY_MB",
             "untrusted_telemetry_data",
         ],
+        "governance/modules/agentcore_and_policy.md": [
+            "default-deny",
+            "forbid-wins",
+            "Progressive Tool Disclosure",
+            "agent_registry.yaml",
+            "QUARANTINED",
+            "session_id",
+        ],
     }
     for rel_path, triggers in required_triggers.items():
         p = repo_root / rel_path
@@ -1689,8 +1705,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
         try:
             evals_data = json.loads(evals_path.read_text(encoding="utf-8"))
             cases = evals_data.get("cases", [])
-            if len(cases) < 21:
-                errors.append(f"evals/golden_cases.json has {len(cases)} cases (expected >= 21)")
+            if len(cases) < 23:
+                errors.append(f"evals/golden_cases.json has {len(cases)} cases (expected >= 23)")
             if evals_data.get("version") != TEMPLATE_VERSION.lstrip("v"):
                 errors.append(
                     f"evals/golden_cases.json version={evals_data.get('version')} (expected {TEMPLATE_VERSION.lstrip('v')})"
@@ -1817,7 +1833,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md <= 240, Enterprise_Blueprint.md <= 260, CLAUDE.md <= 60, .cursorrules <= 60")
-    print("  [PASS] Loophole registry count: 112/112 (55 GEM-LH + 57 EBP-LH)")
+    print("  [PASS] Loophole registry count: 114/114 (56 GEM-LH + 58 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")

@@ -226,6 +226,7 @@ flowchart TD
 | **Lost / Replayed Paused HITL Approvals** | Stateful SQLite WAL `hitl_checkpoints` (`checkpoint_id`, `plan_id`, `requester_id`, `reviewer_id`, `approval_token_hash`, `checkpoint_signature`, `<=300s` TTL) resumed atomically via `BEGIN IMMEDIATE` CAS on `POST /v1/plans/{plan_id}/resume` | `src/{{PACKAGE_NAME}}/ledger/` & `src/{{PACKAGE_NAME}}/mcp/` |
 | **Stale / Cross-Tenant Semantic Cache Hits** | SQLite WAL `semantic_cache` partitioned by `(tenant_id, embedding_model_id, policy_version_hash)` with NFKC SHA-256 + cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`, `SEMANTIC_CACHE_MAX_ENTRIES=1000` (`SEMANTIC_CACHE_GLOBAL_MAX_ENTRIES=5000`), vector guards, and strict `Risk >= 3` bypass | `src/{{PACKAGE_NAME}}/ledger/`, `reasoner/` & `guardrails/` |
 | **Unverified Container / Rollback Supply Chain** | 4 Packaging Security Guardrails (CIS `10001:10001`, `read_only`, `cap_drop: ["ALL"]`, `no-new-privileges`), `.github/workflows/release-container.yml` (40-char SHA-pinned actions, `permissions:`, `/v1/health` live probe, `rollback_tag` semver + `sha256:` digest verification), and `tests/test_deploy_manifests.py` | `deploy/`, `.github/workflows/` & `tests/` |
+| **Cedar Policy-as-Code, Tool Disclosure & Fleet Kill-Switch** | Externalized `policies/*.cedar` (`default-deny`, `forbid-wins`), FTS5 + cosine Progressive Tool Disclosure (`K = 2..3`), bidirectional tool-output `<untrusted_telemetry_data>`/PII guardrails, `config/agent_registry.yaml` (`ACTIVE` \| `QUARANTINED` kill-switch), & correlated `session_id` + W3C `traceparent` OTel tracing | `policies/*.cedar`, `config/agent_registry.yaml`, `mcp/` & `guardrails/` |
 
 ---
 
@@ -280,6 +281,9 @@ flowchart TD
 │   └── golden_cases.json          # Deterministic golden evaluation & regression cases
 ├── prompts/
 │   └── modules/                   # Versioned, path-traversal-guarded prompt modules
+├── policies/                      # Externalized Cedar policy-as-code (*.cedar) for MCP Gateway
+├── config/
+│   └── agent_registry.yaml        # Governed agent/MCP allowlist & ACTIVE|QUARANTINED kill-switch
 ├── skills/                        # Portable capability manifests (SKILL.md)
 ├── docs/                          # URD, PRD, TRD, Architecture, Deployment & Testing guides
 ├── deploy/                        # CIS non-root Dockerfile, cloud manifests & {{PROJECT_ID}}-deploy.sh (--rollback)
@@ -307,7 +311,7 @@ flowchart TD
 - [Manual Testing & Live Data Guide](docs/MANUAL_TESTING_GUIDE.md) — Copy-pasteable PowerShell/Bash commands, sample JSON payloads, and end-to-end live walkthroughs.
 
 #### Governance, Study Guides, Evals & Audit Logs
-- [Tier-2 Modules Index (`governance/modules/README.md`)](governance/modules/README.md) — Hub for all 7 specialized Tier-2 governance modules.
+- [Tier-2 Modules Index (`governance/modules/README.md`)](governance/modules/README.md) — Hub for all 8 specialized Tier-2 governance modules.
 - [Security & Stateful HITL Module (`governance/modules/security_and_hitl.md`)](governance/modules/security_and_hitl.md) — Canonical HMAC-SHA256, `<=300s` anti-replay, 10MB streaming cap, `<untrusted_telemetry_data>`, NFKC, & `hitl_checkpoints` CAS/SoD.
 - [Hybrid RAG, Memory & Cache Module (`governance/modules/rag_and_memory.md`)](governance/modules/rag_and_memory.md) — `SQLite FTS5` + vector RRF (`k=60`, `UNGROUNDED_CITATION`), `MemoryService` (`tenant_id`), & `semantic_cache`.
 - [MCP, A2A & SQLite Concurrency Module (`governance/modules/mcp_and_concurrency.md`)](governance/modules/mcp_and_concurrency.md) — `stdio`/SSE `/v1/` + `SSE_DRAIN_TIMEOUT_SEC`, A2A SSRF/cycle defense, WAL MVCC/`FileLock`, & `RLIMIT_DATA`.
@@ -315,10 +319,11 @@ flowchart TD
 - [Packaging & Release Module (`governance/modules/packaging_and_release.md`)](governance/modules/packaging_and_release.md) — Tier-2 supply-chain CI/CD, `@sha256:` pinning, `check-env`, & 1-click rollback runbook.
 - [Tenancy & Ledger Module (`governance/modules/tenancy_and_ledger.md`)](governance/modules/tenancy_and_ledger.md) — Tier-2 `api_principals` (`X-Principal-Key`) tenancy & atomic hash-chained `decision_ledger`.
 - [Databricks Governance Module (`governance/modules/databricks.md`)](governance/modules/databricks.md) — Optional Tier-2 Unity Catalog allowlisting, parameterized SQL & bounded warehouse/Spark caps.
+- [AgentCore & Policy Governance Module (`governance/modules/agentcore_and_policy.md`)](governance/modules/agentcore_and_policy.md) — `policies/*.cedar` (`default-deny`/`forbid-wins`), Progressive Tool Disclosure (`K=2..3`), bidirectional tool-output guardrails, `config/agent_registry.yaml` kill-switch, & `session_id` OTel tracing.
 - [Active Domain Pack (`governance/domains/finops_reference.md`)](governance/domains/finops_reference.md) — Swappable `[DOMAIN REFERENCE: CLOUD FINOPS]` `ActionType` Enum, deterministic templates, & safety floors.
 - [Master Engineering Handbook (`GEMINI.md`)](GEMINI.md) — Non-negotiable security invariants and engineering standards.
 - [Master Production Blueprint (`Enterprise_Blueprint.md`)](Enterprise_Blueprint.md) — Phase-by-phase build checklist and Definition of Done.
-- [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 15 Principal AI Architect Q&As.
+- [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 16 Principal AI Architect Q&As.
 - [Compact Repository Index (`PROJECT_MAP.md`)](PROJECT_MAP.md) — Module-to-symbol map for targeted context reads.
 - [Prompt Registry (`modular_prompt.md`)](modular_prompt.md) — Centralized versioned prompt catalog.
 - [Build Prompt Chain (`BUILD_PROMPT.md`)](BUILD_PROMPT.md) — Replayable Phase -1 to Phase 12 build prompt chain.

@@ -4,7 +4,7 @@
 
 ## How Tier-2 Modular Routing Works
 1. **Tier 1 — Thin Constitutional Kernel (`GEMINI.md`, `Enterprise_Blueprint.md`, `CLAUDE.md`, `.cursorrules`):** Holds `[PROJECT_CONFIGURATION]`, `Phase -1` gate, `v1.4.0` operational modes, core role/TDD/UTF-8 standards, the All-Files Propagation & Anti-Laziness Guardrail, 5-Part Handoff Protocol, and the **Mandatory Tier-2 Module & Domain Routing Table**.
-2. **Tier 2 — Specialized Governance Modules (`governance/modules/*.md`, Zero Line Limits):** Deep specifications for security/HITL, RAG/memory/cache, MCP/A2A/concurrency, evals/observability, packaging/CI/CD, tenancy/ledger, and optional Databricks.
+2. **Tier 2 — Specialized Governance Modules (`governance/modules/*.md`, Zero Line Limits):** Deep specifications for security/HITL, RAG/memory/cache, MCP/A2A/concurrency, evals/observability, packaging/CI/CD, tenancy/ledger, AgentCore/Cedar policy, and optional Databricks.
 3. **Pluggable Domain Packs (`governance/domains/*.md`):** Isolates `[DOMAIN REFERENCE: CLOUD FINOPS]` in [`../domains/finops_reference.md`](../domains/finops_reference.md) so `Phase -1` swaps one domain pack instead of editing core constitutions.
 4. **Zero-Amnesia Discovery:** Every module in `governance/modules/` and pack in `governance/domains/` **MUST** be routed in `GEMINI.md` and indexed in [`PROJECT_MAP.md`](../../PROJECT_MAP.md) (`< 60` lines), enforced by `python init_project.py --check-template`.
 
@@ -16,6 +16,7 @@
 - [`packaging_and_release.md`](packaging_and_release.md) — 40-char SHA-pinned CI/CD, OIDC `permissions:`, `cosign` SBOM attestation, `check-env`, dual-key rotation, `--tmpfs uid=10001,gid=10001`, and `v1.0.0 -> v1.x.y` upgrade/rollback.
 - [`tenancy_and_ledger.md`](tenancy_and_ledger.md) — `ADV-007` DB-backed `api_principals` (`X-Principal-Key`) tenancy and `ADV-008` append-only hash-chained `decision_ledger` (`BEFORE UPDATE`/`DELETE` abort triggers + `hmac_key_id` key-epoch verification).
 - [`databricks.md`](databricks.md) — Optional Tier-2 Databricks governance: Unity Catalog `catalog.schema.table` allowlisting, read-only SQL warehouse/Spark boundaries, OAuth M2M/`DATABRICKS_TOKEN` hygiene, parameterized SQL, and bounded row/token caps.
+- [`agentcore_and_policy.md`](agentcore_and_policy.md) — Amazon AgentCore & enterprise fleet governance: externalized `policies/*.cedar` (`default-deny`, `forbid-wins`), Progressive Tool Disclosure (`K=2..3`), bidirectional tool-output guardrails, `config/agent_registry.yaml` (`ACTIVE` | `QUARANTINED` kill-switch), W3C `traceparent` + `session_id` OTel tracing, and zero-tolerance CI eval gate (`pass_rate == 1.0`).
 
 ## Registered Pluggable Domain Packs (`governance/domains/`)
 - [`../domains/finops_reference.md`](../domains/finops_reference.md) — `[DOMAIN REFERENCE: CLOUD FINOPS]` `ActionType` Enum, deterministic AWS IAM/CLI/rollback templates, safety floors, and `CatalogNotFoundError`.

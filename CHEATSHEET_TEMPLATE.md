@@ -35,9 +35,9 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 | `cli.py` | Console entrypoint (`{{PROJECT_ID}}`) | Validates inputs fail-closed and exposes operational/serve commands |
 | `skills/` | Portable Agent Skills (`SKILL.md` manifests) | Path-traversal-guarded skill loading (`Path.resolve().is_relative_to()`), symlink rejection, `exec()`/`eval()` ban, & explicit `encoding="utf-8"` |
 | `evals/` | `golden_cases.json` & `ScriptedAnswerLLM` trajectory evals | Deterministic tool-call trajectory assertions, parallel eval grids + scorecard export, & 1–5 LLM-as-a-Judge |
-| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md` | Incremental per-phase prompt replay, 112 historical loophole defenses, & versioned `CR-000` stakeholder sign-off |
+| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md` | Incremental per-phase prompt replay, 114 historical loophole defenses, & versioned `CR-000` stakeholder sign-off |
 
-### 2a. v1.6.5–v1.7.6 Retrieval, HITL, Semantic Cache, Tenancy & Packaging Defenses
+### 2a. v1.6.5–v1.8.1 Retrieval, HITL, Semantic Cache, Tenancy, AgentCore & Packaging Defenses
 
 | Capability / Failure Mode | Deterministic Guardrail Defense | Enforcement Location |
 |---|---|---|
@@ -48,6 +48,7 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 | **Multi-Principal Tenancy & Append-Only Ledger** | DB-backed `api_principals` (`X-Principal-Key` + `expires_at_ms` + zero-stale-cache + tenant-scoped `{{MCP_URI_PREFIX}}://` URI isolation) & hash-chained `decision_ledger` (`BEFORE UPDATE`/`DELETE` abort triggers, `hmac_key_id` key-epoch verification, & `FileLock` + `BEGIN IMMEDIATE` atomicity) | `ledger/`, `mcp/` & `governance/modules/tenancy_and_ledger.md` |
 | **Optional Databricks Unity Catalog & SQL Guardrails** | 3-part `DATABRICKS_ALLOWED_TABLES` allowlisting, read-only SQL/Spark boundaries, parameterized bind SQL, OAuth M2M/`DATABRICKS_TOKEN` scrubbing, `LIMIT <= 500`, & `<untrusted_telemetry_data>` wrapping | `guardrails/`, `heuristics/` & `governance/modules/databricks.md` |
 | **True 2-Tier Hub-and-Spoke Modular Governance** | Lean Tier-1 kernel (`GEMINI.md <= 240`, `Enterprise_Blueprint.md <= 260`) routing deep specs to `governance/modules/*.md` and swappable domain rules to `governance/domains/finops_reference.md`, plus path-scoped `.cursor/rules/*.mdc` | `GEMINI.md`, `governance/modules/`, `governance/domains/`, `.cursor/rules/` |
+| **AgentCore, Cedar Policy-as-Code & Fleet Kill-Switch** | Externalized `policies/*.cedar` (`default-deny`, `forbid-wins`), FTS5 + cosine Progressive Tool Disclosure (`K = 2..3`), bidirectional tool-output `<untrusted_telemetry_data>`/PII guardrails, `config/agent_registry.yaml` (`ACTIVE` \| `QUARANTINED`), & correlated `session_id` + W3C `traceparent` OTel tracing | `policies/*.cedar`, `config/agent_registry.yaml`, `mcp/` & `governance/modules/agentcore_and_policy.md` |
 
 ---
 
@@ -68,7 +69,7 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 
 ---
 
-## 4. 15 Principal AI Architect & Security Interview Q&As
+## 4. 16 Principal AI Architect & Security Interview Q&As
 
 > *Phase 12.5 Note: Customize metrics and domain examples below with actual shipped test counts, coverage %, and domain `ActionType` verbs before final release.*
 
@@ -102,6 +103,8 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
     - Short-term session state tracks the active turn/workflow inside `{{MAX_MEMORY_MB}}MB` RAM; Long-Term Memory (`MemoryService`) stores only PII-scrubbed, tenant-isolated facts in SQLite WAL with bounded top-K recall.
 15. **How do you prevent ungrounded RAG citations, lost Tier 3+ HITL pauses, and cross-tenant semantic cache poisoning?**
     - Hybrid Retrieval sanitizes `SQLite FTS5` queries and fuses lexical + vector similarity via RRF (`k=60`), quarantining unverified or trivial (`< 3` chars) `chunk_id` / `(start_offset, end_offset)` spans (`UNGROUNDED_CITATION`); paused Tier 3+ approvals persist SQLite WAL `hitl_checkpoints` (`checkpoint_signature`, `approval_token_hash`, SoD `reviewer_id != requester_id`) resumed atomically via `POST /v1/plans/{plan_id}/resume` (`<=300s` single-use `approval_token`); and the SQLite WAL `semantic_cache` partitions by `(tenant_id, embedding_model_id, policy_version_hash)` (NFKC SHA-256 + finite/non-zero cosine `>= 0.96`, `SEMANTIC_CACHE_TTL_SEC=3600`, `SEMANTIC_CACHE_MAX_ENTRIES=1000` / `SEMANTIC_CACHE_GLOBAL_MAX_ENTRIES=5000`) while strictly bypassing `Risk >= 3` mutations.
+16. **How do you enforce externalized policy-as-code, prevent MCP tool-schema context bloat, and quarantine compromised agents without redeploying?**
+    - Authorization is decoupled from LLM prompts into `policies/*.cedar` (`cedarpy` with pure-Python fail-closed fallback) evaluated at the MCP Gateway under `default-deny` and `forbid-wins` semantics before any tool executes; a `SQLite FTS5` + cosine Progressive Tool Disclosure router injects only the top `K = 2..3` relevant tool schemas per turn; tool outputs undergo bidirectional NFKC/regex indirect prompt-injection scanning, PII redaction, and `<untrusted_telemetry_data>` wrapping; and `config/agent_registry.yaml` enforces a fail-closed `ACTIVE` | `QUARANTINED` runtime kill-switch alongside correlated `session_id` + W3C `traceparent` OpenTelemetry spans.
 
 ---
 

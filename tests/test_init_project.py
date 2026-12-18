@@ -205,3 +205,19 @@ def test_validate_mcp_prefix_rejects_invalid(bad_prefix: str) -> None:
     """validate_mcp_prefix rejects empty or non-alphanumeric prefixes."""
     with pytest.raises(ValueError):
         init_project.validate_mcp_prefix(bad_prefix)
+
+
+def test_agentcore_and_policy_module_and_evals_v181() -> None:
+    """v1.8.1 AgentCore & Enterprise Fleet Governance module and EVAL-022/023 are wired."""
+    assert init_project.TEMPLATE_VERSION == "v1.8.1"
+    mod_path = REPO_ROOT / "governance" / "modules" / "agentcore_and_policy.md"
+    assert mod_path.exists()
+    mod_text = mod_path.read_text(encoding="utf-8")
+    for token in ("default-deny", "forbid-wins", "Progressive Tool Disclosure", "agent_registry.yaml", "QUARANTINED", "session_id"):
+        assert token in mod_text
+
+    evals_data = json.loads((REPO_ROOT / "evals" / "golden_cases.json").read_text(encoding="utf-8"))
+    assert evals_data["version"] == "1.8.1"
+    case_ids = {c["id"] for c in evals_data["cases"]}
+    assert {"EVAL-022", "EVAL-023"}.issubset(case_ids)
+    assert len(evals_data["cases"]) >= 23
