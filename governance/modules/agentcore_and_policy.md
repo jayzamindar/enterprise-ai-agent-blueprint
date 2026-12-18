@@ -38,3 +38,20 @@
    - Emit structured span attributes (`session_id`, `agent_id`, `tenant_id`, `policy_version_hash`, `cedar_decision`, `selected_tools_count`) via `src/{{PACKAGE_NAME}}/observability.py`.
 2. **Zero-Tolerance CI Eval Regression Gate (`evals/golden_cases.json`):**
    - CI (`tests/` + `ScriptedAnswerLLM`) **MUST** fail the build if `pass_rate < 1.0` or `trajectory_accuracy < 1.0` across `evals/golden_cases.json` (including Cedar `forbid-wins` denials, tool-output indirect prompt-injection quarantines, and `QUARANTINED` agent kill-switch rejections).
+
+## 6. `POLICY_MODE=ENFORCE | LOG_ONLY` Shadow Mode & Offline Trace Replay (`Task 11.7`)
+1. **Shadow Mode Safety Guard:** Support `POLICY_MODE=ENFORCE | LOG_ONLY` (default `ENFORCE`) for non-production Cedar policy rollouts, logging would-be `POLICY_FORBIDDEN` decisions with `policy_version_hash` to `decision_ledger`. **Fail-Closed Production Rule:** If `ENVIRONMENT=production` and `POLICY_MODE=LOG_ONLY`, fail closed at startup (`RuntimeError` in `check-env`) so Cedar enforcement is never silently disabled in production.
+2. **Offline `decision_ledger` Trace-Replay CLI:** Provide an offline CLI (`{{PROJECT_ID}} replay-policy --policy-file <path>`) opening `decision_ledger` strictly read-only (`mode=ro`) to evaluate historical decisions against candidate `policies/*.cedar` rules without mutating production ledger rows.
+
+## 7. Two-Stage HITL Lifecycle (`24h` Review Queue + `<= 300s` Execution Token) (`Task 4.10`)
+1. **Review-Queue Wait Window (`24h` TTL):** `PENDING_APPROVAL` rows in `hitl_checkpoints` may remain queued for human triage up to `HITL_QUEUE_TTL_SEC=86400` (`24h`) before transitioning automatically to `EXPIRED_VOIDED` (never auto-approved).
+2. **Execution / Resume Token Window (`<= 300s` TTL):** Upon human approval via `POST /v1/plans/{plan_id}/resume`, the issued single-use `approval_token` and re-sealed `execution_payload` / `plan_signature` continue to enforce the strict `<= 300s` anti-replay TTL (`current_time >= expires_at`) per [`security_and_hitl.md`](security_and_hitl.md).
+3. **`REJECTED_WITH_FEEDBACK` Revision Loop:** Reviewers may reject with structured feedback (`REJECTED_WITH_FEEDBACK`), invalidating any prior `approval_token_hash`, appending a `decision_ledger` row, and routing to a specialist revision loop capped at `MAX_HITL_REVISIONS=3` before escalating to `ESCALATED_MANUAL_REVIEW`.
+
+## 8. Pre-LLM Financial & PII Masking / Tokenization (`Task 3.14` & `Task 6.8`)
+1. **Pre-LLM Tokenization (`pii_token_vault`):** Mask sensitive financial/PII identifiers (e.g., bank accounts → `BANK_ACCT_****4821`, SSNs, tax IDs) *before* LLM prompt assembly, storing reversible mappings only in a tenant-scoped, TTL-bounded (`<= 3600s`) SQLite WAL `pii_token_vault` (never logged in plaintext to JSONL or `decision_ledger`).
+2. **Authorized `ops-gateway` Re-Hydration:** Re-hydrate tokenized identifiers *exclusively* inside `ops-gateway` immediately prior to downstream tool execution **after** `GuardrailEngine` validation and Cedar `ALLOW`.
+
+## 9. Pre-Generation Reranker Threshold & `RAG_INSUFFICIENT_EVIDENCE` (`Task 3.14`)
+1. **Pre-LLM Evidence Gate:** Require retrieved chunks to carry structured `[doc_id:section:chunk_hash]` provenance and meet `RERANKER_MIN_SCORE` (default `0.65`). If retrieved context is empty or scores below threshold, fail closed *before* LLM generation with `quarantined=True`, `quarantine_reason="RAG_INSUFFICIENT_EVIDENCE"`, escalating instead of guessing.
+2. **Sequential Pairing with Post-Generation `UNGROUNDED_CITATION`:** Responses passing the pre-LLM gate must still pass post-generation `CitationSpan` verification (`UNGROUNDED_CITATION`) per [`rag_and_memory.md`](rag_and_memory.md).

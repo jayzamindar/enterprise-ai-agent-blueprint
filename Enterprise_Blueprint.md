@@ -23,7 +23,7 @@
 ## 2. Phase-by-Phase Production Checklist
 
 ### Phase 0: [UNIVERSAL CORE] Requirements, Architecture & Navigation Hub
-- [ ] **0.0 Phase -1: Hard-Gated Interactive Architect PLAN Mode & Domain Bootstrapper:** Triggered automatically on business brief upload or `"Review the business brief"` (enforce Blank-Brief Guardrail if placeholders remain; support `"What is the first step?"`). Output all 5 artifacts per `GEMINI.md` Phase `-1` (`A/B/C` checkboxes in versioned `docs/Business_Brief_Questions.md` + `CR-000`, optional `Phase -1.5` `AUDIT BRIEF`, model/pricing confirmation, tech-stack trade-offs, `AUDIT_REMEDIATION_LOG.md` Sec 3 budget table, and domain preview) and **HALT** for `"APPROVED"`. Once `"APPROVED"`, swap `[DOMAIN REFERENCE: CLOUD FINOPS]` in `governance/domains/finops_reference.md` and Phases `2`/`4` with zero residual AWS references unless building a cloud tool.
+- [ ] **0.0 Phase -1: Hard-Gated Interactive Architect PLAN Mode & Domain Bootstrapper:** Triggered automatically on business brief upload or `"Review the business brief"` (enforce Blank-Brief Guardrail if placeholders remain; support `"What is the first step?"`; optionally seed from `docs/DISCOVERY_WORKSHOP_TEMPLATE.md`). Output all 5 artifacts per `GEMINI.md` Phase `-1` (`A/B/C` checkboxes in versioned `docs/Business_Brief_Questions.md` + `CR-000`, optional `Phase -1.5` `AUDIT BRIEF`, model/pricing confirmation, tech-stack trade-offs, `AUDIT_REMEDIATION_LOG.md` Sec 3 budget table, and domain preview) and **HALT** for `"APPROVED"`. Once `"APPROVED"`, swap `[DOMAIN REFERENCE: CLOUD FINOPS]` in `governance/domains/finops_reference.md` (or select `accounting_close_reference.md`) and Phases `2`/`4` with zero residual AWS references unless building a cloud tool.
 - [ ] **0.1 Forensic Baseline Audit:** Author `Blueprint_Repo_Baseline_AuditReport.md` (10 dimensions, letter grades, debt backlog).
 - [ ] **0.2 Product Requirements Document (`docs/PRD.md`):** Personas, FS-1–FS-8, edge cases, KPIs.
 - [ ] **0.3 Technical Requirements Document (`docs/TRD.md`):** JSON-RPC 2.0, schemas, HMAC specs, 10MB cap, `{{MAX_OUTPUT_TOKENS}}` cap, NFRs.
@@ -62,6 +62,7 @@
 - [ ] **3.11 Hybrid Retrieval (RRF) & Citation Grounding:** `SQLite FTS5` operator sanitization + vector RRF (`k=60`), NFKC ingestion offsets, `list[CitationSpan]`, `len >= 3` (`UNGROUNDED_CITATION`).
 - [ ] **3.12 Tenant-Scoped Semantic Cache:** `(tenant_id, embedding_model_id, policy_version_hash)`, finite/non-zero cosine `>= 0.96`, `1000`/`5000` caps, `Risk >= 3` bypass, fresh HMAC re-sealing.
 - [ ] **3.13 Bidirectional Tool-Output Guardrails (`agentcore_and_policy.md`):** Multi-turn sliding-window inspection + NFKC/regex indirect prompt-injection scan, PII redaction, and `<untrusted_telemetry_data>` wrapping on MCP/RAG/Databricks tool return payloads.
+- [ ] **3.14 Pre-LLM PII Tokenization & `RAG_INSUFFICIENT_EVIDENCE` Gate (`agentcore_and_policy.md`):** Mask financial/PII (`BANK_ACCT_****4821` via `pii_token_vault`) pre-LLM, require `[doc_id:section:chunk_hash]` + `RERANKER_MIN_SCORE` (`RAG_INSUFFICIENT_EVIDENCE` fail-closed escalation) ahead of `UNGROUNDED_CITATION`.
 
 ### Phase 4: [DOMAIN PACK: `finops_reference.md`] Deterministic Heuristics, Guardrails & HITL
 *(Active domain rules in `governance/domains/finops_reference.md`; security/HITL/RLIMIT in `security_and_hitl.md` & `mcp_and_concurrency.md`.)*
@@ -77,6 +78,7 @@
 - [ ] **4.10 Stateful HITL Checkpointing:** `hitl_checkpoints` HMAC seal, SoD (`reviewer_id != requester_id`), principal binding, atomic `BEGIN IMMEDIATE` CAS (`rowcount == 1`) under `FileLock` + `asyncio.to_thread()`.
 - [ ] **4.11 POSIX Isolated Worker Memory Ceiling:** `resource.RLIMIT_DATA` (with `getrlimit` clamping) + physical RSS checks instead of `RLIMIT_AS`.
 - [ ] **4.12 Externalized Cedar Policy-as-Code (`agentcore_and_policy.md`):** Evaluate `policies/*.cedar` (`cedarpy` + pure-Python fail-closed fallback) with `default-deny` & `forbid-wins` before every MCP tool execution, binding `Risk >= 3` to principal claims & `policy_version_hash`.
+- [ ] **4.13 Strict `Decimal` Sandbox & Saga Compensating Rollback (`saga_and_resilience.md`):** Enforce `Decimal` (`strict=True`, zero `float`) across financial/threshold models + pure-Python verification sandbox (`SUM(debits) == SUM(credits)`), paired LIFO Saga compensators (`SAGA_STEP_EXEC`/`SAGA_COMPENSATE`/`SAGA_DEAD_LETTER`), & `24h` HITL queue (`EXPIRED_VOIDED`/`REJECTED_WITH_FEEDBACK` max 3 revisions).
 
 ### Phase 5: [UNIVERSAL CORE] Dual-Transport MCP, Optional A2A & Multi-Principal Tenancy
 *(Detailed specs in `governance/modules/mcp_and_concurrency.md` & `tenancy_and_ledger.md`.)*
@@ -92,6 +94,7 @@
 - [ ] **5.10 Authenticated HITL Resume Endpoint:** `POST /v1/plans/{plan_id}/resume` (`security_and_hitl.md`).
 - [ ] **5.11 DB-Backed Multi-Principal Tenancy (`ADV-007`):** `api_principals` (`X-Principal-Key`, `expires_at_ms`, zero-stale-cache, tenant-scoped `{{MCP_URI_PREFIX}}://` URIs) per `tenancy_and_ledger.md`.
 - [ ] **5.12 Progressive Tool Disclosure & Agent Kill-Switch Registry (`agentcore_and_policy.md`):** FTS5 + cosine MCP tool-discovery router injecting top `K = 2..3` schemas/turn, plus `config/agent_registry.yaml` (`ACTIVE` | `QUARANTINED` kill-switch) checked fail-closed on ingress/egress.
+- [ ] **5.13 Split `read-gateway` / `ops-gateway`, JIT Creds & `A2ATaskEnvelope` (`gateway_topology_and_memory.md`):** Separate `read-gateway` (`mode=ro`) from `ops-gateway`, broker JIT credentials only after Cedar `ALLOW`, enforce `A2ATaskEnvelope` (`hop_count <= 5`, `parent_trace_id`, `attenuated_scopes`), & per-`(tenant_id, session_id)` token-bucket rate limits.
 
 ### Phase 6: [UNIVERSAL CORE] Enterprise Observability, Memory & Persistent Ledger
 - [ ] **6.1 In-Memory Audit Metrics:** Thread-safe batch/savings/audit counters.
@@ -101,6 +104,7 @@
 - [ ] **6.5 Cross-Session `MemoryService`:** `tenant_id` partitioning, write-time PII/injection scrubbing, `<untrusted_telemetry_data>` recall wrapping, `top_k <= 5` (`< 1,500` tokens), `TTL=90d`.
 - [ ] **6.6 FTS5, HITL & Semantic Cache Migrations:** Provision `FTS5`, `hitl_checkpoints`, and `semantic_cache` (`5000` global cap + TTL pruning) under `PRAGMA user_version`.
 - [ ] **6.7 Append-Only `decision_ledger` (`ADV-008`):** `BEFORE UPDATE`/`DELETE` abort triggers, `"0"*64` genesis, `hmac_key_id` key-epoch `verify_ledger_chain()`, `FileLock` + `BEGIN IMMEDIATE` per `tenancy_and_ledger.md`.
+- [ ] **6.8 `(tenant_id, user_id, agent_id)` Memory & `pii_token_vault` (`gateway_topology_and_memory.md`):** Partition `MemoryService` by 3-tuple with Cedar gating, provision TTL-bounded (`<= 3600s`) `pii_token_vault`, and persist `saga_transactions` / `saga_dead_letters`.
 
 ### Phase 7: [UNIVERSAL CORE] Verification Suite, Golden Evals & Enterprise CI/CD
 - [ ] **7.1 Comprehensive Pytest Suite:** `>= 90%` coverage including FTS5 sanitization, RRF NFKC offsets, HITL atomic CAS + SoD, semantic cache isolation, and `>= 10` parallel-writer `decision_ledger` test.
@@ -109,7 +113,7 @@
 - [ ] **7.4 Multi-Stage Non-Root Docker:** `< 75MB` image, `FROM ...@sha256:`, CIS `10001:10001`, `read_only: true`, `cap_drop: ["ALL"]`, `no-new-privileges:true`, `--tmpfs ...uid=10001,gid=10001`.
 - [ ] **7.5 Container Build & Smoke Probe:** Build `{{PROJECT_ID}}:latest` and verify live `/health` HTTP 200.
 - [ ] **7.6 Manual Testing Guide (`docs/MANUAL_TESTING_GUIDE.md`):** PowerShell + Bash commands, concrete JSON payloads, CI-safe `local-demo-key`/`local-demo-secret` (32-char marked synthetic for prod probes).
-- [ ] **7.7 Deterministic Golden Evaluation Gate (`evals/golden_cases.json`):** `EVAL-001`–`EVAL-023` via `ScriptedAnswerLLM` trajectory assertions + parallel model-grid scorecard export (`pass_rate`, `trajectory_accuracy`, `p95_latency_ms`, `token_cost_usd`); fail CI if `pass_rate < 1.0` or `trajectory_accuracy < 1.0`.
+- [ ] **7.7 Deterministic Golden Evaluation Gate (`evals/golden_cases.json`):** `EVAL-001`–`EVAL-030` via `ScriptedAnswerLLM` trajectory assertions + parallel model-grid scorecard export (`pass_rate`, `trajectory_accuracy`, `p95_latency_ms`, `token_cost_usd`); fail CI if `pass_rate < 1.0` or `trajectory_accuracy < 1.0`.
 
 ### Phase 8: [DEPLOYMENT PROFILE] Turnkey {{DEPLOY_TARGET_LABEL}} Production Deployment
 *(Detailed rules in `governance/modules/packaging_and_release.md` Sections 1–6.)*
@@ -127,7 +131,7 @@
 - [ ] **10.3 Test Suite Integrity Validation:** 100% pass in `< 15s`.
 
 ### Phase 11: [UNIVERSAL CORE] Post-Deployment Monitoring & Observability
-- [ ] **11.1** Author `docs/MONITORING_AND_OBSERVABILITY.md` | **11.2** Infra/Container Health (`{{MAX_MEMORY_MB}}MB`/`{{MEMORY_WATCH_MB}}MB`, `*.db-wal > 50MB`, `audit_logs/ > 500MB`/30d) | **11.3** API/MCP & `/v1/plans/{plan_id}/resume` Telemetry (`p99`, `<0.1%` errors, HTTP 413/401, SSE) | **11.4** AI Governance Telemetry (tokens, `responseSchema`, 429/503, `>2%` cascade, quarantine, RRF `UNGROUNDED_CITATION`, HITL SoD `403`, semantic cache) | **11.5** Security & Alert Routing (HMAC failures, prompt injection, CloudWatch/OTLP/Slack/PagerDuty) | **11.6** Correlated Cross-Tier `session_id` & W3C `traceparent` OTel Tracing (`Orchestrator`/`A2A` -> `MCP`/`Databricks` -> `decision_ledger`).
+- [ ] **11.1** Author `docs/MONITORING_AND_OBSERVABILITY.md` | **11.2** Infra/Container Health (`{{MAX_MEMORY_MB}}MB`/`{{MEMORY_WATCH_MB}}MB`, `*.db-wal > 50MB`, `audit_logs/ > 500MB`/30d) | **11.3** API/MCP & `/v1/plans/{plan_id}/resume` Telemetry (`p99`, `<0.1%` errors, HTTP 413/401, SSE) | **11.4** AI Governance Telemetry (tokens, `responseSchema`, 429/503, `>2%` cascade, quarantine, RRF `UNGROUNDED_CITATION`, HITL SoD `403`, semantic cache) | **11.5** Security & Alert Routing (HMAC failures, prompt injection, CloudWatch/OTLP/Slack/PagerDuty) | **11.6** Correlated Cross-Tier `session_id` & W3C `traceparent` OTel Tracing (`Orchestrator`/`A2A` -> `MCP`/`Databricks` -> `decision_ledger`) | **11.7** `POLICY_MODE=ENFORCE | LOG_ONLY` (forbidden in prod) & offline `mode=ro` `decision_ledger` trace-replay CLI (`agentcore_and_policy.md` Sec 6).
 
 ### Phase 12: [UNIVERSAL CORE] Cross-Model Adversarial Audit & Release Tagging
 - [ ] **12.1** Export schemas/prompts/guardrails/docs | **12.2** Multi-Model Red-Team Review + LLM-as-a-Judge 1–5 Rubric | **12.3** Finding-to-Regression Test Loop (`tests/`) | **12.4** Final Release Sign-Off & `README.md` integrity gate | **12.5** Full Cross-Doc Sync (`README.md`, `CHEATSHEET.md`, `PROJECT_MAP.md`, `AUDIT_REMEDIATION_LOG.md` Sec 3 Final FinOps Totals, `Blueprint_Production_Readiness_Report.md`, `docs/*.md`, `modular_prompt.md`, `BUILD_PROMPT.md`) & tag `v1.0.0`.

@@ -7,6 +7,7 @@ param(
     [int]$Port = 8080,
     [string]$BriefFile = "",
     [string]$Idea = "",
+    [string]$DomainPack = "finops",
     [switch]$Retrofit,
     [switch]$KeepBootstrap
 )
@@ -22,6 +23,7 @@ $initArgs = @(
     "--orchestrator", $Orchestrator,
     "--primary-model", $PrimaryModel,
     "--port", $Port,
+    "--domain-pack", $DomainPack,
     "--force",
     "--scaffold-dirs",
     "--domain-brief",

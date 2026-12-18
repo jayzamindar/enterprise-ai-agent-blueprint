@@ -12,11 +12,11 @@
 3. **NFKC Ingestion-Time Offsets & Fail-Closed Quarantine (`FOR-165-004`, `F-006`):**
    - Normalize `canonical_chunk_text` via Unicode `NFKC` at ingestion time **before** computing character offsets.
    - Support `list[CitationSpan]` and validate every RAG claim against an exact `chunk_id` and character span (`0 <= start_offset < end_offset <= len(canonical_chunk_text)` with exact substring match).
-   - Reject empty retrieved context, unverified citations, or trivial/whitespace-only spans (`len(span_text.strip()) < 3`) fail-closed (`quarantined=True`, `quarantine_reason="UNGROUNDED_CITATION"`).
+   - Reject empty retrieved context, unverified citations, or trivial/whitespace-only spans (`len(span_text.strip()) < 3`) fail-closed (`quarantined=True`, `quarantine_reason="UNGROUNDED_CITATION"`). Pre-generation reranker gating (`[doc_id:section:chunk_hash]` + `RAG_INSUFFICIENT_EVIDENCE`) is enforced sequentially ahead of generation per [`agentcore_and_policy.md`](agentcore_and_policy.md) Sec 9.
 
 ## 3. Cross-Session Long-Term Memory Isolation (`MemoryService` Pattern)
 1. **Session vs. Long-Term Boundary:** Separate ephemeral `Session` state (short-term SQLite WAL window `< 4,000` tokens) from durable cross-session long-term memory (verified user preferences, recurring entity facts, and past remediation outcomes).
-2. **Tenant Partitioning & Sanitization:** Mandate explicit `tenant_id` partitioning (`WHERE tenant_id = ?`) on **all** `MemoryService` reads and writes. Enforce write-time prompt-injection and PII sanitization before persistence (with per-operation `filelock.FileLock` + `asyncio.to_thread()` on writes), Unicode `NFKC` normalization, and `<untrusted_telemetry_data>` wrapping on all recalled memories to block stored prompt-injection poisoning.
+2. **Tenant Partitioning & Sanitization:** Mandate explicit `(tenant_id, user_id, agent_id)` partitioning (`WHERE tenant_id = ? AND user_id = ? AND agent_id = ?` per [`gateway_topology_and_memory.md`](gateway_topology_and_memory.md) Sec 4) on **all** `MemoryService` reads and writes. Enforce Cedar gating, write-time prompt-injection and PII sanitization before persistence (with per-operation `filelock.FileLock` + `asyncio.to_thread()` on writes), Unicode `NFKC` normalization, and `<untrusted_telemetry_data>` wrapping on all recalled memories to block stored prompt-injection poisoning.
 3. **Bounded Recall & TTL Decay:** Enforce bounded retrieval (`top_k <= 5`, `< 1,500` tokens) and configurable TTL decay (`LONG_TERM_MEMORY_TTL_DAYS=90`) so long-term recall never bloats active context or leaks sensitive data across tenants.
 
 ## 4. Tenant-Scoped Semantic Cache & Token Deduplication (`FOR-165-008`–`010`, `F-010`–`F-012`)

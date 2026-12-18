@@ -35,9 +35,9 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 | `cli.py` | Console entrypoint (`{{PROJECT_ID}}`) | Validates inputs fail-closed and exposes operational/serve commands |
 | `skills/` | Portable Agent Skills (`SKILL.md` manifests) | Path-traversal-guarded skill loading (`Path.resolve().is_relative_to()`), symlink rejection, `exec()`/`eval()` ban, & explicit `encoding="utf-8"` |
 | `evals/` | `golden_cases.json` & `ScriptedAnswerLLM` trajectory evals | Deterministic tool-call trajectory assertions, parallel eval grids + scorecard export, & 1–5 LLM-as-a-Judge |
-| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md` | Incremental per-phase prompt replay, 114 historical loophole defenses, & versioned `CR-000` stakeholder sign-off |
+| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md`, `docs/DISCOVERY_WORKSHOP_TEMPLATE.md` | Incremental per-phase prompt replay, 126 historical loophole defenses, FDE discovery, & `CR-000` sign-off |
 
-### 2a. v1.6.5–v1.8.1 Retrieval, HITL, Semantic Cache, Tenancy, AgentCore & Packaging Defenses
+### 2a. v1.6.5–v1.9.0 Retrieval, HITL, Semantic Cache, Tenancy, AgentCore, Saga & Gateway Defenses
 
 | Capability / Failure Mode | Deterministic Guardrail Defense | Enforcement Location |
 |---|---|---|
@@ -48,7 +48,9 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 | **Multi-Principal Tenancy & Append-Only Ledger** | DB-backed `api_principals` (`X-Principal-Key` + `expires_at_ms` + zero-stale-cache + tenant-scoped `{{MCP_URI_PREFIX}}://` URI isolation) & hash-chained `decision_ledger` (`BEFORE UPDATE`/`DELETE` abort triggers, `hmac_key_id` key-epoch verification, & `FileLock` + `BEGIN IMMEDIATE` atomicity) | `ledger/`, `mcp/` & `governance/modules/tenancy_and_ledger.md` |
 | **Optional Databricks Unity Catalog & SQL Guardrails** | 3-part `DATABRICKS_ALLOWED_TABLES` allowlisting, read-only SQL/Spark boundaries, parameterized bind SQL, OAuth M2M/`DATABRICKS_TOKEN` scrubbing, `LIMIT <= 500`, & `<untrusted_telemetry_data>` wrapping | `guardrails/`, `heuristics/` & `governance/modules/databricks.md` |
 | **True 2-Tier Hub-and-Spoke Modular Governance** | Lean Tier-1 kernel (`GEMINI.md <= 240`, `Enterprise_Blueprint.md <= 260`) routing deep specs to `governance/modules/*.md` and swappable domain rules to `governance/domains/finops_reference.md`, plus path-scoped `.cursor/rules/*.mdc` | `GEMINI.md`, `governance/modules/`, `governance/domains/`, `.cursor/rules/` |
-| **AgentCore, Cedar Policy-as-Code & Fleet Kill-Switch** | Externalized `policies/*.cedar` (`default-deny`, `forbid-wins`), FTS5 + cosine Progressive Tool Disclosure (`K = 2..3`), bidirectional tool-output `<untrusted_telemetry_data>`/PII guardrails, `config/agent_registry.yaml` (`ACTIVE` \| `QUARANTINED`), & correlated `session_id` + W3C `traceparent` OTel tracing | `policies/*.cedar`, `config/agent_registry.yaml`, `mcp/` & `governance/modules/agentcore_and_policy.md` |
+| **AgentCore, Cedar Policy-as-Code & Fleet Kill-Switch** | Externalized `policies/*.cedar` (`default-deny`, `forbid-wins`, `POLICY_MODE=ENFORCE\|LOG_ONLY` + trace-replay CLI), FTS5 + cosine Progressive Tool Disclosure (`K = 2..3`), bidirectional tool-output `<untrusted_telemetry_data>`/PII guardrails, `pii_token_vault`, `RAG_INSUFFICIENT_EVIDENCE`, two-stage HITL (`24h` queue / `<=300s` token), `config/agent_registry.yaml` (`ACTIVE` \| `QUARANTINED`), & correlated `session_id` + W3C `traceparent` OTel tracing | `policies/*.cedar`, `config/agent_registry.yaml`, `mcp/` & `governance/modules/agentcore_and_policy.md` |
+| **Saga Compensators, Rate Limits & Strict `Decimal` Sandbox** | Mutating `idempotency_key` + LIFO compensating rollback stack (`SAGA_STEP_EXEC`/`SAGA_COMPENSATE`/`SAGA_DEAD_LETTER`), per-`(tenant_id, session_id)` token-bucket rate limits & `MAX_AGENT_STEPS`, & `Decimal`-only math (`strict=True`, zero `float`) + pure-Python `SUM(debits)==SUM(credits)` sandbox | `guardrails/`, `ledger/` & `governance/modules/saga_and_resilience.md` |
+| **Split Gateways, JIT Creds, `A2ATaskEnvelope` & 3-Tuple Memory** | Split `read-gateway` (`mode=ro`) vs. `ops-gateway`, zero-secret JIT credential brokering after Cedar `ALLOW`, `A2ATaskEnvelope` (`hop_count <= 5`, `parent_trace_id`, `attenuated_scopes`), & `(tenant_id, user_id, agent_id)` `MemoryService` | `mcp/`, `ledger/` & `governance/modules/gateway_topology_and_memory.md` |
 
 ---
 

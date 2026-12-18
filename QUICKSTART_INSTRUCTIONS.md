@@ -1,4 +1,4 @@
-# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.8.1)
+# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.9.0)
 
 > **Purpose:** Your 1-page daily operator manual to spin up a new Tier-1 Enterprise AI project from GitHub into VS Code with `.venv`, refine plain-English ideas into architectural blueprints, run read-only forensic audits (`Forensics.md`), and safely add mid-build requirements (`CR-GUARD`).
 
@@ -17,7 +17,7 @@ gh repo create jayzamindar/<new-repo> --template jayzamindar/enterprise-ai-agent
 gh issue create --repo jayzamindar/enterprise-ai-agent-blueprint --title "<Your plain-English idea>" --label "enhancement"
 ```
 
-*(Optional: pass `-BriefFile "..\my-brief.md"` / `--brief-file ../my-brief.md` to inject a pre-written business brief, `-Idea "<1-sentence idea>"` / `--idea "<1-sentence idea>"` to pre-fill `docs/BUSINESS_BRIEF.md`, or `-KeepBootstrap` / `--keep-bootstrap` to retain bootstrapper scripts in fresh child repos. Run `python init_project.py --check-template` anytime in the master template to verify parity.)*
+*(Optional: pass `-BriefFile "..\my-brief.md"` / `--brief-file ../my-brief.md` to inject a pre-written business brief, `-Idea "<1-sentence idea>"` / `--idea "<1-sentence idea>"` to pre-fill `docs/BUSINESS_BRIEF.md`, `-DomainPack "accounting-close"` / `--domain-pack accounting-close` to select the CloseGuard AI accounting-close pack instead of `finops`, or `-KeepBootstrap` / `--keep-bootstrap` to retain bootstrapper scripts in fresh child repos. Use `docs/DISCOVERY_WORKSHOP_TEMPLATE.md` for pre-Phase -1 stakeholder discovery, and run `python init_project.py --check-template` anytime in the master template to verify parity.)*
 
 **What `bootstrap.ps1` automates automatically:**
 1. Runs `python init_project.py --force --scaffold-dirs --domain-brief --git-init` to replace all `{{...}}` tokens, promote `README_TEMPLATE.md` → `README.md` and `CHEATSHEET_TEMPLATE.md` → `CHEATSHEET.md`, and verify zero residual strings.

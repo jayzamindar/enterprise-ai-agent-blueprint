@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator] [--primary-model <model>] [--port <port>] [--retrofit] [--keep-bootstrap] [--brief-file <path>] [--idea <description>]}"
+PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator] [--primary-model <model>] [--port <port>] [--domain-pack <finops|accounting-close>] [--retrofit] [--keep-bootstrap] [--brief-file <path>] [--idea <description>]}"
 shift
 DEPLOY_TARGET="standard-cloud"
 ORCHESTRATOR="orchestrated"
 PRIMARY_MODEL="gemini-3.8-flash-high"
 PORT="8080"
+DOMAIN_PACK="finops"
 RETROFIT_FLAG=""
 KEEP_BOOTSTRAP_FLAG=""
 BRIEF_FILE=""
@@ -43,6 +44,10 @@ while [[ $# -gt 0 ]]; do
       PORT="${2:?Error: --port requires a port number}"
       shift 2
       ;;
+    --domain-pack)
+      DOMAIN_PACK="${2:?Error: --domain-pack requires 'finops' or 'accounting-close'}"
+      shift 2
+      ;;
     --*)
       echo "Error: Unknown flag '$1'" >&2
       exit 1
@@ -71,6 +76,7 @@ ARGS=(
   "--orchestrator" "${ORCHESTRATOR}"
   "--primary-model" "${PRIMARY_MODEL}"
   "--port" "${PORT}"
+  "--domain-pack" "${DOMAIN_PACK}"
   "--force"
   "--scaffold-dirs"
   "--domain-brief"

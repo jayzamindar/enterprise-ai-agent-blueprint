@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.8.1"
+TEMPLATE_VERSION: Final[str] = "v1.9.0"
 
 REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
     ".env*",
@@ -252,6 +252,7 @@ class ProjectConfig:
     memory_watch_mb: int
     max_output_tokens: int
     cloud_deployment_guide: str
+    domain_pack: str = "finops"
     keep_bootstrap: bool = False
 
 
@@ -410,6 +411,12 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         action="store_true",
         help="Keep template-only bootstrap files (init_project.py, QUICKSTART_INSTRUCTIONS.md, bootstrap.ps1/.sh) in fresh child repos",
     )
+    parser.add_argument(
+        "--domain-pack",
+        choices=["finops", "accounting-close"],
+        default="finops",
+        help="Pluggable domain pack to pre-seed docs/BUSINESS_BRIEF.md ('finops' default or 'accounting-close')",
+    )
 
     args = parser.parse_args()
 
@@ -550,6 +557,7 @@ def parse_arguments(repo_root: Path) -> ProjectConfig:
         memory_watch_mb=int(target_profile["memory_watch_mb"]),
         max_output_tokens=int(target_profile["max_output_tokens"]),
         cloud_deployment_guide=str(target_profile["guide"]),
+        domain_pack=args.domain_pack,
         keep_bootstrap=args.keep_bootstrap,
     )
 
@@ -590,6 +598,7 @@ def clone_governance_files(
         "bootstrap.ps1",
         "bootstrap.sh",
         "evals/golden_cases.json",
+        "docs/DISCOVERY_WORKSHOP_TEMPLATE.md",
     ]
     for opt_file in optional_files:
         if (source_root / opt_file).exists():
@@ -1119,6 +1128,39 @@ def build_business_brief_content(config: ProjectConfig) -> str:
         raw_text = config.brief_file.read_text(encoding="utf-8")
         rendered_text, _ = replace_placeholder_tokens(raw_text, config)
         return rendered_text
+    if config.domain_pack == "accounting-close" and (config.idea is None or not config.idea.strip()):
+        return f"""# Business Brief — {config.project_title} (`{config.project_id}`)
+
+> **Active Domain Pack:** `governance/domains/accounting_close_reference.md` (CloseGuard AI)
+
+## 1. Business Problem
+- **Problem Statement:** Automate month-end financial close, GL reconciliation, and variance triage while enforcing strict `Decimal` double-entry accuracy and Controller HITL sign-off on material entries (`>= $5,000`).
+- **Target Personas:** Staff Accountant, Corporate Controller (HITL Approver), Internal Audit / Compliance.
+- **Success Metrics (KPIs):** Reduce close cycle from `10 business days` to `3 business days`, `100%` `SUM(debits) == SUM(credits)` accuracy, `0` unapproved material postings.
+
+## 2. Core Workflows
+1. **Ingestion & Validation:** `read-gateway` (`mode=ro`) queries `data/mock_gl/`, masks PII via `pii_token_vault`, and enforces `<untrusted_telemetry_data>` + `RAG_INSUFFICIENT_EVIDENCE` gating.
+2. **AI Reasoning & Fallback:** 4-agent workflow (`Close Coordinator`, `GL Recon`, `Policy RAG`, `Journal Posting & Saga`) with pure-Python `Decimal` sandbox verification.
+3. **Guardrail & Execution:** `policies/close_guard.cedar` (`Risk 1 < $500` vs. `Risk >= 3 >= $5,000` Controller HITL), `ops-gateway` JIT credentials, and LIFO Saga compensating reversals.
+
+## 3. Domain Action Enums (`ActionType`)
+- `POST_ACCRUAL_ENTRY` — Risk 1 (`< $500`) / Risk 3 (`>= $5,000` Controller HITL)
+- `POST_RECLASSIFICATION` — Risk 2 (`$500–$4,999.99`) / Risk 3 (`>= $5,000`)
+- `REVERSE_JOURNAL_ENTRY` — Risk 2 (LIFO Saga compensator)
+- `FLAG_VARIANCE_FOR_REVIEW` — Risk 2
+- `REQUEST_SUBLEDGER_EVIDENCE` — Risk 1
+- `QUARANTINE_SUSPICIOUS_MEMO` — Risk 5 (Fail-closed quarantine)
+
+## 4. Domain Rules & Thresholds
+- **Safety Floors:** Strict `Decimal` (`zero float`), `SUM(debits) == SUM(credits)` (`Decimal("0.00")`), `$5,000` Controller HITL floor.
+- **Deterministic Execution Templates:** `ops-gateway` `post_journal_entry` paired with `reverse_journal_entry` compensator.
+- **Protected Identifiers:** GL account codes, vendor TINs, bank accounts (`BANK_ACCT_****4821`).
+
+## 5. Target Cloud & Database
+- **Deployment Target:** `{config.deploy_target_label}` (`docs/{config.cloud_deployment_guide}`)
+- **Relational / Audit Store:** SQLite WAL (`data/{config.db_prefix}_ledger.db`)
+- **MCP URI Prefix:** `{config.mcp_prefix}://`
+"""
     problem_statement = (
         " ".join(config.idea.split())
         if config.idea is not None and config.idea.strip()
@@ -1345,17 +1387,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
                 if rel_tier2 not in pmap_text_for_route:
                     errors.append(f"Unindexed Tier-2/domain file in PROJECT_MAP.md: {rel_tier2}")
 
-    # 4. Loophole registry count (56 GEM-LH + 58 EBP-LH = 114)
+    # 4. Loophole registry count (62 GEM-LH + 64 EBP-LH = 126)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 56 or len(ebp_ids) != 58 or total_lh != 114:
+        if len(gem_ids) != 62 or len(ebp_ids) != 64 or total_lh != 126:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 56), EBP-LH={len(ebp_ids)} (expected 58), total={total_lh} (expected 114)"
+                f"GEM-LH={len(gem_ids)} (expected 62), EBP-LH={len(ebp_ids)} (expected 64), total={total_lh} (expected 126)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1438,7 +1480,11 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "governance/modules/tenancy_and_ledger.md",
             "governance/modules/databricks.md",
             "governance/modules/agentcore_and_policy.md",
+            "governance/modules/saga_and_resilience.md",
+            "governance/modules/gateway_topology_and_memory.md",
             "governance/domains/finops_reference.md",
+            "governance/domains/accounting_close_reference.md",
+            "docs/DISCOVERY_WORKSHOP_TEMPLATE.md",
         ],
         "CLAUDE.md": [
             "What is the first step?",
@@ -1456,6 +1502,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "tenancy_and_ledger.md",
             "databricks.md",
             "agentcore_and_policy.md",
+            "saga_and_resilience.md",
+            "gateway_topology_and_memory.md",
             "finops_reference.md",
         ],
         ".cursorrules": [
@@ -1475,6 +1523,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "tenancy_and_ledger.md",
             "databricks.md",
             "agentcore_and_policy.md",
+            "saga_and_resilience.md",
+            "gateway_topology_and_memory.md",
             "finops_reference.md",
         ],
         "modular_prompt.md": [
@@ -1515,7 +1565,11 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "tenancy_and_ledger.md",
             "databricks.md",
             "agentcore_and_policy.md",
+            "saga_and_resilience.md",
+            "gateway_topology_and_memory.md",
             "finops_reference.md",
+            "accounting_close_reference.md",
+            "DISCOVERY_WORKSHOP_TEMPLATE.md",
         ],
         "README_TEMPLATE.md": [
             "MemoryService",
@@ -1540,7 +1594,11 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "policies/*.cedar",
             "config/agent_registry.yaml",
             "governance/modules/agentcore_and_policy.md",
+            "governance/modules/saga_and_resilience.md",
+            "governance/modules/gateway_topology_and_memory.md",
             "governance/domains/finops_reference.md",
+            "governance/domains/accounting_close_reference.md",
+            "docs/DISCOVERY_WORKSHOP_TEMPLATE.md",
         ],
         "CHEATSHEET_TEMPLATE.md": [
             "MemoryService",
@@ -1557,17 +1615,19 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "check-env",
             "cosign",
             "PLAN_SIGNING_SECRET_PREVIOUS",
-            "114 historical loophole defenses",
+            "126 historical loophole defenses",
             "16 Principal AI Architect",
             "api_principals",
             "decision_ledger",
             "governance/modules/databricks.md",
             "governance/modules/agentcore_and_policy.md",
+            "governance/modules/saga_and_resilience.md",
+            "governance/modules/gateway_topology_and_memory.md",
             "governance/domains/finops_reference.md",
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "114 Historical Loophole Defenses",
+            "126 Historical Loophole Defenses",
         ],
         "governance/modules/security_and_hitl.md": [
             "current_time >= expires_at",
@@ -1681,6 +1741,39 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "agent_registry.yaml",
             "QUARANTINED",
             "session_id",
+            "POLICY_MODE",
+            "EXPIRED_VOIDED",
+            "REJECTED_WITH_FEEDBACK",
+            "pii_token_vault",
+            "RAG_INSUFFICIENT_EVIDENCE",
+        ],
+        "governance/modules/saga_and_resilience.md": [
+            "idempotency_key",
+            "SAGA_STEP_EXEC",
+            "SAGA_COMPENSATE",
+            "SAGA_DEAD_LETTER",
+            "MAX_AGENT_STEPS",
+            "Decimal",
+            "verify_double_entry_balance",
+        ],
+        "governance/modules/gateway_topology_and_memory.md": [
+            "read-gateway",
+            "ops-gateway",
+            "A2ATaskEnvelope",
+            "hop_count <= 5",
+            "attenuated_scopes",
+            "(tenant_id, user_id, agent_id)",
+        ],
+        "governance/domains/accounting_close_reference.md": [
+            "POST_ACCRUAL_ENTRY",
+            "policies/close_guard.cedar",
+            "5000.00",
+            "data/mock_gl/",
+        ],
+        "docs/DISCOVERY_WORKSHOP_TEMPLATE.md": [
+            "Working Backwards",
+            "Stakeholder & Pain-Point Matrix",
+            "Rules vs. AI vs. HITL",
         ],
     }
     for rel_path, triggers in required_triggers.items():
@@ -1705,8 +1798,8 @@ def run_template_drift_check(repo_root: Path) -> bool:
         try:
             evals_data = json.loads(evals_path.read_text(encoding="utf-8"))
             cases = evals_data.get("cases", [])
-            if len(cases) < 23:
-                errors.append(f"evals/golden_cases.json has {len(cases)} cases (expected >= 23)")
+            if len(cases) < 30:
+                errors.append(f"evals/golden_cases.json has {len(cases)} cases (expected >= 30)")
             if evals_data.get("version") != TEMPLATE_VERSION.lstrip("v"):
                 errors.append(
                     f"evals/golden_cases.json version={evals_data.get('version')} (expected {TEMPLATE_VERSION.lstrip('v')})"
@@ -1759,6 +1852,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
         (repo_root / "governance" / "modules", "*.md"),
         (repo_root / "governance" / "domains", "*.md"),
         (repo_root / ".cursor" / "rules", "*.mdc"),
+        (repo_root / "docs", "DISCOVERY_WORKSHOP_TEMPLATE.md"),
     ):
         if token_dir.exists():
             for mod_file in sorted(token_dir.glob(token_glob)):
@@ -1833,7 +1927,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md <= 240, Enterprise_Blueprint.md <= 260, CLAUDE.md <= 60, .cursorrules <= 60")
-    print("  [PASS] Loophole registry count: 114/114 (56 GEM-LH + 58 EBP-LH)")
+    print("  [PASS] Loophole registry count: 126/126 (62 GEM-LH + 64 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")
@@ -2070,7 +2164,7 @@ def main() -> None:
         if src_extra.exists():
             targets.append((reconfigure_readme, config.target_dir / extra_template, src_extra))
 
-    for extra_text in ("QUICKSTART_INSTRUCTIONS.md", "evals/golden_cases.json"):
+    for extra_text in ("QUICKSTART_INSTRUCTIONS.md", "evals/golden_cases.json", "docs/DISCOVERY_WORKSHOP_TEMPLATE.md"):
         src_extra = repo_root / extra_text
         if src_extra.exists():
             targets.append((reconfigure_text_file, config.target_dir / extra_text, src_extra))

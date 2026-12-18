@@ -207,17 +207,42 @@ def test_validate_mcp_prefix_rejects_invalid(bad_prefix: str) -> None:
         init_project.validate_mcp_prefix(bad_prefix)
 
 
-def test_agentcore_and_policy_module_and_evals_v181() -> None:
-    """v1.8.1 AgentCore & Enterprise Fleet Governance module and EVAL-022/023 are wired."""
-    assert init_project.TEMPLATE_VERSION == "v1.8.1"
-    mod_path = REPO_ROOT / "governance" / "modules" / "agentcore_and_policy.md"
-    assert mod_path.exists()
-    mod_text = mod_path.read_text(encoding="utf-8")
-    for token in ("default-deny", "forbid-wins", "Progressive Tool Disclosure", "agent_registry.yaml", "QUARANTINED", "session_id"):
-        assert token in mod_text
+def test_v190_modules_domain_pack_discovery_and_evals(tmp_path: Path) -> None:
+    """v1.9.0 modules, accounting-close domain pack, discovery workshop, and EVAL-024..030 are wired."""
+    assert init_project.TEMPLATE_VERSION == "v1.9.0"
+    for mod_name, tokens in (
+        ("agentcore_and_policy.md", ("default-deny", "forbid-wins", "POLICY_MODE", "EXPIRED_VOIDED", "pii_token_vault", "RAG_INSUFFICIENT_EVIDENCE")),
+        ("saga_and_resilience.md", ("idempotency_key", "SAGA_COMPENSATE", "SAGA_DEAD_LETTER", "MAX_AGENT_STEPS", "Decimal", "verify_double_entry_balance")),
+        ("gateway_topology_and_memory.md", ("read-gateway", "ops-gateway", "A2ATaskEnvelope", "hop_count <= 5", "attenuated_scopes", "(tenant_id, user_id, agent_id)")),
+    ):
+        mod_path = REPO_ROOT / "governance" / "modules" / mod_name
+        assert mod_path.exists(), f"Missing {mod_name}"
+        mod_text = mod_path.read_text(encoding="utf-8")
+        for token in tokens:
+            assert token in mod_text, f"{mod_name} missing {token}"
+
+    assert (REPO_ROOT / "governance" / "domains" / "accounting_close_reference.md").exists()
+    assert (REPO_ROOT / "docs" / "DISCOVERY_WORKSHOP_TEMPLATE.md").exists()
 
     evals_data = json.loads((REPO_ROOT / "evals" / "golden_cases.json").read_text(encoding="utf-8"))
-    assert evals_data["version"] == "1.8.1"
+    assert evals_data["version"] == "1.9.0"
     case_ids = {c["id"] for c in evals_data["cases"]}
-    assert {"EVAL-022", "EVAL-023"}.issubset(case_ids)
-    assert len(evals_data["cases"]) >= 23
+    assert {f"EVAL-{i:03d}" for i in range(22, 31)}.issubset(case_ids)
+    assert len(evals_data["cases"]) >= 30
+
+    target = tmp_path / "closeguard-svc"
+    res = _run_cli(
+        "--project-id",
+        "closeguard-svc",
+        "--target-dir",
+        str(target),
+        "--domain-pack",
+        "accounting-close",
+        "--scaffold-dirs",
+        "--domain-brief",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert (target / "docs" / "DISCOVERY_WORKSHOP_TEMPLATE.md").exists()
+    assert (target / "governance" / "domains" / "accounting_close_reference.md").exists()
+    brief_text = (target / "docs" / "BUSINESS_BRIEF.md").read_text(encoding="utf-8")
+    assert "POST_ACCRUAL_ENTRY" in brief_text

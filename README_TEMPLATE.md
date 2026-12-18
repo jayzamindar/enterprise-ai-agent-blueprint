@@ -305,13 +305,14 @@ flowchart TD
 - [Product Requirements Document (`docs/PRD.md`)](docs/PRD.md) — Functional capabilities, NFRs, and KPIs.
 - [Technical Requirements Document (`docs/TRD.md`)](docs/TRD.md) — Data contracts, HMAC formulas, MCP schemas, and limits.
 - [Stakeholder Brief Questions (`docs/Business_Brief_Questions.md`)](docs/Business_Brief_Questions.md) — Versioned Phase -1 plain-English `A / B / C` checkboxes & `CR-000` sign-off.
+- [FDE Discovery Workshop (`docs/DISCOVERY_WORKSHOP_TEMPLATE.md`)](docs/DISCOVERY_WORKSHOP_TEMPLATE.md) — Working Backwards BRD, Pain-Point Matrix, As-Is vs. To-Be Mermaid, & Rules vs. AI vs. HITL table.
 - [System Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) — Numbered C4 diagrams, sequence flows, and subsystem boundaries.
 - [Deployment Guide (`docs/{{CLOUD_DEPLOYMENT_GUIDE}}`)](docs/{{CLOUD_DEPLOYMENT_GUIDE}}) — Turnkey deployment runbook for {{DEPLOY_TARGET_LABEL}}.
 - [Monitoring & Observability (`docs/MONITORING_AND_OBSERVABILITY.md`)](docs/MONITORING_AND_OBSERVABILITY.md) — Four Golden Signals, telemetry, and alerting.
 - [Manual Testing & Live Data Guide](docs/MANUAL_TESTING_GUIDE.md) — Copy-pasteable PowerShell/Bash commands, sample JSON payloads, and end-to-end live walkthroughs.
 
 #### Governance, Study Guides, Evals & Audit Logs
-- [Tier-2 Modules Index (`governance/modules/README.md`)](governance/modules/README.md) — Hub for all 8 specialized Tier-2 governance modules.
+- [Tier-2 Modules Index (`governance/modules/README.md`)](governance/modules/README.md) — Hub for all 10 specialized Tier-2 governance modules.
 - [Security & Stateful HITL Module (`governance/modules/security_and_hitl.md`)](governance/modules/security_and_hitl.md) — Canonical HMAC-SHA256, `<=300s` anti-replay, 10MB streaming cap, `<untrusted_telemetry_data>`, NFKC, & `hitl_checkpoints` CAS/SoD.
 - [Hybrid RAG, Memory & Cache Module (`governance/modules/rag_and_memory.md`)](governance/modules/rag_and_memory.md) — `SQLite FTS5` + vector RRF (`k=60`, `UNGROUNDED_CITATION`), `MemoryService` (`tenant_id`), & `semantic_cache`.
 - [MCP, A2A & SQLite Concurrency Module (`governance/modules/mcp_and_concurrency.md`)](governance/modules/mcp_and_concurrency.md) — `stdio`/SSE `/v1/` + `SSE_DRAIN_TIMEOUT_SEC`, A2A SSRF/cycle defense, WAL MVCC/`FileLock`, & `RLIMIT_DATA`.
@@ -319,8 +320,11 @@ flowchart TD
 - [Packaging & Release Module (`governance/modules/packaging_and_release.md`)](governance/modules/packaging_and_release.md) — Tier-2 supply-chain CI/CD, `@sha256:` pinning, `check-env`, & 1-click rollback runbook.
 - [Tenancy & Ledger Module (`governance/modules/tenancy_and_ledger.md`)](governance/modules/tenancy_and_ledger.md) — Tier-2 `api_principals` (`X-Principal-Key`) tenancy & atomic hash-chained `decision_ledger`.
 - [Databricks Governance Module (`governance/modules/databricks.md`)](governance/modules/databricks.md) — Optional Tier-2 Unity Catalog allowlisting, parameterized SQL & bounded warehouse/Spark caps.
-- [AgentCore & Policy Governance Module (`governance/modules/agentcore_and_policy.md`)](governance/modules/agentcore_and_policy.md) — `policies/*.cedar` (`default-deny`/`forbid-wins`), Progressive Tool Disclosure (`K=2..3`), bidirectional tool-output guardrails, `config/agent_registry.yaml` kill-switch, & `session_id` OTel tracing.
+- [AgentCore & Policy Governance Module (`governance/modules/agentcore_and_policy.md`)](governance/modules/agentcore_and_policy.md) — `policies/*.cedar` (`POLICY_MODE`, trace-replay CLI), Progressive Tool Disclosure (`K=2..3`), bidirectional guardrails, `24h` HITL/`<=300s` token, `pii_token_vault`, `RAG_INSUFFICIENT_EVIDENCE`, & `agent_registry.yaml` kill-switch.
+- [Saga Rollback & Resilience Module (`governance/modules/saga_and_resilience.md`)](governance/modules/saga_and_resilience.md) — LIFO Saga compensating rollback + append-only `decision_ledger`, per-`(tenant_id, session_id)` rate limits/step caps, & `Decimal`-only math + verification sandbox.
+- [Gateway Topology & Memory Module (`governance/modules/gateway_topology_and_memory.md`)](governance/modules/gateway_topology_and_memory.md) — Split `read-gateway`/`ops-gateway`, zero-secret JIT credential brokering, `A2ATaskEnvelope` (`hop_count <= 5`, `attenuated_scopes`), & `(tenant_id, user_id, agent_id)` `MemoryService`.
 - [Active Domain Pack (`governance/domains/finops_reference.md`)](governance/domains/finops_reference.md) — Swappable `[DOMAIN REFERENCE: CLOUD FINOPS]` `ActionType` Enum, deterministic templates, & safety floors.
+- [Accounting Close Domain Pack (`governance/domains/accounting_close_reference.md`)](governance/domains/accounting_close_reference.md) — CloseGuard AI (`10d -> 3d` KPIs, 4-agent workflow, `policies/close_guard.cedar`, & `data/mock_gl/`).
 - [Master Engineering Handbook (`GEMINI.md`)](GEMINI.md) — Non-negotiable security invariants and engineering standards.
 - [Master Production Blueprint (`Enterprise_Blueprint.md`)](Enterprise_Blueprint.md) — Phase-by-phase build checklist and Definition of Done.
 - [Executive Study Cheatsheet (`CHEATSHEET.md`)](CHEATSHEET.md) — 45-second screen-share hook, quick-recall table, trade-offs, and 16 Principal AI Architect Q&As.
