@@ -3,7 +3,8 @@
 > **Loaded on Demand For:** Phases `5.3`, `5.10`, `5.11`, `6.3`, `6.7`, `9.2`, and `9.10` (keeps `GEMINI.md < 380` and `Enterprise_Blueprint.md < 440` lines).
 
 ## 1. DB-Backed Multi-Principal Tenancy (`ADV-007`: `api_principals` & `X-Principal-Key`)
-1. **Per-Principal Identity Table (`api_principals`):** Provision an `api_principals` SQLite WAL table via `PRAGMA user_version` migration with columns `(principal_id TEXT PRIMARY KEY, key_hash TEXT NOT NULL, tenant_id TEXT NOT NULL, role TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, expires_at_ms INTEGER, created_at_ms INTEGER NOT NULL)`.
+1. **Per-Principal Identity Table (`api_principals`):** Provision an `api_principals` SQLite WAL table via `PRAGMA user_version` migration with columns `(principal_id TEXT PRIMARY KEY, key_hash TEXT NOT NULL, tenant_id TEXT NOT NULL CHECK(length(trim(tenant_id)) > 0), role TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, expires_at_ms INTEGER, created_at_ms INTEGER NOT NULL)`.
+   - **Non-Empty `tenant_id` Guard (`FOR-175-09` / `v1.7.6`):** Both DB constraints and runtime auth middleware **MUST** reject empty or whitespace-only `tenant_id` values (`not tenant_id or not tenant_id.strip()`) fail-closed (`HTTP 401`/`403`).
 2. **Constant-Time `X-Principal-Key` Authentication, Zero-Stale-Cache & Tenant Binding:**
    - Authenticate callers via `X-Principal-Key` (hashing the presented secret with SHA-256 and comparing against `key_hash` using `hmac.compare_digest()`).
    - Reject revoked (`is_active == 0`), expired (`expires_at_ms IS NOT NULL AND current_time_ms >= expires_at_ms`), or unknown keys fail-closed (`HTTP 401`), and bind `caller_principal` (`principal_id`) and `tenant_id` directly from the verified DB row—never trusting client-supplied `tenant_id`, `requester_id`, or `reviewer_id` headers/body fields on mismatch (`HTTP 403`).
@@ -19,6 +20,7 @@
      - `CREATE TRIGGER trg_decision_ledger_no_delete BEFORE DELETE ON decision_ledger BEGIN SELECT RAISE(ABORT, 'decision_ledger is append-only'); END;`
 2. **Key-Epoch Separation (`entry_hash` vs. `entry_hmac`):**
    - Compute unkeyed `entry_hash = sha256(prev_entry_hash + ":" + canonical_payload)` so chain continuity across `seq = 1..N` remains 100% verifiable across arbitrary future `PLAN_SIGNING_SECRET` rotations.
+   - **Genesis `prev_entry_hash` Sentinel (`FOR-175-09` / `v1.7.6`):** For the genesis row (`seq = 1`, when `SELECT entry_hash FROM decision_ledger ORDER BY seq DESC LIMIT 1` returns `None`), `prev_entry_hash` **MUST** be the 64-character zero sentinel `"0" * 64` (`"0000000000000000000000000000000000000000000000000000000000000000"`). `verify_ledger_chain()` must assert `rows[0].prev_entry_hash == "0" * 64`.
    - Compute keyed `entry_hmac = hmac_sha256(PLAN_SIGNING_SECRET, entry_hash)` and store a non-secret 8-char `hmac_key_id = sha256(PLAN_SIGNING_SECRET)[:8]`.
    - `verify_ledger_chain()` always verifies `entry_hash` continuity across **all** rows (`1..N`), and verifies `entry_hmac` against active `[PLAN_SIGNING_SECRET, PLAN_SIGNING_SECRET_PREVIOUS]` for every row whose `hmac_key_id` matches an active/previous key—preventing false `LEDGER_INTEGRITY_VIOLATION` rollback loops after `PLAN_SIGNING_SECRET_PREVIOUS` is retired.
 3. **Atomic Hash-Chain Append (`FileLock` + `BEGIN IMMEDIATE`) (`FOR-174-04` / `v1.7.5`):**

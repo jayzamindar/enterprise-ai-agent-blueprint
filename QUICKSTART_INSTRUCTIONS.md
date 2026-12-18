@@ -1,4 +1,4 @@
-# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.7.0)
+# Quickstart & Operator Instructions (`enterprise-ai-agent-blueprint` v1.7.6)
 
 > **Purpose:** Your 1-page daily operator manual to spin up a new Tier-1 Enterprise AI project from GitHub into VS Code with `.venv`, refine plain-English ideas into architectural blueprints, run read-only forensic audits (`Forensics.md`), and safely add mid-build requirements (`CR-GUARD`).
 
@@ -17,13 +17,13 @@ gh repo create jayzamindar/<new-repo> --template jayzamindar/enterprise-ai-agent
 gh issue create --repo jayzamindar/enterprise-ai-agent-blueprint --title "<Your plain-English idea>" --label "enhancement"
 ```
 
-*(Optional: pass `-BriefFile "..\my-brief.md"` / `--brief-file ../my-brief.md` to inject a pre-written business brief, or `-Idea "<1-sentence idea>"` / `--idea "<1-sentence idea>"` to pre-fill `docs/BUSINESS_BRIEF.md` during spin-up.)*
+*(Optional: pass `-BriefFile "..\my-brief.md"` / `--brief-file ../my-brief.md` to inject a pre-written business brief, `-Idea "<1-sentence idea>"` / `--idea "<1-sentence idea>"` to pre-fill `docs/BUSINESS_BRIEF.md`, or `-KeepBootstrap` / `--keep-bootstrap` to retain bootstrapper scripts in fresh child repos. Run `python init_project.py --check-template` anytime in the master template to verify parity.)*
 
 **What `bootstrap.ps1` automates automatically:**
 1. Runs `python init_project.py --force --scaffold-dirs --domain-brief --git-init` to replace all `{{...}}` tokens, promote `README_TEMPLATE.md` → `README.md` and `CHEATSHEET_TEMPLATE.md` → `CHEATSHEET.md`, and verify zero residual strings.
 2. Creates a clean local Python virtual environment (`.venv`) and upgrades `pip`.
 3. Installs dev/lint tools (`ruff`, `mypy`, `pytest`, `pytest-cov`, `pytest-timeout`, `pre-commit`) if `pyproject.toml` exists.
-4. Cleans up template-only installer scripts (`init_project.py`, `bootstrap.*`, `QUICKSTART_INSTRUCTIONS.md`) once `.venv` and pre-commit hooks are ready (whereas `-Retrofit` / `--retrofit` preserves existing project files and `*_TEMPLATE.md`).
+4. Cleans up template-only installer scripts (`init_project.py`, `bootstrap.*`, `QUICKSTART_INSTRUCTIONS.md`) once `.venv` and pre-commit hooks are ready (unless `-KeepBootstrap` / `--keep-bootstrap` or `-Retrofit` / `--retrofit` is passed).
 5. Opens the initialized project directly in VS Code (`code .`).
 
 ### Option B: Manual Step-by-Step Setup (If Not Using `gh` CLI)
@@ -108,7 +108,7 @@ Change Request: <Describe the new feature, schema field, rule, or endpoint>
 
 ### Brownfield Retrofit Mode (`--retrofit`)
 
-To apply the v1.7.0 governance suite (including `UNGROUNDED_CITATION` RRF grounding, `POST /v1/plans/{plan_id}/resume` HITL checkpointing, tenant-scoped semantic cache, and 4 Packaging Security Guardrails + 1-click rollback) to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
+To apply the v1.7.6 governance suite (including `UNGROUNDED_CITATION` RRF grounding, `POST /v1/plans/{plan_id}/resume` HITL checkpointing, tenant-scoped semantic cache, and 4 Packaging Security Guardrails + 1-click rollback) to an **existing** repository without overwriting `src/`, `tests/`, `pyproject.toml`, `README.md`, `[x]` checklist progress, or historical Section 2/3 ledgers:
 
 - **Windows PowerShell:**
   ```powershell

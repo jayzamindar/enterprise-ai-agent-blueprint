@@ -14,19 +14,19 @@ Adheres strictly to GEMINI.md zero-bloat and zero-hallucination standards.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
-from datetime import datetime, timezone
 import json
 import keyword
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Final
 
-TEMPLATE_VERSION: Final[str] = "v1.7.5"
+TEMPLATE_VERSION: Final[str] = "v1.7.6"
 
 REQUIRED_FIREWALL_PATTERNS: Final[tuple[str, ...]] = (
     ".env*",
@@ -182,6 +182,11 @@ env/
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+.secrets/
+*service-account*.json
 
 # Packaging & Build Distribution
 dist/
@@ -201,8 +206,10 @@ data/
 *.db
 *.db-wal
 *.db-shm
+*.sqlite*
 audit_logs/
 *.log
+Forensics.md
 
 # OS & IDE Metadata
 .DS_Store
@@ -1185,11 +1192,11 @@ def build_build_prompt_content(config: ProjectConfig) -> str:
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return f"""# Build Prompt Chain (`BUILD_PROMPT.md`)
 
-**Project:** {config.project_title} (`{config.project_id}`)  
-**Package:** `src/{config.package_name}/`  
-**MCP URI Prefix:** `{config.mcp_prefix}://`  
-**Governance Standard:** Enterprise AI Agent Blueprint `{TEMPLATE_VERSION}`  
-**Initialized:** {today_str}  
+**Project:** {config.project_title} (`{config.project_id}`)
+**Package:** `src/{config.package_name}/`
+**MCP URI Prefix:** `{config.mcp_prefix}://`
+**Governance Standard:** Enterprise AI Agent Blueprint `{TEMPLATE_VERSION}`
+**Initialized:** {today_str}
 
 > **Incremental Phase Ledger Rule:** At the end of **every phase** (`Phase -1` through `Phase 12`), before printing the 5-Part Fresh-Session Handoff Prompt in chat, append that phase's completed summary and next-phase 5-Part Handoff Prompt block to this file (`encoding="utf-8"`), cross-referenced to `Enterprise_Blueprint.md` and `AUDIT_REMEDIATION_LOG.md`.
 
@@ -1233,18 +1240,37 @@ def scaffold_build_prompt(config: ProjectConfig) -> list[str]:
 
 
 def scaffold_context_firewalls(config: ProjectConfig) -> list[str]:
-    """Scaffold .dockerignore, .claudeignore, and .cursorignore without overwriting existing user files."""
+    """Scaffold .dockerignore, .claudeignore, and .cursorignore, merging missing REQUIRED_FIREWALL_PATTERNS on existing files."""
     actions: list[str] = []
     for filename, content in CONTEXT_FIREWALL_FILES.items():
         fw_path = config.target_dir / filename
         if config.dry_run:
             if fw_path.exists():
-                actions.append(f"[DRY-RUN] File already exists (will preserve): {filename}")
+                existing_fw = fw_path.read_text(encoding="utf-8", errors="replace")
+                existing_lines = {ln.strip() for ln in existing_fw.splitlines()}
+                missing = [pat for pat in REQUIRED_FIREWALL_PATTERNS if pat not in existing_lines]
+                if missing:
+                    actions.append(f"[DRY-RUN] Would harden existing context firewall {filename} with: {missing}")
+                else:
+                    actions.append(f"[DRY-RUN] File already exists (will preserve): {filename}")
             else:
                 actions.append(f"[DRY-RUN] Would scaffold context firewall: {filename}")
         else:
             if fw_path.exists():
-                actions.append(f"Preserved existing file: {filename}")
+                existing_fw = fw_path.read_text(encoding="utf-8", errors="replace")
+                existing_lines = {ln.strip() for ln in existing_fw.splitlines()}
+                missing = [pat for pat in REQUIRED_FIREWALL_PATTERNS if pat not in existing_lines]
+                if missing:
+                    updated_fw = (
+                        existing_fw.rstrip()
+                        + f"\n\n# Hardened by enterprise-ai-agent-blueprint ({TEMPLATE_VERSION})\n"
+                        + "\n".join(missing)
+                        + "\n"
+                    )
+                    fw_path.write_text(updated_fw, encoding="utf-8")
+                    actions.append(f"Hardened existing context firewall {filename} with: {missing}")
+                else:
+                    actions.append(f"Preserved existing file: {filename}")
             else:
                 fw_path.write_text(content, encoding="utf-8")
                 actions.append(f"Scaffolded context firewall: {filename}")
@@ -1252,14 +1278,14 @@ def scaffold_context_firewalls(config: ProjectConfig) -> list[str]:
 
 
 def run_template_drift_check(repo_root: Path) -> bool:
-    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, firewalls, and 100/100 loopholes."""
+    """Validate template version parity, BUILD_PROMPT.md touchpoints, line budgets, firewalls, CI/tests, and 110/110 loopholes."""
     errors: list[str] = []
     print("\n=================================================================")
     print(f"  Running Master Template Drift & Parity Check ({TEMPLATE_VERSION})")
     print("=================================================================")
 
     # 1. Version stamp parity
-    version_files = ["README.md", "modular_prompt.md", "AUDIT_REMEDIATION_LOG.md", "init_project.py"]
+    version_files = ["README.md", "QUICKSTART_INSTRUCTIONS.md", "modular_prompt.md", "AUDIT_REMEDIATION_LOG.md", "init_project.py"]
     for rel_path in version_files:
         p = repo_root / rel_path
         if not p.exists():
@@ -1311,17 +1337,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
         elif ebp_lines >= 440:
             print(f"  [WARN] Enterprise_Blueprint.md has {ebp_lines} lines (soft ceiling is 440; route new rules to governance/modules/)")
 
-    # 4. Loophole registry count (53 GEM-LH + 55 EBP-LH = 108)
+    # 4. Loophole registry count (54 GEM-LH + 56 EBP-LH = 110)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 53 or len(ebp_ids) != 55 or total_lh != 108:
+        if len(gem_ids) != 54 or len(ebp_ids) != 56 or total_lh != 110:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 53), EBP-LH={len(ebp_ids)} (expected 55), total={total_lh} (expected 108)"
+                f"GEM-LH={len(gem_ids)} (expected 54), EBP-LH={len(ebp_ids)} (expected 56), total={total_lh} (expected 110)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -1375,7 +1401,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     if readme_path.exists():
         readme_text = readme_path.read_text(encoding="utf-8")
         stale_lh_matches = re.findall(
-            r"\b(?:80|82|84|90|92)\s+[Bb]attle-[Tt]ested|\bGEM-LH-03[0-9]\b|\bEBP-LH-0(?:3[89]|4[0123])\b",
+            r"\b(?:80|82|84|90|92|96|108)\s+(?:[Bb]attle-[Tt]ested|[Ff]orensic|[Hh]istorical)|\bGEM-LH-0(?:3[0-9]|4[0-9])\b|\bEBP-LH-0(?:3[89]|4[0-9])\b",
             readme_text,
         )
         if stale_lh_matches:
@@ -1497,14 +1523,14 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "check-env",
             "cosign",
             "PLAN_SIGNING_SECRET_PREVIOUS",
-            "108 historical loophole defenses",
+            "110 historical loophole defenses",
             "15 Principal AI Architect",
             "api_principals",
             "decision_ledger",
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "108 Historical Loophole Defenses",
+            "110 Historical Loophole Defenses",
         ],
         "governance/modules/packaging_and_release.md": [
             "## 1.",
@@ -1544,6 +1570,13 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "expires_at_ms",
             "MCP_URI_PREFIX",
             "tenant_id",
+        ],
+        "governance/modules/databricks.md": [
+            "catalog.schema.table",
+            "DATABRICKS_ALLOWED_TABLES",
+            "DATABRICKS_TOKEN",
+            "MAX_MEMORY_MB",
+            "untrusted_telemetry_data",
         ],
     }
     for rel_path, triggers in required_triggers.items():
@@ -1662,10 +1695,10 @@ def run_template_drift_check(repo_root: Path) -> bool:
         if missing_fw:
             errors.append(f"Context firewall template {fw_name} missing required patterns: {missing_fw}")
 
-    # 9c. Bootstrapper wrappers parity (bootstrap.ps1, bootstrap.sh)
+    # 9c. Bootstrapper wrappers parity (bootstrap.ps1, bootstrap.sh) & Master CI/test suite
     for bs_name, bs_tokens in {
-        "bootstrap.ps1": ["init_project.py", ".env.example", "git add -A"],
-        "bootstrap.sh": ["init_project.py", ".env.example", "git add -A"],
+        "bootstrap.ps1": ["init_project.py", ".env.example", "git add -A", "KeepBootstrap"],
+        "bootstrap.sh": ["init_project.py", ".env.example", "git add -A", "--keep-bootstrap"],
     }.items():
         bs_path = repo_root / bs_name
         if not bs_path.exists():
@@ -1676,6 +1709,10 @@ def run_template_drift_check(repo_root: Path) -> bool:
             if missing_bs:
                 errors.append(f"Bootstrapper {bs_name} missing required tokens: {missing_bs}")
 
+    for ci_rel in (".github/workflows/ci.yml", "tests/test_init_project.py", "pyproject.toml"):
+        if not (repo_root / ci_rel).exists():
+            errors.append(f"Missing master CI/test file: {ci_rel}")
+
     if errors:
         for err in errors:
             print(f"  [FAIL] {err}")
@@ -1685,7 +1722,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md < 420, Enterprise_Blueprint.md < 480")
-    print("  [PASS] Loophole registry count: 108/108 (53 GEM-LH + 55 EBP-LH)")
+    print("  [PASS] Loophole registry count: 110/110 (54 GEM-LH + 56 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")
@@ -1711,7 +1748,23 @@ def initialize_git_repository(config: ProjectConfig) -> list[str]:
             actions.append(f"Created baseline .gitignore: {gitignore_path.name}")
         else:
             existing_gi = gitignore_path.read_text(encoding="utf-8")
-            required_gi_lines = [".env", ".env.*", "!.env.example", "*.db*", "*.sqlite*"]
+            required_gi_lines = [
+                ".env",
+                ".env.*",
+                "!.env.example",
+                "*.pem",
+                "*.key",
+                "*.p12",
+                "*.pfx",
+                "*.jks",
+                ".secrets/",
+                "*service-account*.json",
+                "data/",
+                "*.db*",
+                "*.sqlite*",
+                "audit_logs/",
+                "Forensics.md",
+            ]
             missing_gi = [ln for ln in required_gi_lines if ln not in existing_gi.splitlines()]
             if missing_gi:
                 updated_gi = existing_gi.rstrip() + "\n\n# Added by enterprise-ai-agent-blueprint (--retrofit)\n" + "\n".join(missing_gi) + "\n"

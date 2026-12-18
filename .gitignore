@@ -16,6 +16,11 @@ env/
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+.secrets/
+*service-account*.json
 
 # Packaging & Build Distribution
 dist/
@@ -38,8 +43,10 @@ data/
 *.db
 *.db-wal
 *.db-shm
+*.sqlite*
 audit_logs/
 *.log
+Forensics.md
 
 # OS & IDE Metadata
 .DS_Store

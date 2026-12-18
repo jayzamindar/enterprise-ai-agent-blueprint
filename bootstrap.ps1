@@ -7,7 +7,8 @@ param(
     [int]$Port = 8080,
     [string]$BriefFile = "",
     [string]$Idea = "",
-    [switch]$Retrofit
+    [switch]$Retrofit,
+    [switch]$KeepBootstrap
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,6 +28,7 @@ $initArgs = @(
     "--git-init"
 )
 if ($Retrofit) { $initArgs += "--retrofit" }
+if ($KeepBootstrap) { $initArgs += "--keep-bootstrap" }
 if (-not [string]::IsNullOrWhiteSpace($BriefFile)) { $initArgs += @("--brief-file", $BriefFile) }
 if (-not [string]::IsNullOrWhiteSpace($Idea)) {
     $env:INIT_PROJECT_IDEA = ($Idea -replace "[\r\n]+", " ").Trim()
@@ -113,7 +115,7 @@ if ((Test-Path ".git") -and (Test-Path ".pre-commit-config.yaml") -and (Test-Pat
     }
 }
 
-if (-not $Retrofit) {
+if (-not $Retrofit -and -not $KeepBootstrap) {
     $cleanupFiles = @(
         "init_project.py",
         "QUICKSTART_INSTRUCTIONS.md",

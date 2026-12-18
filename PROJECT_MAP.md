@@ -15,7 +15,7 @@
 - `.cursorrules` - Model-agnostic governance ruleset for Cursor IDE agents.
 - `PROJECT_MAP.md` - Compact repository symbol and component index for targeted agent reads.
 - `modular_prompt.md` - 7-section operator prompt registry (Refiner, Autopilot, `AUDIT ONLY`, `CR-GUARD`, Runtime, Red-Team, `Enhance Template:`).
-- `governance/modules/README.md`, `packaging_and_release.md`, & `tenancy_and_ledger.md` - Tier-2 modular governance hub, `@sha256:` + `k8s-deployment.yaml` + `check-env` smoke parity + Sec 7 UI runbook (`v1.7.5`), & `ADV-007`/`ADV-008` atomic tenancy/ledger rules.
+- `governance/modules/README.md`, `packaging_and_release.md`, `tenancy_and_ledger.md`, & `databricks.md` - Tier-2 modular governance (`@sha256:`, `k8s-deployment.yaml`, `ADV-007`/`ADV-008` tenancy/ledger, & optional Databricks).
 - `BUILD_PROMPT.md` - Target-project Phase -1..12 replayable prompt ledger (scaffolded Day-0, appended every phase).
 - `QUICKSTART_INSTRUCTIONS.md` - 1-command onboarding runbook & Daily Operator Trigger Matrix.
 - `INTERVIEW.md` - Live screen-share interview playbook (90s hook, plain-English table, 3 role pivots, 16 Q&As).
@@ -24,7 +24,7 @@
 - `evals/golden_cases.json` - 20-case domain-adaptable deterministic evaluation dataset (`EVAL-001`–`EVAL-020`) & `ScriptedAnswerLLM` trajectory evals.
 - `docs/Business_Brief_Questions.md` - Versioned Phase -1 stakeholder Q&A handout (`A / B / C` checkboxes, revision history, `CR-000` sign-off).
 - `Forensics.md` - On-demand read-only audit report generated only during `AUDIT ONLY` runs.
-- `init_project.py` - Zero-dependency bootstrapper (`--retrofit`, `--brief-file`, `--domain-brief`, `--scaffold-dirs`, `--git-init`).
+- `init_project.py` - Zero-dependency bootstrapper (`--retrofit`, `--brief-file`, `--idea`, `--keep-bootstrap`, `--domain-brief`, `--scaffold-dirs`, `--git-init`, `--check-template`).
 
 ## Scaffold Target Layout (`src/{{PACKAGE_NAME}}/`)
 - `config.py` - Pydantic settings, model identifiers, memory/token thresholds, secrets.

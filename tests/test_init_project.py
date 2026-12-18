@@ -1,0 +1,175 @@
+"""Tests for the zero-dependency master template bootstrapper (init_project.py)."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import init_project
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _run_cli(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(REPO_ROOT / "init_project.py"), *args],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+
+
+def test_check_template_passes() -> None:
+    """Master template drift, parity, link, and loophole checks must pass."""
+    assert init_project.run_template_drift_check(REPO_ROOT) is True
+    res = _run_cli("--check-template")
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_dry_run_produces_no_files(tmp_path: Path) -> None:
+    """--dry-run must preview without creating the target directory."""
+    target = tmp_path / "demo-dry-svc"
+    res = _run_cli(
+        "--project-id",
+        "demo-dry-svc",
+        "--target-dir",
+        str(target),
+        "--dry-run",
+        "--scaffold-dirs",
+        "--domain-brief",
+        "--git-init",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert not target.exists()
+
+
+def test_greenfield_bootstrap_renders_tokens_and_firewalls(tmp_path: Path) -> None:
+    """Greenfield bootstrap renders all tokens, promotes docs, cleans installers, and creates firewalls."""
+    target = tmp_path / "child-svc"
+    res = _run_cli(
+        "--project-id",
+        "child-svc",
+        "--target-dir",
+        str(target),
+        "--scaffold-dirs",
+        "--domain-brief",
+        "--git-init",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+
+    # Promoted README.md & CHEATSHEET.md; *_TEMPLATE.md and template-only installers removed
+    assert (target / "README.md").exists()
+    assert (target / "CHEATSHEET.md").exists()
+    assert not (target / "README_TEMPLATE.md").exists()
+    assert not (target / "CHEATSHEET_TEMPLATE.md").exists()
+    for removed in ("init_project.py", "QUICKSTART_INSTRUCTIONS.md", "bootstrap.ps1", "bootstrap.sh"):
+        assert not (target / removed).exists()
+
+    # BUILD_PROMPT.md & evals/golden_cases.json
+    assert (target / "BUILD_PROMPT.md").exists()
+    evals_data = json.loads((target / "evals" / "golden_cases.json").read_text(encoding="utf-8"))
+    assert len(evals_data["cases"]) >= 20
+
+    # Zero unreplaced {{...}} tokens across governance/modules/*.md and root docs
+    for md_file in [*(target.glob("*.md")), *(target / "governance" / "modules").glob("*.md")]:
+        content = md_file.read_text(encoding="utf-8")
+        leftover = re.findall(init_project.UNREPLACED_TOKEN_PATTERN, content)
+        assert not leftover, f"Unrendered tokens in {md_file.name}: {leftover}"
+
+    # Context firewalls & .gitignore include all required patterns
+    for fw_name in init_project.CONTEXT_FIREWALL_FILES:
+        fw_text = (target / fw_name).read_text(encoding="utf-8")
+        for pat in init_project.REQUIRED_FIREWALL_PATTERNS:
+            assert pat in fw_text, f"{fw_name} missing {pat}"
+
+    gi_text = (target / ".gitignore").read_text(encoding="utf-8")
+    for pat in ("*.p12", "*.pfx", "*.jks", ".secrets/", "*service-account*.json", "*.sqlite*", "Forensics.md"):
+        assert pat in gi_text
+
+
+def test_keep_bootstrap_retains_installer_files(tmp_path: Path) -> None:
+    """--keep-bootstrap retains bootstrap scripts in fresh child repos."""
+    target = tmp_path / "keep-svc"
+    res = _run_cli(
+        "--project-id",
+        "keep-svc",
+        "--target-dir",
+        str(target),
+        "--keep-bootstrap",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    for retained in ("init_project.py", "QUICKSTART_INSTRUCTIONS.md", "bootstrap.ps1", "bootstrap.sh"):
+        assert (target / retained).exists()
+
+
+def test_retrofit_preserves_existing_and_merges_firewalls(tmp_path: Path) -> None:
+    """--retrofit preserves src/, tests/, README.md, [x] progress and hardens .gitignore/firewalls."""
+    target = tmp_path / "brownfield-svc"
+    (target / "src").mkdir(parents=True)
+    (target / "tests").mkdir(parents=True)
+    (target / "src" / "existing.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (target / "tests" / "test_existing.py").write_text("def test_ok() -> None:\n    assert True\n", encoding="utf-8")
+    (target / "README.md").write_text("# Custom Existing README\n", encoding="utf-8")
+    (target / "Enterprise_Blueprint.md").write_text("# Existing\n- [x] Done task\n", encoding="utf-8")
+    (target / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
+    (target / ".dockerignore").write_text(".git/\n", encoding="utf-8")
+
+    res = _run_cli(
+        "--project-id",
+        "brownfield-svc",
+        "--target-dir",
+        str(target),
+        "--retrofit",
+        "--force",
+        "--git-init",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+
+    assert (target / "src" / "existing.py").read_text(encoding="utf-8") == "VALUE = 1\n"
+    assert (target / "tests" / "test_existing.py").exists()
+    assert (target / "README.md").read_text(encoding="utf-8") == "# Custom Existing README\n"
+    assert "- [x] Done task" in (target / "Enterprise_Blueprint.md").read_text(encoding="utf-8")
+
+    gi_text = (target / ".gitignore").read_text(encoding="utf-8")
+    for pat in (".env", "*.p12", "*.pfx", "*.jks", ".secrets/", "*service-account*.json", "*.sqlite*", "Forensics.md"):
+        assert pat in gi_text
+
+    dockerignore_text = (target / ".dockerignore").read_text(encoding="utf-8")
+    for pat in init_project.REQUIRED_FIREWALL_PATTERNS:
+        assert pat in dockerignore_text
+
+
+@pytest.mark.parametrize("bad_id", ["ab", "A-Bad", "bad_id", "-leading", "trailing-", "x" * 65])
+def test_validate_project_id_rejects_invalid(bad_id: str) -> None:
+    """validate_project_id rejects non-kebab-case or out-of-range IDs."""
+    with pytest.raises(ValueError):
+        init_project.validate_project_id(bad_id)
+
+
+@pytest.mark.parametrize("bad_pkg", ["BadPkg", "bad-pkg", "123pkg", "class", "import"])
+def test_validate_package_name_rejects_invalid(bad_pkg: str) -> None:
+    """validate_package_name rejects invalid PEP 8 names and Python keywords."""
+    with pytest.raises(ValueError):
+        init_project.validate_package_name(bad_pkg)
+
+
+@pytest.mark.parametrize("bad_port", [0, 80, 1023, 65536, -1])
+def test_validate_port_rejects_out_of_range(bad_port: int) -> None:
+    """validate_port rejects privileged or out-of-range ports."""
+    with pytest.raises(ValueError):
+        init_project.validate_port(bad_port)
+
+
+@pytest.mark.parametrize("bad_prefix", ["", "1abc", "bad prefix", "bad$prefix"])
+def test_validate_mcp_prefix_rejects_invalid(bad_prefix: str) -> None:
+    """validate_mcp_prefix rejects empty or non-alphanumeric prefixes."""
+    with pytest.raises(ValueError):
+        init_project.validate_mcp_prefix(bad_prefix)

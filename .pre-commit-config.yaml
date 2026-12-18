@@ -4,17 +4,17 @@ repos:
     hooks:
       - id: pure-python-utf8-secret-and-size-check
         name: Pure-Python UTF-8, Secret & Large-File Check (>500KB)
-        entry: 'sh -c ''PY=python3; [ -x .venv/Scripts/python.exe ] && PY=.venv/Scripts/python.exe || { [ -x .venv/bin/python ] && PY=.venv/bin/python; } || command -v python3 >/dev/null 2>&1 || PY=python; "$PY" -c "import pathlib, re, sys; pat = re.compile(r\"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----\"); errs = []; [errs.append(f\"{p}: >500KB\") for f in sys.argv[1:] if (p := pathlib.Path(f)).is_file() and p.stat().st_size > 512000]; [errs.append(f\"{p}: private key\") for f in sys.argv[1:] if (p := pathlib.Path(f)).is_file() and p.suffix in {\".py\",\".md\",\".yml\",\".yaml\",\".json\",\".toml\",\".txt\",\".sh\",\".ps1\"} and pat.search(p.read_text(encoding=\"utf-8\"))]; sys.exit(\"\n\".join(errs) if errs else 0)" "$@"'''
+        entry: python -c 'import pathlib, re, sys; pat = re.compile(r"-----BEGIN ((RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----"); errs = []; [errs.append(f"{p}: >500KB") for f in sys.argv[1:] if (p := pathlib.Path(f)).is_file() and p.stat().st_size > 512000]; [errs.append(f"{p}: private key") for f in sys.argv[1:] if (p := pathlib.Path(f)).is_file() and p.suffix in {".py",".md",".yml",".yaml",".json",".toml",".txt",".sh",".ps1"} and pat.search(p.read_text(encoding="utf-8", errors="replace"))]; sys.exit("\n".join(errs) if errs else 0)'
         language: system
         types: [file]
       - id: ruff-check
         name: Ruff Lint (Pure-Python / .venv)
-        entry: 'sh -c ''PY=python3; [ -x .venv/Scripts/python.exe ] && PY=.venv/Scripts/python.exe || { [ -x .venv/bin/python ] && PY=.venv/bin/python; } || command -v python3 >/dev/null 2>&1 || PY=python; "$PY" -m ruff check "$@"'''
+        entry: python -c 'import pathlib, subprocess, sys; py = next((str(p) for p in (pathlib.Path(".venv/Scripts/python.exe"), pathlib.Path(".venv/bin/python")) if p.exists()), sys.executable); sys.exit(subprocess.call([py, "-m", "ruff", "check", *sys.argv[1:]]))'
         language: system
         types: [python]
       - id: mypy-check
         name: Mypy Strict Type Check (Pure-Python / .venv)
-        entry: 'sh -c ''[ -d src ] && [ -n "$(find src -name "*.py" 2>/dev/null | head -n 1)" ] || exit 0; PY=python3; [ -x .venv/Scripts/python.exe ] && PY=.venv/Scripts/python.exe || { [ -x .venv/bin/python ] && PY=.venv/bin/python; } || command -v python3 >/dev/null 2>&1 || PY=python; "$PY" -m mypy src/'''
+        entry: python -c 'import pathlib, subprocess, sys; src = pathlib.Path("src"); sys.exit(0) if not (src.is_dir() and any(src.rglob("*.py"))) else None; py = next((str(p) for p in (pathlib.Path(".venv/Scripts/python.exe"), pathlib.Path(".venv/bin/python")) if p.exists()), sys.executable); sys.exit(subprocess.call([py, "-m", "mypy", "src/"]))'
         language: system
         types: [python]
         pass_filenames: false

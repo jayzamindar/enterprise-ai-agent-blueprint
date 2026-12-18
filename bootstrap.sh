@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator] [--primary-model <model>] [--port <port>] [--retrofit] [--brief-file <path>] [--idea <description>]}"
+PROJECT_ID="${1:?Usage: ./bootstrap.sh <project-id> [deploy-target] [orchestrator] [--primary-model <model>] [--port <port>] [--retrofit] [--keep-bootstrap] [--brief-file <path>] [--idea <description>]}"
 shift
 DEPLOY_TARGET="standard-cloud"
 ORCHESTRATOR="orchestrated"
 PRIMARY_MODEL="gemini-3.8-flash-high"
 PORT="8080"
 RETROFIT_FLAG=""
+KEEP_BOOTSTRAP_FLAG=""
 BRIEF_FILE=""
 IDEA=""
 
@@ -16,6 +17,10 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --retrofit)
       RETROFIT_FLAG="--retrofit"
+      shift
+      ;;
+    --keep-bootstrap)
+      KEEP_BOOTSTRAP_FLAG="--keep-bootstrap"
       shift
       ;;
     --brief-file)
@@ -37,6 +42,10 @@ while [[ $# -gt 0 ]]; do
     --port)
       PORT="${2:?Error: --port requires a port number}"
       shift 2
+      ;;
+    --*)
+      echo "Error: Unknown flag '$1'" >&2
+      exit 1
       ;;
     *)
       if [[ $POSITIONAL_IDX -eq 0 ]]; then
@@ -69,6 +78,9 @@ ARGS=(
 )
 if [[ "${RETROFIT_FLAG}" == "--retrofit" ]]; then
   ARGS+=("--retrofit")
+fi
+if [[ "${KEEP_BOOTSTRAP_FLAG}" == "--keep-bootstrap" ]]; then
+  ARGS+=("--keep-bootstrap")
 fi
 if [[ -n "${BRIEF_FILE}" ]]; then
   ARGS+=("--brief-file" "${BRIEF_FILE}")
@@ -147,7 +159,7 @@ EOF
   fi
 fi
 
-if [[ "${RETROFIT_FLAG}" != "--retrofit" ]]; then
+if [[ "${RETROFIT_FLAG}" != "--retrofit" && "${KEEP_BOOTSTRAP_FLAG}" != "--keep-bootstrap" ]]; then
   rm -f \
     init_project.py \
     QUICKSTART_INSTRUCTIONS.md \
