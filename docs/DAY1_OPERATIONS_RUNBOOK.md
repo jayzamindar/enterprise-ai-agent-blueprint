@@ -56,3 +56,14 @@ SHADOW_MODE=true POLICY_MODE=ENFORCE python scripts/verify_skeleton.py
 ```
 
 - **Production Guardrail:** `POLICY_MODE=LOG_ONLY` is strictly forbidden in `ENVIRONMENT=production`; always promote via `SHADOW_MODE=true` -> `SHADOW_MODE=false` + `POLICY_MODE=ENFORCE`.
+
+---
+
+## 5. Database Backup, Point-in-Time Restore (PITR) & Multi-Region Failover
+
+Execute and verify backups and disaster recovery procedures without breaking `decision_ledger` cryptographic continuity:
+
+1. **SQLite WAL Snapshot Backup:** Flush the write-ahead log (`sqlite3 data/{{DB_PREFIX}}_ledger.db "PRAGMA wal_checkpoint(TRUNCATE);"`) or use SQLite's online `.backup` API before copying `data/{{DB_PREFIX}}_ledger.db` to encrypted, versioned object storage (KMS/AES-256). Never copy `.db` files mid-write without a WAL checkpoint.
+2. **Managed Postgres PITR:** Enable continuous WAL archiving with automated base snapshots so Point-in-Time Recovery (PITR) can restore to an exact timestamp or LSN prior to incident onset.
+3. **Multi-Region Failover:** Promote the standby read-replica in the secondary region (managed Postgres) or restore the latest verified snapshot plus `audit_logs/` replay (single-writer SQLite), run `{{PROJECT_ID}} check-env`, and confirm `/v1/health` + `/v1/ready` HTTP `200` before shifting DNS/ingress.
+4. **Mandatory Post-Restore Validation:** Run `verify_ledger_chain()` (Section 3) and `{{PROJECT_ID}} replay-policy` (Section 4) on the restored database to confirm zero broken `prev_entry_hash` links or trigger tampering before re-enabling `ops-gateway` writes.
