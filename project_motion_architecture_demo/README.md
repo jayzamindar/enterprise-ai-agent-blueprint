@@ -32,6 +32,8 @@
 | **View 2** | **2-Tier Blueprint-to-Production Factory (`Tabs A–D`)** | 5-Stage Blueprint Assembly Pipeline (`1160x165` SVG + `🔁 Auto-Loop`), **10 Tier-2 Modules & 2 Domain Packs** (`Tab A`), **6 Architectures & 6 Industries** (`Tab B`), **Anti-Laziness & Token Guardrails** (`Tab C`), and **Tab D · Golden Path & Build Lifecycle**. |
 
 > **Simultaneous Atomic Doc, Diagram & Motion Studio Sync Guardrail:** Every phase build, feature addition, or retrofit must update code, all affected `.md` files (`README.md`, `PROJECT_MAP.md`, `AUDIT_REMEDIATION_LOG.md`, `BUILD_PROMPT.md`), all Mermaid diagrams/flows in `README.md`, and `#view1-domain-config` in [`architecture_motion_studio.html`](./architecture_motion_studio.html) simultaneously in the same phase/commit (never deferred), while keeping View 2 (`#view-2` / `tab-a`–`tab-d`) intact.
+>
+> **XSS & Script-Block Escaping Rule (`#view1-domain-config`):** All dynamic strings from `#view1-domain-config` or `V2_ITEMS` interpolated into `innerHTML` (`brandTitle`, `proofStrip`, `nodeDetailText`, `v2CardPitch`) must pass through `escapeHtml(...)` so literal `<...>` tags (such as `</untrusted_telemetry_data>`) are never stripped or parsed as HTML. Additionally, any literal `</script>` sequence inside the `#view1-domain-config` JSON block must be escaped as `<\/script>` so the HTML parser never prematurely closes the `<script type="application/json">` tag.
 
 ---
 

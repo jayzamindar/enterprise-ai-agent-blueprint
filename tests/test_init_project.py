@@ -416,3 +416,44 @@ def test_fix_step_a_child_pyproject_secrets_env_and_sys_path(tmp_path: Path) -> 
         assert ".github/workflows/ci.yml" in script_text
         assert "scripts/verify_skeleton.py" in script_text
 
+
+def test_fix_step_b_xss_escape_timer_teardown_and_a11y() -> None:
+    """Fix Step B (FOR-194-02/04): escapeHtml XSS guard, clean timer teardown, keyboard a11y, and README docs."""
+    studio_html = (REPO_ROOT / "project_motion_architecture_demo" / "architecture_motion_studio.html").read_text(
+        encoding="utf-8"
+    )
+    demo_readme = (REPO_ROOT / "project_motion_architecture_demo" / "README.md").read_text(encoding="utf-8")
+
+    # 1. escapeHtml helper wraps all dynamic innerHTML interpolations
+    assert "function escapeHtml(str)" in studio_html
+    assert 'escapeHtml("{{PROJECT_TITLE}}")' in studio_html
+    assert "escapeHtml(chip.label)" in studio_html
+    assert "escapeHtml(info.what)" in studio_html
+    assert "escapeHtml(info.why)" in studio_html
+    assert "escapeHtml(info.invariant)" in studio_html
+    assert "escapeHtml(info.reusableContract)" in studio_html
+
+    # 2. Clean timer teardown across View 1, View 2, and Tab D on switchView and tab clicks
+    assert "function stopV1Sim(pausedFlag)" in studio_html
+    assert "stopV1Sim(true)" in studio_html
+    assert "stopV2Sim(true)" in studio_html
+    assert "stopTdPlayFn()" in studio_html
+
+    # 3. Keyboard accessibility + :focus-visible + #json-modal focus move/restore
+    assert ":focus-visible" in studio_html
+    assert 'tabindex="0" role="button"' in studio_html
+    assert 'ev.key !== "Enter" && ev.key !== " "' in studio_html
+    assert "lastFocusedBeforeModal" in studio_html
+    assert "openJsonModal()" in studio_html
+    assert "closeJsonModal()" in studio_html
+    assert "modalCloseBtn.focus()" in studio_html
+
+    # 4. Offline & placeholder invariants preserved
+    assert not re.search(r"<(?:script|link)\b[^>]+https?://", studio_html, re.IGNORECASE)
+    assert "{{PROJECT_NAME}}" not in studio_html
+    assert "closeguard" not in studio_html.lower()
+
+    # 5. Demo README documents escapeHtml & <\/script> escaping rule
+    assert "escapeHtml" in demo_readme
+    assert r"<\/script>" in demo_readme
+
