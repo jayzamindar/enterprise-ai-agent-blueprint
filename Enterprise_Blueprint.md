@@ -24,12 +24,12 @@
 ## 2. Phase-by-Phase Production Checklist
 
 ### Phase 0: [UNIVERSAL CORE] Requirements, Architecture & Navigation Hub
-- [ ] **0.0 Phase -1: Hard-Gated Interactive Architect PLAN Mode & Domain Bootstrapper:** Triggered automatically on business brief upload or `"Review the business brief"` (enforce Blank-Brief Guardrail if placeholders remain; support `"What is the first step?"`; optionally seed from `docs/DISCOVERY_WORKSHOP_TEMPLATE.md`). Output all 5 artifacts per `GEMINI.md` Phase `-1` (`A/B/C` checkboxes in versioned `docs/Business_Brief_Questions.md` + `CR-000`, optional `Phase -1.5` `AUDIT BRIEF`, model/pricing confirmation, tech-stack trade-offs, `AUDIT_REMEDIATION_LOG.md` Sec 3 budget table enforcing the `> 25%` Phase Budget Watchdog, and domain preview) and **HALT** for `"APPROVED"`. Once `"APPROVED"`, swap `[DOMAIN REFERENCE: CLOUD FINOPS]` in `governance/domains/finops_reference.md` (or select `accounting_close_reference.md`) and Phases `2`/`4` with zero residual AWS references unless building a cloud tool.
+- [ ] **0.0 Phase -1: Hard-Gated Interactive Architect PLAN Mode & Domain Bootstrapper:** Triggered automatically on business brief upload or `"Review the business brief"` (enforce Blank-Brief Guardrail if placeholders remain; support `"What is the first step?"`; optionally seed from `docs/DISCOVERY_WORKSHOP_TEMPLATE.md`). Output all 5 artifacts per `GEMINI.md` Phase `-1` (`A/B/C` checkboxes in versioned `docs/Business_Brief_Questions.md` + `CR-000`, optional `Phase -1.5` `AUDIT BRIEF`, model/pricing confirmation, tech-stack trade-offs, `AUDIT_REMEDIATION_LOG.md` Sec 3 budget table enforcing the `> 25%` Phase Budget Watchdog, and domain preview) and **HALT** for `"APPROVED"` (include a copy-pasteable `"APPROVED — Execute Phase 0"` snippet). Once `"APPROVED"`, swap `[DOMAIN REFERENCE: CLOUD FINOPS]` in `governance/domains/finops_reference.md` (or select `accounting_close_reference.md`) and Phases `2`/`4` with zero residual AWS references unless building a cloud tool.
 - [ ] **0.1 Forensic Baseline Audit:** Author `Blueprint_Repo_Baseline_AuditReport.md` (10 dimensions, letter grades, debt backlog).
 - [ ] **0.2 Product Requirements Document (`docs/PRD.md`):** Personas, FS-1–FS-8, edge cases, KPIs.
 - [ ] **0.3 Technical Requirements Document (`docs/TRD.md`):** JSON-RPC 2.0, schemas, HMAC specs, 10MB cap, `{{MAX_OUTPUT_TOKENS}}` cap, NFRs.
 - [ ] **0.4 Harmonize User Requirements (`docs/URD.md`):** Multi-model fallback, dual MCP transports, persona workflows.
-- [ ] **0.5 Harmonize System Architecture (`docs/ARCHITECTURE.md`):** Numbered C4 diagrams, sequence flows, SQLite MVCC boundaries.
+- [ ] **0.5 Harmonize System Architecture (`docs/ARCHITECTURE.md`):** Numbered C4 diagrams, sequence flows, SQLite MVCC boundaries, plus offline Motion Studio deliverables (`docs/architecture_motion_studio.html` redirect -> `project_motion_architecture_demo/architecture_motion_studio.html`).
 - [ ] **0.6 Master Production Backlog:** Maintain `Enterprise_Blueprint.md` as living roadmap.
 - [ ] **0.7 Navigation Hub & Cheatsheet:** Generate `README.md` from `README_TEMPLATE.md` (preserving `## 0.`–`## 6.`, all 5 Mermaid diagrams `1a,1c,1d,1e,1f` sequentially numbered `0., 1., 2...` matched to `docs/ARCHITECTURE.md`, `1b` table, Section `1f` N-Tier HITL semantic color harmony `GREEN=#1b5e20`/`YELLOW=#b26a00`/`RED=#c62828`/`QUARANTINE=#4a0007`, and `pyproject.toml`/`src/`-verified tool inventory—zero ghost dependencies), pass the `README.md` integrity gate, and scaffold `CHEATSHEET.md` (45s hook, module table, trade-offs, 15 Q&As).
 - [ ] **0.8 Architectural Delta & Loophole Registry:** Maintain `Blueprint_Debug_Log.md`.
@@ -148,4 +148,9 @@ ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest
 {{PROJECT_ID}} check-env && {{PROJECT_ID}} audit --dry-run
 {{PROJECT_ID}} run-mcp --transport stdio
 {{PROJECT_ID}} run-mcp --transport sse --host 127.0.0.1 --port 8080
+```
+
+```powershell
+# Optional: Launch offline Architecture Motion Studio (View 1 + View 2 Tab D)
+Start-Process project_motion_architecture_demo/architecture_motion_studio.html
 ```

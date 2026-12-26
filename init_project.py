@@ -2801,6 +2801,9 @@ def main() -> None:
     print("       adapting governance/domains/ and Enterprise_Blueprint.md Phases 2/4.")
     print("  3. Proceed to Phase 0.1 Forensic Baseline Audit & Phase 1 Modular Build:")
     print(f"     - Configure .env, author docs/, and scaffold src/{config.package_name}/.")
+    print("  4. Preview the offline Architecture Motion Studio (docs/architecture_motion_studio.html ->")
+    print("     project_motion_architecture_demo/architecture_motion_studio.html):")
+    print("     - PowerShell: Start-Process project_motion_architecture_demo/architecture_motion_studio.html")
     print("=================================================================\n")
 
 

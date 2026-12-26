@@ -285,7 +285,7 @@ flowchart TD
 ├── config/
 │   └── agent_registry.yaml        # Governed agent/MCP allowlist & ACTIVE|QUARANTINED kill-switch
 ├── skills/                        # Portable capability manifests (SKILL.md)
-├── docs/                          # URD, PRD, TRD, Architecture, Deployment & Testing guides
+├── docs/                          # URD, PRD, TRD, Architecture, Deployment & Testing guides (incl. architecture_motion_studio.html redirect)
 ├── scripts/
 │   └── verify_skeleton.py         # Gate 0B walking-skeleton plumbing validator
 ├── project_motion_architecture_demo/
@@ -394,4 +394,8 @@ Run the consolidated local verification gate (plus Gate 0B walking-skeleton chec
 python scripts/verify_skeleton.py && ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90
 ```
 
-> **Golden Path Delivery & Parallelism:** Scale from `Gate 0A` (`evals/golden_cases.json`) and `Gate 0B` (`scripts/verify_skeleton.py`) to `Gate 5` (`SHADOW_MODE=true` asynchronous shadow validation) before live cutover, isolating parallel workers in dedicated `git worktree` branches with exclusive write-file ownership. Explore the full 6-role assembly line and 3-scenario Shadow/FinOps simulator offline in [project_motion_architecture_demo/architecture_motion_studio.html](project_motion_architecture_demo/architecture_motion_studio.html) (`Tab D · Golden Path & Build Lifecycle`).
+> **Golden Path Delivery & Parallelism:** Scale from `Gate 0A` (`evals/golden_cases.json`) and `Gate 0B` (`scripts/verify_skeleton.py`) to `Gate 5` (`SHADOW_MODE=true` asynchronous shadow validation) before live cutover, isolating parallel workers in dedicated `git worktree` branches with exclusive write-file ownership. Explore the full 6-role assembly line and 3-scenario Shadow/FinOps simulator offline in [project_motion_architecture_demo/architecture_motion_studio.html](project_motion_architecture_demo/architecture_motion_studio.html) (or via the [docs/architecture_motion_studio.html](docs/architecture_motion_studio.html) redirect, `Tab D · Golden Path & Build Lifecycle`).
+
+```powershell
+Start-Process project_motion_architecture_demo/architecture_motion_studio.html
+```
