@@ -35,7 +35,7 @@ Use this 4-step walkthrough when presenting `{{PROJECT_TITLE}}` in an architectu
 | `cli.py` | Console entrypoint (`{{PROJECT_ID}}`) | Validates inputs fail-closed and exposes operational/serve commands |
 | `skills/` | Portable Agent Skills (`SKILL.md` manifests) | Path-traversal-guarded skill loading (`Path.resolve().is_relative_to()`), symlink rejection, `exec()`/`eval()` ban, & explicit `encoding="utf-8"` |
 | `evals/` | `golden_cases.json` & `ScriptedAnswerLLM` trajectory evals | Deterministic tool-call trajectory assertions, parallel eval grids + scorecard export, & 1–5 LLM-as-a-Judge |
-| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md`, `docs/DISCOVERY_WORKSHOP_TEMPLATE.md` | Incremental per-phase prompt replay, 130 historical loophole defenses, FDE discovery, & `CR-000` sign-off |
+| `Governance Ledgers` | `BUILD_PROMPT.md`, `Blueprint_Debug_Log.md`, `docs/Business_Brief_Questions.md`, `docs/DISCOVERY_WORKSHOP_TEMPLATE.md`, `docs/DAY1_OPERATIONS_RUNBOOK.md` | Incremental per-phase prompt replay, 137 historical loophole defenses, FDE discovery, Day-1 SRE ops, & `CR-000` sign-off |
 
 ### 2a. v1.6.5–v1.9.3 Retrieval, HITL, Semantic Cache, Tenancy, AgentCore, Saga & Gateway Defenses
 

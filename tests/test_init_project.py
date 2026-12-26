@@ -457,3 +457,50 @@ def test_fix_step_b_xss_escape_timer_teardown_and_a11y() -> None:
     assert "escapeHtml" in demo_readme
     assert r"<\/script>" in demo_readme
 
+
+def test_fix_step_c_anti_skip_shadow_day1_and_137_loopholes(tmp_path: Path) -> None:
+    """Fix Step C (FOR-194-03b/05b/07b/08): Anti-Skip Receipt Gate, SHADOW_AUDIT_ONLY, CLI parity, Day-1 Runbook, & 137/137 sync."""
+    # 1. Anti-Skip Receipt Gate in GEMINI.md & Enterprise_Blueprint.md
+    for doc_name in ("GEMINI.md", "Enterprise_Blueprint.md"):
+        doc_text = (REPO_ROOT / doc_name).read_text(encoding="utf-8")
+        assert "Prompt Execution Integrity & Anti-Skip Receipt Gate" in doc_text
+        assert "1-to-1 Instruction-to-Diff & Line-Number Receipt Table" in doc_text
+
+    # 2. SHADOW_MODE non-mutation invariant in evals_and_observability.md
+    evals_mod = (REPO_ROOT / "governance" / "modules" / "evals_and_observability.md").read_text(encoding="utf-8")
+    assert "SHADOW_AUDIT_ONLY" in evals_mod
+    assert "settings.shadow_mode" in evals_mod
+
+    # 3. CLI & verification command parity
+    bp_text = (REPO_ROOT / "Enterprise_Blueprint.md").read_text(encoding="utf-8")
+    assert "python scripts/verify_skeleton.py && ruff check" in bp_text
+    assert "run-mcp --transport sse" in bp_text
+    readme_tpl = (REPO_ROOT / "README_TEMPLATE.md").read_text(encoding="utf-8")
+    assert "{{PROJECT_ID}} run-mcp --transport sse" in readme_tpl
+    qs_text = (REPO_ROOT / "QUICKSTART_INSTRUCTIONS.md").read_text(encoding="utf-8")
+    assert "--domain-pack" in qs_text
+
+    # 4. Day-1 SRE & Security Operations Runbook scaffolded & rendered into child repos
+    target = tmp_path / "ops-guard-svc"
+    res = _run_cli(
+        "--project-id",
+        "ops-guard-svc",
+        "--target-dir",
+        str(target),
+        "--scaffold-dirs",
+        "--domain-brief",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    day1_runbook = target / "docs" / "DAY1_OPERATIONS_RUNBOOK.md"
+    assert day1_runbook.exists()
+    day1_text = day1_runbook.read_text(encoding="utf-8")
+    for token in ("ops-guard-svc", "ops_guard_svc", "QUARANTINED", "PLAN_SIGNING_SECRET_PREVIOUS", "verify_ledger_chain()", "replay-policy"):
+        assert token in day1_text
+    assert not re.findall(init_project.UNREPLACED_TOKEN_PATTERN, day1_text)
+
+    # 5. 137/137 (67 GEM-LH + 70 EBP-LH) cross-propagation sync
+    studio_html = (REPO_ROOT / "project_motion_architecture_demo" / "architecture_motion_studio.html").read_text(encoding="utf-8")
+    assert "137/137" in studio_html
+    assert "67 GEM-LH + 70 EBP-LH" in studio_html
+    assert "130/130" not in studio_html
+

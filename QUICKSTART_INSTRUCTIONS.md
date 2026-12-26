@@ -37,10 +37,10 @@ gh issue create --repo jayzamindar/enterprise-ai-agent-blueprint --title "<Your 
 3. **Run Bootstrapper (Creates `.venv`, Reconfigures Governance & Opens VS Code):**
    ```powershell
    .\bootstrap.ps1 -ProjectId "<new-repo>" -DeployTarget "standard-cloud" -Orchestrator "orchestrated" -BriefFile "..\my-brief.md"
-   # Or start from a 1-sentence idea instead of a brief file:
-   .\bootstrap.ps1 -ProjectId "<new-repo>" -Idea "Audit cloud spend and quarantine unmitigated resource deletions"
+   # Or select a specific domain pack (e.g. accounting-close) or 1-sentence idea:
+   .\bootstrap.ps1 -ProjectId "<new-repo>" -DomainPack "accounting-close" -Idea "Audit month-end close journals with Cedar policy gates"
    ```
-   *(Omit `-BriefFile` / `-Idea` to scaffold the starter template; on macOS/Linux Bash, run: `chmod +x bootstrap.sh && ./bootstrap.sh <new-repo> standard-cloud orchestrated --brief-file ../my-brief.md` or `--idea "..."`)*
+   *(Omit `-BriefFile` / `-Idea` to scaffold the starter template; on macOS/Linux Bash, run: `chmod +x bootstrap.sh && ./bootstrap.sh <new-repo> standard-cloud orchestrated --domain-pack accounting-close --brief-file ../my-brief.md` or `--idea "..."`)*
 
 ---
 

@@ -314,6 +314,7 @@ flowchart TD
 - [System Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) — Numbered C4 diagrams, sequence flows, and subsystem boundaries.
 - [Deployment Guide (`docs/{{CLOUD_DEPLOYMENT_GUIDE}}`)](docs/{{CLOUD_DEPLOYMENT_GUIDE}}) — Turnkey deployment runbook for {{DEPLOY_TARGET_LABEL}}.
 - [Monitoring & Observability (`docs/MONITORING_AND_OBSERVABILITY.md`)](docs/MONITORING_AND_OBSERVABILITY.md) — Four Golden Signals, telemetry, and alerting.
+- [Day-1 SRE & Security Operations Runbook (`docs/DAY1_OPERATIONS_RUNBOOK.md`)](docs/DAY1_OPERATIONS_RUNBOOK.md) — `agent_registry.yaml` `QUARANTINED` kill-switch, `PLAN_SIGNING_SECRET_PREVIOUS` rotation, `verify_ledger_chain()`, & `replay-policy`.
 - [Manual Testing & Live Data Guide](docs/MANUAL_TESTING_GUIDE.md) — Copy-pasteable PowerShell/Bash commands, sample JSON payloads, and end-to-end live walkthroughs.
 
 #### Governance, Study Guides, Evals & Audit Logs
@@ -378,7 +379,7 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 {{PROJECT_ID}} check-env
 python scripts/verify_skeleton.py
 {{PROJECT_ID}} --help
-{{PROJECT_ID}} serve --transport sse --port 8080
+{{PROJECT_ID}} run-mcp --transport sse --port 8080  # (optional Click alias: serve)
 ```
 
 For production containerization (CIS non-root `python:3.13-slim` + `HEALTHCHECK`), GitHub Actions `workflow_dispatch` releases (`action`, `rollback_tag`, `target_cloud` with `sbom.spdx.json` + keyless Sigstore `cosign` OIDC attestation), and multi-cloud deployment (`{{DEPLOY_TARGET_LABEL}}` / AWS ECS, Azure Container Apps, GCP Cloud Run), follow the step-by-step browser deploy, live `v1.0.0 -> v1.0.1` upgrade, and 1-click rollback runbook in [docs/{{CLOUD_DEPLOYMENT_GUIDE}}](docs/{{CLOUD_DEPLOYMENT_GUIDE}}).

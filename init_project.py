@@ -608,6 +608,7 @@ def clone_governance_files(
         "bootstrap.sh",
         "evals/golden_cases.json",
         "docs/DISCOVERY_WORKSHOP_TEMPLATE.md",
+        "docs/DAY1_OPERATIONS_RUNBOOK.md",
         "project_motion_architecture_demo/architecture_motion_studio.html",
         "project_motion_architecture_demo/README.md",
     ]
@@ -1947,17 +1948,17 @@ def run_template_drift_check(repo_root: Path) -> bool:
                 if rel_tier2 not in pmap_text_for_route:
                     errors.append(f"Unindexed Tier-2/domain file in PROJECT_MAP.md: {rel_tier2}")
 
-    # 4. Loophole registry count (64 GEM-LH + 66 EBP-LH = 130)
+    # 4. Loophole registry count (67 GEM-LH + 70 EBP-LH = 137)
     dbg = repo_root / "Blueprint_Debug_Log.md"
     if dbg.exists():
         dbg_text = dbg.read_text(encoding="utf-8")
         gem_ids = sorted(set(re.findall(r"GEM-LH-\d{3}", dbg_text)))
         ebp_ids = sorted(set(re.findall(r"EBP-LH-\d{3}", dbg_text)))
         total_lh = len(gem_ids) + len(ebp_ids)
-        if len(gem_ids) != 64 or len(ebp_ids) != 66 or total_lh != 130:
+        if len(gem_ids) != 67 or len(ebp_ids) != 70 or total_lh != 137:
             errors.append(
                 f"Loophole count mismatch in Blueprint_Debug_Log.md: "
-                f"GEM-LH={len(gem_ids)} (expected 64), EBP-LH={len(ebp_ids)} (expected 66), total={total_lh} (expected 130)"
+                f"GEM-LH={len(gem_ids)} (expected 67), EBP-LH={len(ebp_ids)} (expected 70), total={total_lh} (expected 137)"
             )
     else:
         errors.append("Missing Blueprint_Debug_Log.md")
@@ -2015,7 +2016,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     if readme_path.exists():
         readme_text = readme_path.read_text(encoding="utf-8")
         stale_lh_matches = re.findall(
-            r"\b(?:80|82|84|90|92|96|108|110|112|114|126|128)\s+(?:[Bb]attle-[Tt]ested|[Ff]orensic|[Hh]istorical)|\bGEM-LH-0(?:3[0-9]|4[0-9]|5[0-9]|6[0-3])\b|\bEBP-LH-0(?:3[89]|4[0-9]|5[0-9]|6[0-5])\b",
+            r"\b(?:80|82|84|90|92|96|108|110|112|114|126|128|130)\s+(?:[Bb]attle-[Tt]ested|[Ff]orensic|[Hh]istorical)|\bGEM-LH-0(?:3[0-9]|4[0-9]|5[0-9]|6[0-4])\b|\bEBP-LH-0(?:3[89]|4[0-9]|5[0-9]|6[0-6])\b",
             readme_text,
         )
         if stale_lh_matches:
@@ -2046,7 +2047,9 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "governance/domains/finops_reference.md",
             "governance/domains/accounting_close_reference.md",
             "docs/DISCOVERY_WORKSHOP_TEMPLATE.md",
+            "docs/DAY1_OPERATIONS_RUNBOOK.md",
             "Build-Time Token Efficiency & Phase Budget Watchdog",
+            "Prompt Execution Integrity & Anti-Skip Receipt Gate",
             "> 25%",
         ],
         "CLAUDE.md": [
@@ -2139,6 +2142,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "DISCOVERY_WORKSHOP_TEMPLATE.md",
         ],
         "README_TEMPLATE.md": [
+            "run-mcp",
             "MemoryService",
             "skills/",
             "/v1/a2a/tasks",
@@ -2166,6 +2170,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "governance/domains/finops_reference.md",
             "governance/domains/accounting_close_reference.md",
             "docs/DISCOVERY_WORKSHOP_TEMPLATE.md",
+            "docs/DAY1_OPERATIONS_RUNBOOK.md",
         ],
         "CHEATSHEET_TEMPLATE.md": [
             "MemoryService",
@@ -2182,7 +2187,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "check-env",
             "cosign",
             "PLAN_SIGNING_SECRET_PREVIOUS",
-            "130 historical loophole defenses",
+            "137 historical loophole defenses",
             "16 Principal AI Architect",
             "api_principals",
             "decision_ledger",
@@ -2194,7 +2199,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
         ],
         "INTERVIEW.md": [
             TEMPLATE_VERSION,
-            "130 Historical Loophole Defenses",
+            "137 Historical Loophole Defenses",
         ],
         "governance/modules/security_and_hitl.md": [
             "current_time >= expires_at",
@@ -2246,6 +2251,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "Build-Time Token Efficiency, Phase Budget Watchdog & Global Model Anti-Drift Guardrails",
             "> 25%",
             "prompt-cache",
+            "SHADOW_AUDIT_ONLY",
         ],
         "governance/domains/finops_reference.md": [
             "TERMINATE_INSTANCE",
@@ -2351,6 +2357,14 @@ def run_template_drift_check(repo_root: Path) -> bool:
             "Stakeholder & Pain-Point Matrix",
             "Rules vs. AI vs. HITL",
         ],
+        "docs/DAY1_OPERATIONS_RUNBOOK.md": [
+            "agent_registry.yaml",
+            "QUARANTINED",
+            "PLAN_SIGNING_SECRET_PREVIOUS",
+            "verify_ledger_chain()",
+            "replay-policy",
+            "SHADOW_AUDIT_ONLY",
+        ],
     }
     for rel_path, triggers in required_triggers.items():
         p = repo_root / rel_path
@@ -2429,6 +2443,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
         (repo_root / "governance" / "domains", "*.md"),
         (repo_root / ".cursor" / "rules", "*.mdc"),
         (repo_root / "docs", "DISCOVERY_WORKSHOP_TEMPLATE.md"),
+        (repo_root / "docs", "DAY1_OPERATIONS_RUNBOOK.md"),
         (repo_root / "project_motion_architecture_demo", "architecture_motion_studio.html"),
         (repo_root / "project_motion_architecture_demo", "README.md"),
     ):
@@ -2532,7 +2547,7 @@ def run_template_drift_check(repo_root: Path) -> bool:
     print(f"  [PASS] Version parity: {TEMPLATE_VERSION}")
     print("  [PASS] BUILD_PROMPT.md present across all 8 touchpoints")
     print("  [PASS] Line budgets: PROJECT_MAP.md < 60, GEMINI.md <= 240, Enterprise_Blueprint.md <= 260, CLAUDE.md <= 60, .cursorrules <= 60")
-    print("  [PASS] Loophole registry count: 130/130 (64 GEM-LH + 66 EBP-LH)")
+    print("  [PASS] Loophole registry count: 137/137 (67 GEM-LH + 70 EBP-LH)")
     print("  [PASS] Zero stale loophole counts in README.md")
     print(f"  [PASS] Core {TEMPLATE_VERSION} governance triggers present across entrypoint & template files")
     print("  [PASS] Context firewalls (.dockerignore, .claudeignore, .cursorignore) validated")
@@ -2780,6 +2795,7 @@ def main() -> None:
         "QUICKSTART_INSTRUCTIONS.md",
         "evals/golden_cases.json",
         "docs/DISCOVERY_WORKSHOP_TEMPLATE.md",
+        "docs/DAY1_OPERATIONS_RUNBOOK.md",
         "project_motion_architecture_demo/architecture_motion_studio.html",
         "project_motion_architecture_demo/README.md",
     ):

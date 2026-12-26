@@ -6,12 +6,12 @@
 - `GEMINI.md` (`<=240` lines) - Tier-1 Constitutional Kernel, Phase `-1` gate, All-Files Propagation Guardrail, & Tier-2 Routing Table.
 - `Enterprise_Blueprint.md` (`<=260` lines) - 12-phase engineering roadmap, DoD, and active checklist.
 - `CLAUDE.md`, `.cursorrules` (`<=60` lines) & `.cursor/rules/*.mdc` - Thin entrypoints & glob-scoped Cursor rules (`00-core`, `10-security`, `20-rag`, `30-deploy`).
-- `Blueprint_Debug_Log.md` & `AUDIT_REMEDIATION_LOG.md` - `130/130` loophole registry (`GEM-LH`/`EBP-LH`), `CR-XXX`, & FinOps ledger.
+- `Blueprint_Debug_Log.md` & `AUDIT_REMEDIATION_LOG.md` - `137/137` loophole registry (`67 GEM-LH + 70 EBP-LH`), `CR-XXX`, & FinOps ledger.
 - `README.md`, `README_TEMPLATE.md`, `CHEATSHEET_TEMPLATE.md`, `QUICKSTART_INSTRUCTIONS.md`, `INTERVIEW.md`, `BUILD_PROMPT.md` - Docs & Phase `-1..12` replay ledger.
 - `modular_prompt.md` - 7-section PromptOps registry (`Refine Prompt:`, Autopilot, `AUDIT ONLY`, `CR-GUARD`, Runtime, Red-Team, `Enhance Template:`).
 - `init_project.py`, `bootstrap.ps1`, `bootstrap.sh`, `.pre-commit-config.yaml`, `pyproject.toml`, `evals/golden_cases.json`, `tests/test_init_project.py`, `.github/workflows/ci.yml`.
 - `project_motion_architecture_demo/architecture_motion_studio.html` & `README.md` - Offline HTML5/SVG Motion Studio (View 1 + View 2 Tab D Golden Path & Shadow/FinOps Simulator).
-- `docs/Business_Brief_Questions.md`, `docs/DISCOVERY_WORKSHOP_TEMPLATE.md` & `Forensics.md` - Phase `-1` Q&A (`CR-000`), FDE discovery workshop, & `AUDIT ONLY` report.
+- `docs/Business_Brief_Questions.md`, `docs/DISCOVERY_WORKSHOP_TEMPLATE.md`, `docs/DAY1_OPERATIONS_RUNBOOK.md` & `Forensics.md` - Phase `-1` Q&A (`CR-000`), FDE discovery, Day-1 ops, & `AUDIT ONLY` report.
 
 ## Tier-2 Modules (`governance/modules/`) & Domain Pack (`governance/domains/`)
 - `governance/modules/README.md` - Tier-2 module & domain pack index.

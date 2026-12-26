@@ -86,12 +86,13 @@ Load the corresponding Tier-2 module or Domain Pack **on demand** whenever worki
 2. `Enterprise_Blueprint.md` (12-phase engineering backlog)
 3. `README.md`, `CHEATSHEET.md`, `Blueprint_Debug_Log.md`, `AUDIT_REMEDIATION_LOG.md`, `Forensics.md`
 4. `modular_prompt.md` (PromptOps registry) & `BUILD_PROMPT.md` (incremental Phase `-1`–`12` prompt ledger)
-5. `docs/TRD.md` → `docs/PRD.md` → `docs/URD.md` → `docs/ARCHITECTURE.md` → `docs/MONITORING_AND_OBSERVABILITY.md` → `docs/{{CLOUD_DEPLOYMENT_GUIDE}}` → `docs/MANUAL_TESTING_GUIDE.md`
+5. `docs/TRD.md` → `docs/PRD.md` → `docs/URD.md` → `docs/ARCHITECTURE.md` → `docs/MONITORING_AND_OBSERVABILITY.md` → `docs/DAY1_OPERATIONS_RUNBOOK.md` → `docs/{{CLOUD_DEPLOYMENT_GUIDE}}` → `docs/MANUAL_TESTING_GUIDE.md`
 
 ---
 
 ## 5. Phase-Batched Execution, Handoff & CI/CD Gate Protocol
 - **Phase-Batched Execution & Pre-Flight Echo:** Execute **1 coherent phase or 3–5 coupled tasks/turn**. Before editing Python code, emit the 4-line Pre-Flight Check: `(1) Active Phase/Task IDs, (2) Pydantic v2 extra='forbid', frozen=True, (3) explicit encoding='utf-8' I/O, (4) zero self-mocking / >=90% coverage`.
+- **Prompt Execution Integrity & Anti-Skip Receipt Gate:** Every AI agent executing a multi-item prompt **MUST** (a) echo a numbered checklist of all requested items before editing any file, (b) output a **1-to-1 Instruction-to-Diff & Line-Number Receipt Table** proving each requirement with verbatim command output (never claiming completion without diff/test evidence), and (c) **HALT** immediately rather than silently skipping any blocked requirement.
 - **Short-Trigger, Skip & Recovery Triggers:** `Execute Phase <N>` loads `modular_prompt.md` Sec 2 + `PROJECT_MAP.md` + active `Enterprise_Blueprint.md` lines. Skip already-`[x]` phases and emit the next 5-Part Handoff Prompt. On `"Where did we leave off?"` / `"Resume"`, inspect `Enterprise_Blueprint.md`, `AUDIT_REMEDIATION_LOG.md` (Sec 2–3), and `git status --short` / `git log -n 2`. On `Enhance Template:`, follow `modular_prompt.md` Sec 7 + `python init_project.py --check-template`.
 - **Targeted Reads & Quiet Verification Gate:** Keep `PROJECT_MAP.md` `< 60` lines; read only active phase lines + 2–4 target files. Run:
   `ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90`

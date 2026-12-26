@@ -1824,8 +1824,8 @@
             </div>
             <div class="stage-box" data-stage="stage4">
               <div class="step-num"><span>Stage 4</span><span class="step-badge">[DETERMINISTIC GATES]</span></div>
-              <div class="step-title">130 Shields &amp; 31 Evals</div>
-              <div class="step-desc">130 Loophole Shields + ScriptedAnswerLLM 31/31 Eval Gate + &gt;=90% TDD Gate.</div>
+              <div class="step-title">137 Shields &amp; 31 Evals</div>
+              <div class="step-desc">137 Loophole Shields + ScriptedAnswerLLM 31/31 Eval Gate + &gt;=90% TDD Gate.</div>
             </div>
             <div class="stage-box" data-stage="stage5">
               <div class="step-num"><span>Stage 5</span><span class="step-badge">[CI/CD SUPPLY CHAIN]</span></div>
@@ -2254,7 +2254,7 @@
               <h3>
                 <span>(b) Enforced Guardrails &amp; Loophole Shields</span>
                 <span class="card-actions">
-                  <span class="card-tag">130/130 Shields</span>
+                  <span class="card-tag">137/137 Shields</span>
                   <button class="icon-btn" data-v2-copy="shields" type="button">Copy</button>
                   <button class="icon-btn" data-v2-expand="shields" type="button">Expand</button>
                 </span>
@@ -2290,7 +2290,7 @@
               <div class="why-line">Why it matters: Proves 2-tier blueprint cuts project build spend 53.6% with 100% parity &amp; zero quality drift.</div>
               <div class="v2-roi-grid" id="v2-card-roi">
                 <div class="v2-roi-stat"><strong>init_project.py --check-template: PASS</strong></div>
-                <div class="v2-roi-stat"><strong>130/130 Loophole Shields</strong> (64 GEM-LH + 66 EBP-LH)</div>
+                <div class="v2-roi-stat"><strong>137/137 Loophole Shields</strong> (67 GEM-LH + 70 EBP-LH)</div>
                 <div class="v2-roi-stat"><strong>31/31 Golden Evals</strong> (100% Pass)</div>
                 <div class="v2-roi-stat"><strong>10 Tier-2 Modules</strong> + 2 Domain Packs</div>
                 <div class="v2-roi-stat" style="grid-column: span 2;"><strong>Cross-OS CI (Ubuntu &amp; Windows): PASS</strong> &middot; Build Spend: $0.51 vs $1.10 (-53.6%)</div>
@@ -3326,12 +3326,12 @@
         },
         stage4: {
           tag: "Stage 4 · Deterministic Gates",
-          title: "Stage 4: 130 Loophole Shields & 31 Golden Evals",
+          title: "Stage 4: 137 Loophole Shields & 31 Golden Evals",
           what: "Wraps every AI proposal in deterministic Python Decimal math, external Cedar forbid-wins rules, and 31 regression evals.",
           why: "LLMs propose, never post, and never do math—proving 100% immunity to float drift and planted prompt injections.",
           shields: "GEM-LH-012: Cedar default-deny / forbid-wins + SHA-256 policy_version_hash\nGEM-LH-019: Pure-Python Decimal(strict=True).quantize('0.01')\nGEM-LH-027: ScriptedAnswerLLM trajectory + 1-5 Judge (31/31 pass_rate == 1.0)",
           code: "assert_eval_gate(report)  # 31/31 pass_rate == 1.0\nDecimal(strict=True).quantize(Decimal('0.01'))  # Zero float drift\nunicodedata.normalize('NFKC', payload)  # Traps homoglyphs",
-          full: "STAGE 4: 130 LOOPHOLE SHIELDS & 31 GOLDEN EVALS"
+          full: "STAGE 4: 137 LOOPHOLE SHIELDS & 31 GOLDEN EVALS"
         },
         stage5: {
           tag: "Stage 5 · CI/CD Supply Chain",
@@ -3552,7 +3552,7 @@
           what: "Forces AI agents to update Tier-2 modules, Tier-1 kernel, IDE rules, docs, evals, deploy scripts, and tests in strict order.",
           why: "Stops AI models from editing Python code while lazily leaving READMEs, CI workflows, or evals out of sync.",
           shields: "[Sync Rule] EBP-LH-030/031: Strict 7-stage dependency order across all 8 repo categories + Markdown link check",
-          code: "$ python init_project.py --check-template\n[PASS] Version parity: v1.9.3 | 130/130 Loophole Shields & 31/31 Evals Verified"
+          code: "$ python init_project.py --check-template\n[PASS] Version parity: v1.9.3 | 137/137 Loophole Shields & 31/31 Evals Verified"
         },
         guard_zerohallucination: {
           tag: "Guardrail 2 · Zero-Hallucination",
@@ -3760,7 +3760,7 @@
       var v2CurrentKey = "stage1";
       var v2LastX = 116;
 
-      var V2_ROI_TEXT = "init_project.py --check-template: PASS\n130/130 Loophole Shields (64 GEM-LH + 66 EBP-LH)\n31/31 Golden Evals (100% Pass)\n10 Tier-2 Modules + 2 Domain Packs\nCross-OS CI (Ubuntu & Windows): PASS\nBuild Spend: $0.51 Actual vs $1.10 Est. (-53.6% under budget)";
+      var V2_ROI_TEXT = "init_project.py --check-template: PASS\n137/137 Loophole Shields (67 GEM-LH + 70 EBP-LH)\n31/31 Golden Evals (100% Pass)\n10 Tier-2 Modules + 2 Domain Packs\nCross-OS CI (Ubuntu & Windows): PASS\nBuild Spend: $0.51 Actual vs $1.10 Est. (-53.6% under budget)";
 
       function renderV2Inspector(key) {
         var info = V2_ITEMS[key];
@@ -4084,7 +4084,7 @@
             { stage: "stage1", idx: 0, x: 116, tab: "tab-a", card: "dom_accounting", cards: ["dom_finops", "dom_accounting"], text: "Stage 1: Lock Scope & Budget (CR-000) before any code is written — $1.10 Est. -> $0.51 Actual" },
             { stage: "stage2", idx: 1, x: 348, tab: "tab-a", card: "mod_tenancy", cards: ["mod_tenancy", "mod_mcp"], text: "Stage 2: Scaffold Repo & Secret Firewalls — 1 CLI command wires domain pack & .claudeignore" },
             { stage: "stage3", idx: 2, x: 580, tab: "tab-a", card: "mod_gateway", cards: ["mod_rag", "mod_evals", "mod_gateway"], text: "Stage 3: Split-Tier AI Memory — Thin Tier-1 Kernel + 10 on-demand modules eliminate context rot" },
-            { stage: "stage4", idx: 3, x: 812, tab: "tab-a", card: "mod_agentcore", cards: ["mod_security", "mod_databricks", "mod_agentcore", "mod_saga"], text: "Stage 4: 130 Loophole Shields + ScriptedAnswerLLM 31/31 Eval Gate + >=90% TDD Gate" },
+            { stage: "stage4", idx: 3, x: 812, tab: "tab-a", card: "mod_agentcore", cards: ["mod_security", "mod_databricks", "mod_agentcore", "mod_saga"], text: "Stage 4: 137 Loophole Shields + ScriptedAnswerLLM 31/31 Eval Gate + >=90% TDD Gate" },
             { stage: "stage5", idx: 4, x: 1044, tab: "tab-a", card: "mod_packaging", cards: ["mod_packaging"], text: "Stage 5: Hardened Non-Root Release — Py 3.13/3.14 CI (>=90% cov), {{MAX_MEMORY_MB}}MB CIS 10001 + cosign" }
           ]
         },
