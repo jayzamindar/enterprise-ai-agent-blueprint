@@ -1115,7 +1115,7 @@ from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-_PLACEHOLDER_PREFIXES = ("changeme", "local-demo", "replace-me")
+_PLACEHOLDER_PREFIXES = ("changeme", "local-demo", "replace-me", "placeholder")
 
 
 class Settings(BaseSettings):
@@ -1196,6 +1196,8 @@ def validate_production_secrets(settings: Settings) -> list[str]:
             errors.append(f"{{env_name}} must be at least 32 characters in production")
         elif raw.lower().startswith(_PLACEHOLDER_PREFIXES):
             errors.append(f"{{env_name}} uses a placeholder prefix in production")
+        elif len(set(raw)) < 10:
+            errors.append(f"{{env_name}} has insufficient character diversity/entropy in production")
     return errors
 '''
 
@@ -1212,10 +1214,16 @@ GEMINI_API_KEY=
 GEMINI_MODEL_NAME={config.primary_model}
 OPENROUTER_API_KEY=
 
-# Zero-Trust Secrets (replace with 32+ char random values in production)
+# Zero-Trust Secrets (replace with 32+ char high-entropy random values in production;
+# non-dev smoke probes require >= 32 chars and >= 10 unique characters)
 MCP_API_KEY=local-demo-key
 PLAN_SIGNING_SECRET=local-demo-secret-32-chars-minimum
+PLAN_SIGNING_SECRET_PREVIOUS=
 {config.env_prefix}_WEBHOOK_SECRET=local-demo-webhook-secret
+
+# Persistence & Semantic Cache
+FILELOCK_TIMEOUT_SEC=10
+SEMANTIC_CACHE_TTL_SEC=3600
 """
 
     verify_skeleton_content = f'''"""Gate 0B Walking Skeleton & Plumbing Validation for {config.project_title}."""
@@ -1226,10 +1234,15 @@ import argparse
 import sys
 from datetime import UTC, datetime
 from decimal import Decimal
+from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from {config.package_name}.config import Settings, get_settings, validate_production_secrets
+_SRC_DIR = str(Path(__file__).resolve().parent.parent / "src")
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
+from {config.package_name}.config import Settings, get_settings, validate_production_secrets  # noqa: E402
 
 
 class _SkeletonContractProbe(BaseModel):
@@ -1499,6 +1512,36 @@ def test_verify_skeleton_fails_on_invalid_production_secrets() -> None:
     assert "POLICY_MODE=LOG_ONLY is forbidden in production" in joined
 
 
+def test_verify_skeleton_fails_on_low_entropy_or_placeholder_secret() -> None:
+    """Gate 0B skeleton rejects placeholder-prefixed and low-entropy secrets in production."""
+    mod = _load_verify_skeleton()
+    placeholder_settings = Settings(
+        _env_file=None,
+        environment="production",
+        policy_mode="ENFORCE",
+        mcp_api_key=SecretStr("placeholder-secret-value-at-least-32-chars"),
+        plan_signing_secret=SecretStr("A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6!"),
+        {config.package_name}_webhook_secret=SecretStr("Z9y8X7w6V5u4T3s2R1q0P9o8N7m6L5k4!"),
+    )
+    passed_p, lines_p = mod.run_skeleton_checks(placeholder_settings, require_secrets=True)
+    assert passed_p is False
+    assert "GATE 0B SKELETON: FAIL" in lines_p
+    assert "placeholder prefix in production" in "\\n".join(lines_p)
+
+    low_entropy_settings = Settings(
+        _env_file=None,
+        environment="production",
+        policy_mode="ENFORCE",
+        mcp_api_key=SecretStr("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+        plan_signing_secret=SecretStr("A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6!"),
+        {config.package_name}_webhook_secret=SecretStr("Z9y8X7w6V5u4T3s2R1q0P9o8N7m6L5k4!"),
+    )
+    passed_e, lines_e = mod.run_skeleton_checks(low_entropy_settings, require_secrets=True)
+    assert passed_e is False
+    assert "GATE 0B SKELETON: FAIL" in lines_e
+    assert "insufficient character diversity/entropy" in "\\n".join(lines_e)
+
+
 def test_verify_skeleton_cli_main_exit_codes(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
@@ -1568,6 +1611,74 @@ def test_verify_skeleton_cli_main_exit_codes(
                     actions.append(f"Retained existing file: {rel_f}")
 
     return actions
+
+
+def scaffold_child_pyproject(config: ProjectConfig) -> list[str]:
+    """Generate or update child-repo pyproject.toml when missing or unparameterized."""
+    pyproject_path = config.target_dir / "pyproject.toml"
+    pyproject_content = f'''[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "{config.project_id}"
+version = "0.1.0"
+description = "{config.project_title} - Enterprise AI Agent Service"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "pytest-timeout>=2.3.1",
+    "pre-commit>=4.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501", "UP017"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 15
+timeout_method = "thread"
+addopts = "-q --tb=short"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+'''
+    if pyproject_path.exists():
+        existing_text = pyproject_path.read_text(encoding="utf-8")
+        if 'name = "enterprise-ai-agent-blueprint"' not in existing_text:
+            if config.dry_run:
+                return ["[DRY-RUN] Retained existing pyproject.toml"]
+            return ["Retained existing pyproject.toml"]
+
+    if config.dry_run:
+        return [f"[DRY-RUN] Would write child pyproject.toml (name = {config.project_id})"]
+
+    pyproject_path.parent.mkdir(parents=True, exist_ok=True)
+    pyproject_path.write_text(pyproject_content, encoding="utf-8")
+    return [f"Generated child pyproject.toml (name = {config.project_id})"]
 
 
 def build_business_brief_content(config: ProjectConfig) -> str:
@@ -2713,6 +2824,11 @@ def main() -> None:
         scaffold_actions = scaffold_directory_skeleton(config)
         for s_act in scaffold_actions:
             print(f"  [+] {s_act}")
+
+    if config.target_dir != repo_root or (config.force and not config.retrofit):
+        print("\n  Configuring child-repo pyproject.toml:")
+        for py_act in scaffold_child_pyproject(config):
+            print(f"  [+] {py_act}")
 
     if config.scaffold_dirs or config.domain_brief or config.brief_file is not None or config.idea is not None:
         print("\n  Scaffolding domain business brief template:")

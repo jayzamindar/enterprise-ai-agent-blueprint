@@ -345,3 +345,74 @@ def test_step2_view1_json_config_and_atomic_sync_guardrail() -> None:
         doc_text = (REPO_ROOT / doc_rel).read_text(encoding="utf-8")
         assert guardrail_phrase in doc_text, f"{doc_rel} missing {guardrail_phrase}"
 
+
+def test_fix_step_a_child_pyproject_secrets_env_and_sys_path(tmp_path: Path) -> None:
+    """Fix Step A: child pyproject.toml, secret entropy/placeholder, .env.example keys, and verify_skeleton sys.path."""
+    # Master template root pyproject.toml must remain untouched and lightweight
+    master_pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'name = "enterprise-ai-agent-blueprint"' in master_pyproject
+
+    target = tmp_path / "ledger-guard-svc"
+    res = _run_cli(
+        "--project-id",
+        "ledger-guard-svc",
+        "--target-dir",
+        str(target),
+        "--scaffold-dirs",
+        "--domain-brief",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+
+    # 1. Child-repo pyproject.toml
+    child_pyproject = target / "pyproject.toml"
+    assert child_pyproject.exists()
+    py_text = child_pyproject.read_text(encoding="utf-8")
+    assert 'name = "ledger-guard-svc"' in py_text
+    assert '"pydantic>=2.0"' in py_text
+    assert '"pydantic-settings>=2.0"' in py_text
+    for dev_pkg in ("ruff>=", "mypy>=", "pytest>=", "pytest-asyncio>=", "pytest-cov>=", "pytest-timeout>=", "pre-commit>="):
+        assert dev_pkg in py_text, f"Missing dev dependency {dev_pkg}"
+    assert 'asyncio_mode = "auto"' in py_text
+    assert 'asyncio_default_fixture_loop_scope = "function"' in py_text
+
+    # 2. Config secret entropy & placeholder prefix
+    config_text = (target / "src" / "ledger_guard_svc" / "config.py").read_text(encoding="utf-8")
+    assert '"placeholder"' in config_text
+    assert "len(set(raw)) < 10" in config_text
+
+    # 3. Generated test_shadow_and_skeleton.py includes placeholder/low-entropy test
+    shadow_test_text = (target / "tests" / "test_shadow_and_skeleton.py").read_text(encoding="utf-8")
+    assert "def test_verify_skeleton_fails_on_low_entropy_or_placeholder_secret" in shadow_test_text
+
+    # 4. .env.example keys
+    env_text = (target / ".env.example").read_text(encoding="utf-8")
+    assert "FILELOCK_TIMEOUT_SEC=10" in env_text
+    assert "SEMANTIC_CACHE_TTL_SEC=3600" in env_text
+    assert "PLAN_SIGNING_SECRET_PREVIOUS=" in env_text
+    assert "32" in env_text
+
+    # 5. verify_skeleton.py sys.path safety (works before pip install -e .)
+    skeleton_path = target / "scripts" / "verify_skeleton.py"
+    skeleton_text = skeleton_path.read_text(encoding="utf-8")
+    src_expr_idx = skeleton_text.index('Path(__file__).resolve().parent.parent / "src"')
+    insert_idx = skeleton_text.index("sys.path.insert(0,")
+    pkg_import_idx = skeleton_text.index("from ledger_guard_svc.config import")
+    assert src_expr_idx < insert_idx < pkg_import_idx
+
+    import py_compile
+
+    for py_file in (
+        target / "src" / "ledger_guard_svc" / "config.py",
+        skeleton_path,
+        target / "tests" / "test_shadow_and_skeleton.py",
+    ):
+        py_compile.compile(str(py_file), doraise=True)
+
+    # 6. Bootstrapper cleanup scripts remove tests/test_init_project.py and replace CI workflow
+    ps1_text = (REPO_ROOT / "bootstrap.ps1").read_text(encoding="utf-8")
+    sh_text = (REPO_ROOT / "bootstrap.sh").read_text(encoding="utf-8")
+    for script_text in (ps1_text, sh_text):
+        assert "tests/test_init_project.py" in script_text
+        assert ".github/workflows/ci.yml" in script_text
+        assert "scripts/verify_skeleton.py" in script_text
+

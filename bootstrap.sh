@@ -173,7 +173,60 @@ if [[ "${RETROFIT_FLAG}" != "--retrofit" && "${KEEP_BOOTSTRAP_FLAG}" != "--keep-
     INTERVIEW.md \
     README_TEMPLATE.md \
     CHEATSHEET_TEMPLATE.md \
-    bootstrap.ps1
+    bootstrap.ps1 \
+    tests/test_init_project.py
+  if [[ -f ".github/workflows/ci.yml" ]]; then
+    cat <<'EOF' > .github/workflows/ci.yml
+name: Child Project CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ${{ matrix.os }} / Python 3.13
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install project and dev tooling
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Lint and typecheck
+        shell: bash
+        run: |
+          python -m ruff check src/ tests/
+          python -m ruff format --check src/ tests/
+          python -m mypy src/
+
+      - name: Verify Gate 0B walking skeleton
+        shell: bash
+        run: python scripts/verify_skeleton.py
+
+      - name: Run test suite
+        shell: bash
+        run: python -m pytest -q --tb=short
+EOF
+  fi
   rm -f "$0"
   if [[ -d ".git" ]] && command -v git >/dev/null 2>&1; then
     git add -A

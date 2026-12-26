@@ -125,12 +125,67 @@ if (-not $Retrofit -and -not $KeepBootstrap) {
         "INTERVIEW.md",
         "README_TEMPLATE.md",
         "CHEATSHEET_TEMPLATE.md",
-        "bootstrap.sh"
+        "bootstrap.sh",
+        "tests/test_init_project.py"
     )
     foreach ($file in $cleanupFiles) {
         if (Test-Path $file) {
             Remove-Item -Path $file -Force
         }
+    }
+    $ciWorkflowPath = ".github/workflows/ci.yml"
+    if (Test-Path $ciWorkflowPath) {
+        $childCiContent = @(
+            "name: Child Project CI"
+            ""
+            "on:"
+            "  push:"
+            "    branches: [main]"
+            "  pull_request:"
+            "    branches: [main]"
+            ""
+            "permissions:"
+            "  contents: read"
+            ""
+            "jobs:"
+            "  ci:"
+            "    name: `${{ matrix.os }} / Python 3.13"
+            "    runs-on: `${{ matrix.os }}"
+            "    strategy:"
+            "      fail-fast: false"
+            "      matrix:"
+            "        os: [ubuntu-latest, windows-latest]"
+            "    steps:"
+            "      - name: Checkout repository"
+            "        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
+            ""
+            "      - name: Set up Python 3.13"
+            "        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0"
+            "        with:"
+            "          python-version: `"3.13`""
+            ""
+            "      - name: Install project and dev tooling"
+            "        shell: bash"
+            "        run: |"
+            "          python -m pip install --upgrade pip"
+            "          python -m pip install -e `".[dev]`""
+            ""
+            "      - name: Lint and typecheck"
+            "        shell: bash"
+            "        run: |"
+            "          python -m ruff check src/ tests/"
+            "          python -m ruff format --check src/ tests/"
+            "          python -m mypy src/"
+            ""
+            "      - name: Verify Gate 0B walking skeleton"
+            "        shell: bash"
+            "        run: python scripts/verify_skeleton.py"
+            ""
+            "      - name: Run test suite"
+            "        shell: bash"
+            "        run: python -m pytest -q --tb=short"
+        ) -join "`n"
+        [System.IO.File]::WriteAllText((Join-Path (Get-Location) $ciWorkflowPath), "$childCiContent`n", (New-Object System.Text.UTF8Encoding($false)))
     }
     if ($PSCommandPath -and (Test-Path $PSCommandPath)) {
         Remove-Item -Path $PSCommandPath -Force
