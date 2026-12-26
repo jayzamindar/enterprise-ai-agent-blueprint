@@ -299,3 +299,49 @@ def test_step3_shadow_mode_skeleton_and_motion_studio(tmp_path: Path) -> None:
     assert "closeguard" not in studio_text.lower()
     assert not re.search(r"<(?:script|link)\b[^>]+https?://", studio_text, re.IGNORECASE)
 
+    cfg_match = re.search(
+        r'<script id="view1-domain-config" type="application/json">(.*?)</script>',
+        studio_text,
+        re.DOTALL,
+    )
+    assert cfg_match is not None, "Rendered child repo missing #view1-domain-config"
+    rendered_cfg = json.loads(cfg_match.group(1))
+    assert rendered_cfg["projectId"] == "alpha-risk-svc"
+    assert rendered_cfg["packageName"] == "alpha_risk_svc"
+    assert len(rendered_cfg["nodes"]) == 11
+    assert set(rendered_cfg["acts"].keys()) == {"1", "2", "3", "4"}
+
+
+def test_step2_view1_json_config_and_atomic_sync_guardrail() -> None:
+    """View 1 uses domain-neutral #view1-domain-config JSON, View 2 is intact, and atomic sync guardrail is present."""
+    studio_html = (REPO_ROOT / "project_motion_architecture_demo" / "architecture_motion_studio.html").read_text(
+        encoding="utf-8"
+    )
+    match = re.search(
+        r'<script id="view1-domain-config" type="application/json">(.*?)</script>',
+        studio_html,
+        re.DOTALL,
+    )
+    assert match is not None, "Missing #view1-domain-config script block"
+    cfg = json.loads(match.group(1))
+    assert len(cfg["proofChips"]) >= 5
+    assert len(cfg["nodes"]) == 11
+    assert set(cfg["acts"].keys()) == {"1", "2", "3", "4"}
+    assert "verify_domain_invariants" in cfg["act4CodePayload"]["card_c"]
+
+    for forbidden in ("total_debits", "total_credits", "BANK_ACCT_", "TIN_", "Recon", "Decimal Math"):
+        assert forbidden not in studio_html, f"Residual accounting/banking term in Motion Studio: {forbidden}"
+
+    for tab_id in ("tab-a", "tab-b", "tab-c", "tab-d"):
+        assert tab_id in studio_html, f"View 2 missing {tab_id}"
+
+    guardrail_phrase = "Simultaneous Atomic Doc, Diagram & Motion Studio Sync Guardrail"
+    for doc_rel in (
+        "GEMINI.md",
+        "Enterprise_Blueprint.md",
+        "README_TEMPLATE.md",
+        "project_motion_architecture_demo/README.md",
+    ):
+        doc_text = (REPO_ROOT / doc_rel).read_text(encoding="utf-8")
+        assert guardrail_phrase in doc_text, f"{doc_rel} missing {guardrail_phrase}"
+

@@ -28,8 +28,10 @@
 
 | View | Target | What It Demonstrates |
 |---|---|---|
-| **View 1** | **4-Act Guardrail Flight Simulator** | `Act 1` Green Auto-Execution (`Risk 1`), `Act 2` Red Prompt-Injection Block (`QUARANTINE`), `Act 3` Amber Reviewer HITL + LIFO Saga Rollback (`Risk >= 3`), `Act 4` Cyan Pure-Python `Decimal` Sandbox (`$0.00` drift), Nodes `1`–`11`, Split MCP Gateways, and canonical JSON HMAC-SHA256 `decision_ledger` receipts. |
+| **View 1** | **4-Act Guardrail Flight Simulator (`#view1-domain-config`)** | Driven by `<script id="view1-domain-config" type="application/json">` (proof chips, 11 node titles/subtitles/`NODE_INFO`, PII masking examples, Act 1–4 flows, and `Deterministic Verification Sandbox`). Demonstrates `Act 1` Green Auto-Execution (`Risk 1`), `Act 2` Red Prompt-Injection Block (`QUARANTINE`), `Act 3` Amber Reviewer HITL + LIFO Saga Rollback (`Risk >= 3`), `Act 4` Cyan Pure-Python `Decimal` Sandbox (`0.00` drift), Nodes `1`–`11`, Split MCP Gateways, and canonical JSON HMAC-SHA256 `decision_ledger` receipts. |
 | **View 2** | **2-Tier Blueprint-to-Production Factory (`Tabs A–D`)** | 5-Stage Blueprint Assembly Pipeline (`1160x165` SVG + `🔁 Auto-Loop`), **10 Tier-2 Modules & 2 Domain Packs** (`Tab A`), **6 Architectures & 6 Industries** (`Tab B`), **Anti-Laziness & Token Guardrails** (`Tab C`), and **Tab D · Golden Path & Build Lifecycle**. |
+
+> **Simultaneous Atomic Doc, Diagram & Motion Studio Sync Guardrail:** Every phase build, feature addition, or retrofit must update code, all affected `.md` files (`README.md`, `PROJECT_MAP.md`, `AUDIT_REMEDIATION_LOG.md`, `BUILD_PROMPT.md`), all Mermaid diagrams/flows in `README.md`, and `#view1-domain-config` in [`architecture_motion_studio.html`](./architecture_motion_studio.html) simultaneously in the same phase/commit (never deferred), while keeping View 2 (`#view-2` / `tab-a`–`tab-d`) intact.
 
 ---
 
