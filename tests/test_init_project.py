@@ -249,3 +249,53 @@ def test_v190_modules_domain_pack_discovery_and_evals(tmp_path: Path) -> None:
     assert not (target / "governance" / "domains" / "finops_reference.md").exists()
     brief_text = (target / "docs" / "BUSINESS_BRIEF.md").read_text(encoding="utf-8")
     assert "POST_ACCRUAL_ENTRY" in brief_text
+
+
+def test_step3_shadow_mode_skeleton_and_motion_studio(tmp_path: Path) -> None:
+    """Step 3 scaffolds shadow_mode, .env.example, verify_skeleton.py, tests/test_shadow_and_skeleton.py, and Motion Studio Tab D."""
+    target = tmp_path / "alpha-risk-svc"
+    res = _run_cli(
+        "--project-id",
+        "alpha-risk-svc",
+        "--target-dir",
+        str(target),
+        "--scaffold-dirs",
+        "--domain-brief",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+
+    config_py = target / "src" / "alpha_risk_svc" / "config.py"
+    assert config_py.exists()
+    config_text = config_py.read_text(encoding="utf-8")
+    assert "shadow_mode: bool = False" in config_text
+    assert "ALPHA_RISK_SVC_WEBHOOK_SECRET" in config_text
+
+    env_example = target / ".env.example"
+    assert env_example.exists()
+    assert "SHADOW_MODE=false" in env_example.read_text(encoding="utf-8")
+
+    verify_skeleton = target / "scripts" / "verify_skeleton.py"
+    assert verify_skeleton.exists()
+    skeleton_text = verify_skeleton.read_text(encoding="utf-8")
+    assert "from alpha_risk_svc.config import Settings" in skeleton_text
+    assert "GATE 0B SKELETON: PASS" in skeleton_text
+
+    shadow_test = target / "tests" / "test_shadow_and_skeleton.py"
+    assert shadow_test.exists()
+    assert "from alpha_risk_svc.config import Settings" in shadow_test.read_text(encoding="utf-8")
+
+    redirect_stub = target / "docs" / "architecture_motion_studio.html"
+    assert redirect_stub.exists()
+    assert "../project_motion_architecture_demo/architecture_motion_studio.html" in redirect_stub.read_text(encoding="utf-8")
+
+    studio_html = target / "project_motion_architecture_demo" / "architecture_motion_studio.html"
+    assert studio_html.exists()
+    studio_text = studio_html.read_text(encoding="utf-8")
+    assert "tab-d" in studio_text
+    assert "td-shadow-finops-sim" in studio_text
+    assert "Alpha Risk Svc" in studio_text
+    assert not re.findall(init_project.UNREPLACED_TOKEN_PATTERN, studio_text)
+    assert "{{PROJECT_NAME}}" not in studio_text
+    assert "closeguard" not in studio_text.lower()
+    assert not re.search(r"<(?:script|link)\b[^>]+https?://", studio_text, re.IGNORECASE)
+

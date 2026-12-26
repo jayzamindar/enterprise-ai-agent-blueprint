@@ -10,6 +10,7 @@
 - `README.md`, `README_TEMPLATE.md`, `CHEATSHEET_TEMPLATE.md`, `QUICKSTART_INSTRUCTIONS.md`, `INTERVIEW.md`, `BUILD_PROMPT.md` - Docs & Phase `-1..12` replay ledger.
 - `modular_prompt.md` - 7-section PromptOps registry (`Refine Prompt:`, Autopilot, `AUDIT ONLY`, `CR-GUARD`, Runtime, Red-Team, `Enhance Template:`).
 - `init_project.py`, `bootstrap.ps1`, `bootstrap.sh`, `.pre-commit-config.yaml`, `pyproject.toml`, `evals/golden_cases.json`, `tests/test_init_project.py`, `.github/workflows/ci.yml`.
+- `project_motion_architecture_demo/architecture_motion_studio.html` & `README.md` - Offline HTML5/SVG Motion Studio (View 1 + View 2 Tab D Golden Path & Shadow/FinOps Simulator).
 - `docs/Business_Brief_Questions.md`, `docs/DISCOVERY_WORKSHOP_TEMPLATE.md` & `Forensics.md` - Phase `-1` Q&A (`CR-000`), FDE discovery workshop, & `AUDIT ONLY` report.
 
 ## Tier-2 Modules (`governance/modules/`) & Domain Pack (`governance/domains/`)
@@ -28,7 +29,8 @@
 
 ## Scaffold Target Layout (`src/{{PACKAGE_NAME}}/`) & Skills (`skills/`)
 - `config.py`, `models/`, `guardrails/`, `heuristics/`, `reasoner/`, `ledger/`, `mcp/`, `observability.py`, `cli.py`, `skills/<skill_name>/SKILL.md`.
-- `tests/`: `test_schemas.py`, `test_heuristics.py`, `test_reasoner.py`, `test_mcp.py`, `test_ledger.py`, `test_phase9_hardening.py`, `test_deploy_manifests.py`.
+- `tests/`: `test_schemas.py`, `test_heuristics.py`, `test_reasoner.py`, `test_mcp.py`, `test_ledger.py`, `test_phase9_hardening.py`, `test_deploy_manifests.py`, `test_shadow_and_skeleton.py`.
+- `scripts/verify_skeleton.py` - Gate 0B walking-skeleton plumbing validator (`SHADOW_MODE` / `Gate 5` in `config.py`).
 
 ## Governance Triggers & Parity
-- `Refine Prompt:` | `"What is the first step?"` | `AUDIT BRIEF` (`Phase -1.5`) | `Where did we leave off?` | `Execute Phase <N>` | `AUDIT ONLY` (`Zero-Hallucination`) | `CR-GUARD` | `Enhance Template:` (`7-Stage`) | `All-Files Propagation` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `Recommended Model Tier:` | `python init_project.py --check-template`
+- `Refine Prompt:` | `"What is the first step?"` | `AUDIT BRIEF` (`Phase -1.5`) | `Where did we leave off?` | `Execute Phase <N>` | `AUDIT ONLY` (`Zero-Hallucination`) | `CR-GUARD` | `Enhance Template:` (`7-Stage`) | `All-Files Propagation` | `⚠️ GOVERNANCE REMOVAL / CONFLICT GATE` | `Recommended Model Tier:` | `Gate 0A/0B/5 (SHADOW_MODE)` | `Git Worktree` | `python init_project.py --check-template`

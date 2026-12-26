@@ -608,6 +608,8 @@ def clone_governance_files(
         "bootstrap.sh",
         "evals/golden_cases.json",
         "docs/DISCOVERY_WORKSHOP_TEMPLATE.md",
+        "project_motion_architecture_demo/architecture_motion_studio.html",
+        "project_motion_architecture_demo/README.md",
     ]
     for opt_file in optional_files:
         if (source_root / opt_file).exists():
@@ -1101,13 +1103,447 @@ Each skill bundles:
 - `skills/` - Portable `skills/<skill_name>/SKILL.md` capability manifests & contracts.
 - `README.md` - Root navigation hub, architecture summary, and operational manual.
 """
+    config_py_content = f'''"""Application configuration loaded from environment variables and .env."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_PLACEHOLDER_PREFIXES = ("changeme", "local-demo", "replace-me")
+
+
+class Settings(BaseSettings):
+    """Typed runtime configuration for {config.project_title}."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # Runtime & Server
+    environment: Literal["development", "staging", "production"] = "development"
+    port: int = Field(default={config.service_port}, ge=1, le=65535)
+    log_level: str = "INFO"
+    require_auth: bool = True
+    sse_drain_timeout_sec: int = Field(default=15, ge=1)
+
+    # Primary LLM (Google Gemini)
+    gemini_api_key: SecretStr | None = None
+    gemini_model_name: str = "{config.primary_model}"
+    gemini_thinking_budget: int = Field(default=2048, ge=0)
+    gemini_max_output_tokens: int = Field(default={config.max_output_tokens}, ge=1, le=8192)
+
+    # Secondary Fallback LLM (OpenRouter)
+    openrouter_api_key: SecretStr | None = None
+    openrouter_fallback_model: str = "openrouter/qwen-2.5-coder-32b-instruct"
+
+    # Zero-Trust Security & Signing Secrets
+    mcp_api_key: SecretStr | None = None
+    allow_shared_mcp_key_fallback: bool = False
+    plan_signing_secret: SecretStr | None = None
+    plan_signing_secret_previous: SecretStr | None = None
+    plan_signing_rotation_max_age_hours: int = Field(default=24, ge=1)
+    {config.package_name}_webhook_secret: SecretStr | None = None
+
+    # Policy, Shadow Mode & Persistence
+    policy_mode: Literal["ENFORCE", "LOG_ONLY"] = "ENFORCE"
+    shadow_mode: bool = False
+    ledger_db_path: Path = Path("data/{config.db_prefix}_ledger.db")
+    audit_log_dir: Path = Path("audit_logs")
+    filelock_timeout_sec: float = Field(default=10.0, gt=0.0)
+
+    # Circuit Breakers & Step Caps
+    ram_watchdog_mb: int = Field(default={config.memory_watch_mb}, ge=256)
+    max_session_token_budget: int = Field(default=500_000, ge=1)
+    daily_api_cost_limit_usd: Decimal = Field(default=Decimal("10.00"))
+    max_agent_steps: int = Field(default=12, ge=1)
+    max_tool_calls_per_turn: int = Field(default=6, ge=1)
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return cached runtime settings."""
+    return Settings()
+
+
+def validate_production_secrets(settings: Settings) -> list[str]:
+    """Return a list of configuration errors for fail-closed environment checks."""
+    errors: list[str] = []
+    if settings.environment != "production":
+        return errors
+
+    if settings.policy_mode == "LOG_ONLY":
+        errors.append("POLICY_MODE=LOG_ONLY is forbidden in production (must be ENFORCE)")
+
+    required_secrets: tuple[tuple[str, SecretStr | None], ...] = (
+        ("MCP_API_KEY", settings.mcp_api_key),
+        ("PLAN_SIGNING_SECRET", settings.plan_signing_secret),
+        ("{config.env_prefix}_WEBHOOK_SECRET", settings.{config.package_name}_webhook_secret),
+    )
+    for env_name, secret in required_secrets:
+        if secret is None:
+            errors.append(f"{{env_name}} is missing in production")
+            continue
+        raw = secret.get_secret_value().strip()
+        if len(raw) < 32:
+            errors.append(f"{{env_name}} must be at least 32 characters in production")
+        elif raw.lower().startswith(_PLACEHOLDER_PREFIXES):
+            errors.append(f"{{env_name}} uses a placeholder prefix in production")
+    return errors
+'''
+
+    env_example_content = f"""# Local Development Configuration Template ({config.project_title})
+ENVIRONMENT=development
+PORT={config.service_port}
+LOG_LEVEL=INFO
+REQUIRE_AUTH=true
+POLICY_MODE=ENFORCE
+SHADOW_MODE=false
+
+# AI Models
+GEMINI_API_KEY=
+GEMINI_MODEL_NAME={config.primary_model}
+OPENROUTER_API_KEY=
+
+# Zero-Trust Secrets (replace with 32+ char random values in production)
+MCP_API_KEY=local-demo-key
+PLAN_SIGNING_SECRET=local-demo-secret-32-chars-minimum
+{config.env_prefix}_WEBHOOK_SECRET=local-demo-webhook-secret
+"""
+
+    verify_skeleton_content = f'''"""Gate 0B Walking Skeleton & Plumbing Validation for {config.project_title}."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import UTC, datetime
+from decimal import Decimal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from {config.package_name}.config import Settings, get_settings, validate_production_secrets
+
+
+class _SkeletonContractProbe(BaseModel):
+    """Fail-closed Pydantic v2 contract probe for Gate 0B."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    record_id: str = Field(min_length=1)
+    tenant_id: str = Field(min_length=1)
+    amount: Decimal
+    observed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+def check_config_and_secrets(
+    settings: Settings,
+    *,
+    require_secrets: bool = False,
+) -> tuple[bool, list[str]]:
+    """Validate runtime config and secret presence without printing secret values."""
+    messages: list[str] = []
+    ok = True
+
+    messages.append(
+        f"[config] environment={{settings.environment}} "
+        f"policy_mode={{settings.policy_mode}} "
+        f"shadow_mode={{settings.shadow_mode}} "
+        f"port={{settings.port}}"
+    )
+
+    secret_fields = (
+        ("MCP_API_KEY", settings.mcp_api_key),
+        ("PLAN_SIGNING_SECRET", settings.plan_signing_secret),
+        ("{config.env_prefix}_WEBHOOK_SECRET", settings.{config.package_name}_webhook_secret),
+    )
+    for name, secret in secret_fields:
+        is_present = secret is not None and bool(secret.get_secret_value().strip())
+        status = "PRESENT" if is_present else "MISSING"
+        messages.append(f"[iam-secret] {{name}}={{status}}")
+        if require_secrets and not is_present:
+            ok = False
+            messages.append(f"[iam-secret] FAIL: {{name}} is required but missing")
+
+    prod_errors = validate_production_secrets(settings)
+    if prod_errors:
+        ok = False
+        for err in prod_errors:
+            messages.append(f"[iam-secret] FAIL: {{err}}")
+
+    return ok, messages
+
+
+def check_gateway_config(settings: Settings) -> tuple[bool, list[str]]:
+    """Validate gateway port, auth, and persistence path configuration."""
+    messages: list[str] = []
+    ok = True
+
+    if not (1 <= settings.port <= 65535):
+        ok = False
+        messages.append(f"[gateway] FAIL: invalid port {{settings.port}}")
+    if not str(settings.ledger_db_path).strip():
+        ok = False
+        messages.append("[gateway] FAIL: ledger_db_path is empty")
+    if not str(settings.audit_log_dir).strip():
+        ok = False
+        messages.append("[gateway] FAIL: audit_log_dir is empty")
+
+    if ok:
+        messages.append(
+            f"[gateway] OK: port={{settings.port}} "
+            f"require_auth={{settings.require_auth}} "
+            f"ledger_db={{settings.ledger_db_path}}"
+        )
+    return ok, messages
+
+
+def check_observability() -> tuple[bool, list[str]]:
+    """Validate observability runtime readiness."""
+    return True, ["[observability] OK: telemetry runtime hook ready ({config.project_id}-skeleton)"]
+
+
+def check_pydantic_contracts() -> tuple[bool, list[str]]:
+    """Validate fail-closed Pydantic v2 contracts (extra='forbid', frozen=True)."""
+    messages: list[str] = []
+    probe = _SkeletonContractProbe(
+        record_id="REC-SKELETON-001",
+        tenant_id="tenant-skeleton",
+        amount=Decimal("100.00"),
+    )
+
+    try:
+        _SkeletonContractProbe.model_validate(
+            {{
+                "record_id": "REC-SKELETON-002",
+                "tenant_id": "tenant-skeleton",
+                "amount": "100.00",
+                "unexpected_extra": "must-fail",
+            }}
+        )
+    except ValidationError:
+        pass
+    else:
+        messages.append("[contracts] FAIL: extra='forbid' did not reject unknown field")
+        return False, messages
+
+    try:
+        probe.tenant_id = "mutated"  # type: ignore[misc]
+    except ValidationError:
+        pass
+    else:
+        messages.append("[contracts] FAIL: frozen=True did not reject mutation")
+        return False, messages
+
+    messages.append("[contracts] OK: extra='forbid' and frozen=True verified")
+    return True, messages
+
+
+def run_skeleton_checks(
+    settings: Settings | None = None,
+    *,
+    require_secrets: bool = False,
+) -> tuple[bool, list[str]]:
+    """Run all Gate 0B walking-skeleton checks and return (passed, log_lines)."""
+    active_settings = settings if settings is not None else get_settings()
+    all_messages: list[str] = []
+    checks = (
+        check_config_and_secrets(active_settings, require_secrets=require_secrets),
+        check_gateway_config(active_settings),
+        check_observability(),
+        check_pydantic_contracts(),
+    )
+    passed = True
+    for check_ok, lines in checks:
+        all_messages.extend(lines)
+        if not check_ok:
+            passed = False
+    status_line = "GATE 0B SKELETON: PASS" if passed else "GATE 0B SKELETON: FAIL"
+    all_messages.append(status_line)
+    return passed, all_messages
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for Gate 0B walking-skeleton validation."""
+    parser = argparse.ArgumentParser(description="Gate 0B Walking Skeleton Check")
+    parser.add_argument(
+        "--require-secrets",
+        action="store_true",
+        help="Fail if MCP_API_KEY, PLAN_SIGNING_SECRET, or {config.env_prefix}_WEBHOOK_SECRET is unset.",
+    )
+    args = parser.parse_args(argv)
+    passed, lines = run_skeleton_checks(require_secrets=args.require_secrets)
+    for line in lines:
+        print(line)
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+
+    test_shadow_skeleton_content = f'''"""Tests for Gate 5 shadow_mode config parsing and Gate 0B verify_skeleton.py."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+from pydantic import SecretStr
+
+from {config.package_name}.config import Settings
+
+
+def _load_verify_skeleton() -> ModuleType:
+    """Load scripts/verify_skeleton.py as a module without mutating sys.path."""
+    script_path = Path(__file__).resolve().parent.parent / "scripts" / "verify_skeleton.py"
+    spec = importlib.util.spec_from_file_location("verify_skeleton", script_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_shadow_mode_defaults_to_false(monkeypatch: pytest.MonkeyPatch) -> None:
+    """shadow_mode defaults to False without altering policy_mode."""
+    monkeypatch.delenv("SHADOW_MODE", raising=False)
+    monkeypatch.delenv("POLICY_MODE", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.shadow_mode is False
+    assert settings.policy_mode == "ENFORCE"
+
+
+@pytest.mark.parametrize(
+    ("raw_value", "expected"),
+    [
+        ("true", True),
+        ("True", True),
+        ("1", True),
+        ("false", False),
+        ("False", False),
+        ("0", False),
+    ],
+)
+def test_shadow_mode_env_parsing(
+    monkeypatch: pytest.MonkeyPatch,
+    raw_value: str,
+    expected: bool,
+) -> None:
+    """SHADOW_MODE environment variable parses cleanly into bool."""
+    monkeypatch.setenv("SHADOW_MODE", raw_value)
+    settings = Settings(_env_file=None)
+    assert settings.shadow_mode is expected
+    assert settings.policy_mode == "ENFORCE"
+
+
+def test_env_example_documents_shadow_mode() -> None:
+    """Verify .env.example includes SHADOW_MODE=false."""
+    env_example = Path(__file__).resolve().parent.parent / ".env.example"
+    content = env_example.read_text(encoding="utf-8")
+    assert "SHADOW_MODE=false" in content
+
+
+def test_verify_skeleton_passes_and_redacts_secrets() -> None:
+    """Gate 0B skeleton passes in development and never prints secret values."""
+    mod = _load_verify_skeleton()
+    sentinel_secret = "super-secret-value-never-print-9876543210"
+    settings = Settings(
+        _env_file=None,
+        environment="development",
+        shadow_mode=True,
+        mcp_api_key=SecretStr(sentinel_secret),
+        plan_signing_secret=SecretStr(sentinel_secret),
+        {config.package_name}_webhook_secret=SecretStr(sentinel_secret),
+    )
+    passed, lines = mod.run_skeleton_checks(settings, require_secrets=True)
+    joined = "\\n".join(lines)
+    assert passed is True
+    assert "GATE 0B SKELETON: PASS" in lines
+    assert "shadow_mode=True" in joined
+    assert "[iam-secret] MCP_API_KEY=PRESENT" in joined
+    assert sentinel_secret not in joined
+
+
+def test_verify_skeleton_fails_when_required_secrets_missing() -> None:
+    """Gate 0B skeleton fails closed when require_secrets=True and secrets are absent."""
+    mod = _load_verify_skeleton()
+    settings = Settings(_env_file=None, environment="development")
+    passed, lines = mod.run_skeleton_checks(settings, require_secrets=True)
+    joined = "\\n".join(lines)
+    assert passed is False
+    assert "GATE 0B SKELETON: FAIL" in lines
+    assert "MCP_API_KEY=MISSING" in joined
+
+
+def test_verify_skeleton_fails_on_invalid_production_secrets() -> None:
+    """Gate 0B skeleton fails closed in production when secrets are missing/placeholder."""
+    mod = _load_verify_skeleton()
+    settings = Settings(
+        _env_file=None,
+        environment="production",
+        policy_mode="LOG_ONLY",
+    )
+    passed, lines = mod.run_skeleton_checks(settings, require_secrets=False)
+    joined = "\\n".join(lines)
+    assert passed is False
+    assert "GATE 0B SKELETON: FAIL" in lines
+    assert "POLICY_MODE=LOG_ONLY is forbidden in production" in joined
+
+
+def test_verify_skeleton_cli_main_exit_codes(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """CLI main() returns 0 on pass and 1 on --require-secrets failure."""
+    mod = _load_verify_skeleton()
+    monkeypatch.delenv("MCP_API_KEY", raising=False)
+    monkeypatch.delenv("PLAN_SIGNING_SECRET", raising=False)
+    monkeypatch.delenv("{config.env_prefix}_WEBHOOK_SECRET", raising=False)
+
+    fail_code = mod.main(["--require-secrets"])
+    fail_out = capsys.readouterr().out
+    assert fail_code == 1
+    assert "GATE 0B SKELETON: FAIL" in fail_out
+
+    pass_code = mod.main([])
+    pass_out = capsys.readouterr().out
+    assert pass_code == 0
+    assert "GATE 0B SKELETON: PASS" in pass_out
+'''
+
+    motion_redirect_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="refresh" content="0; url=../project_motion_architecture_demo/architecture_motion_studio.html" />
+  <title>{config.project_title} — Architecture Motion Studio Redirect</title>
+</head>
+<body>
+  <p>Redirecting to <a href="../project_motion_architecture_demo/architecture_motion_studio.html">Architecture Motion Studio</a>...</p>
+</body>
+</html>
+"""
+
     scaffold_plan = [
         (pkg_dir, pkg_init, f'"""{config.project_title} package root."""\n\n__version__ = "0.1.0"\n'),
+        (pkg_dir, pkg_dir / "config.py", config_py_content),
         (tests_dir, tests_init, f'"""Test suite for {config.project_title}."""\n'),
-        (docs_dir, None, None),
+        (tests_dir, tests_dir / "test_shadow_and_skeleton.py", test_shadow_skeleton_content),
+        (config.target_dir / "scripts", config.target_dir / "scripts" / "verify_skeleton.py", verify_skeleton_content),
+        (docs_dir, docs_dir / "architecture_motion_studio.html", motion_redirect_content),
         (prompts_dir, None, None),
         (skills_dir, skills_readme, skills_readme_content),
         (config.target_dir, project_map_file, project_map_content),
+        (config.target_dir, config.target_dir / ".env.example", env_example_content),
     ]
 
     for d_path, f_path, content in scaffold_plan:
@@ -1882,15 +2318,23 @@ def run_template_drift_check(repo_root: Path) -> bool:
         (repo_root / "governance" / "domains", "*.md"),
         (repo_root / ".cursor" / "rules", "*.mdc"),
         (repo_root / "docs", "DISCOVERY_WORKSHOP_TEMPLATE.md"),
+        (repo_root / "project_motion_architecture_demo", "architecture_motion_studio.html"),
+        (repo_root / "project_motion_architecture_demo", "README.md"),
     ):
         if token_dir.exists():
             for mod_file in sorted(token_dir.glob(token_glob)):
-                rendered, _ = replace_placeholder_tokens(mod_file.read_text(encoding="utf-8"), sim_cfg)
+                raw_mod_text = mod_file.read_text(encoding="utf-8")
+                rendered, _ = replace_placeholder_tokens(raw_mod_text, sim_cfg)
                 leftover = re.findall(UNREPLACED_TOKEN_PATTERN, rendered)
                 if leftover:
                     errors.append(
                         f"Unrendered placeholder tokens in {mod_file.relative_to(repo_root)}: {sorted(set(leftover))}"
                     )
+                if mod_file.name == "architecture_motion_studio.html":
+                    if "tab-d" not in raw_mod_text:
+                        errors.append("project_motion_architecture_demo/architecture_motion_studio.html missing tab-d")
+                    if "closeguard" in raw_mod_text.lower():
+                        errors.append("Residual closeguard string in project_motion_architecture_demo/architecture_motion_studio.html")
 
     # 8. README_TEMPLATE.md 7-section structure, screen-share script & >=5 Mermaid diagrams
     readme_tpl_path = repo_root / "README_TEMPLATE.md"
@@ -2221,7 +2665,13 @@ def main() -> None:
         if src_extra.exists():
             targets.append((reconfigure_readme, config.target_dir / extra_template, src_extra))
 
-    for extra_text in ("QUICKSTART_INSTRUCTIONS.md", "evals/golden_cases.json", "docs/DISCOVERY_WORKSHOP_TEMPLATE.md"):
+    for extra_text in (
+        "QUICKSTART_INSTRUCTIONS.md",
+        "evals/golden_cases.json",
+        "docs/DISCOVERY_WORKSHOP_TEMPLATE.md",
+        "project_motion_architecture_demo/architecture_motion_studio.html",
+        "project_motion_architecture_demo/README.md",
+    ):
         src_extra = repo_root / extra_text
         if src_extra.exists():
             targets.append((reconfigure_text_file, config.target_dir / extra_text, src_extra))

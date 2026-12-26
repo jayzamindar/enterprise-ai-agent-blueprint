@@ -286,6 +286,11 @@ flowchart TD
 │   └── agent_registry.yaml        # Governed agent/MCP allowlist & ACTIVE|QUARANTINED kill-switch
 ├── skills/                        # Portable capability manifests (SKILL.md)
 ├── docs/                          # URD, PRD, TRD, Architecture, Deployment & Testing guides
+├── scripts/
+│   └── verify_skeleton.py         # Gate 0B walking-skeleton plumbing validator
+├── project_motion_architecture_demo/
+│   ├── architecture_motion_studio.html  # Offline 100vh HTML5/SVG Motion Studio (View 1 + View 2 Tab D)
+│   └── README.md                  # Zero-build Motion Studio launch & Tab D walkthrough
 ├── deploy/                        # CIS non-root Dockerfile, cloud manifests & {{PROJECT_ID}}-deploy.sh (--rollback)
 ├── .github/workflows/             # ci.yml & release-container.yml (40-char SHA-pinned, rollback_tag)
 ├── GEMINI.md                      # Master engineering & security handbook
@@ -357,6 +362,7 @@ flowchart TD
 > | `PLAN_SIGNING_SECRET` | `local-demo-secret-32-chars-minimum` | **32+ char** cryptographically random HMAC secret (fail-closed) |
 > | `PLAN_SIGNING_SECRET_PREVIOUS` | Optional (unset locally) | Optional **32+ char** previous HMAC secret during `>= 300s` dual-key rotation window |
 > | `{{ENV_PREFIX}}_WEBHOOK_SECRET` | `local-demo-webhook-secret` | **32+ char** cryptographically random webhook secret (fail-closed) |
+> | `SHADOW_MODE` | `false` (`true` for Gate 5 shadow cutover) | `false` in live cutover (`shadow_mode: bool = False` in `config.py`) |
 
 ```bash
 # 1. Create virtual environment and install in editable mode
@@ -368,8 +374,9 @@ pip install -e ".[dev]"
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 # Edit .env to set your real GEMINI_API_KEY, MCP_API_KEY, PLAN_SIGNING_SECRET, etc.
 
-# 3. Preflight secret & DB check, then run CLI or launch MCP server
+# 3. Preflight secret & Gate 0B skeleton check, then run CLI or launch MCP server
 {{PROJECT_ID}} check-env
+python scripts/verify_skeleton.py
 {{PROJECT_ID}} --help
 {{PROJECT_ID}} serve --transport sse --port 8080
 ```
@@ -381,8 +388,10 @@ For production containerization (CIS non-root `python:3.13-slim` + `HEALTHCHECK`
 <!-- STRICT STRUCTURE LOCK: Never delete or merge Section 5 (.env API Key Configuration Table) or Section 6 (Verification & Quality Gates) when customizing README.md. -->
 ## 6. Verification & Quality Gates
 
-Run the consolidated local verification gate before every commit or phase sign-off:
+Run the consolidated local verification gate (plus Gate 0B walking-skeleton check) before every commit or phase sign-off:
 
 ```bash
-ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90
+python scripts/verify_skeleton.py && ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/{{PACKAGE_NAME}} --cov-report=term:skip-covered --cov-fail-under=90
 ```
+
+> **Golden Path Delivery & Parallelism:** Scale from `Gate 0A` (`evals/golden_cases.json`) and `Gate 0B` (`scripts/verify_skeleton.py`) to `Gate 5` (`SHADOW_MODE=true` asynchronous shadow validation) before live cutover, isolating parallel workers in dedicated `git worktree` branches with exclusive write-file ownership. Explore the full 6-role assembly line and 3-scenario Shadow/FinOps simulator offline in [project_motion_architecture_demo/architecture_motion_studio.html](project_motion_architecture_demo/architecture_motion_studio.html) (`Tab D · Golden Path & Build Lifecycle`).
