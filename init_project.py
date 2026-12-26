@@ -2676,6 +2676,10 @@ def audit_generated_files(
     and zero residual legacy template identifiers.
     """
     findings: list[str] = []
+    active_mcp_uri_prefix = f"{config.mcp_prefix}://"
+    prohibited_tokens = tuple(
+        token for token in RESIDUAL_PROHIBITED_TOKENS if token != active_mcp_uri_prefix
+    )
 
     for file_name, content in files_to_check.items():
         lines = content.splitlines()
@@ -2689,7 +2693,7 @@ def audit_generated_files(
 
             # 2. Check for prohibited legacy template tokens (if new project ID)
             if config.project_id != "finops-sre-sentinel":
-                for token in RESIDUAL_PROHIBITED_TOKENS:
+                for token in prohibited_tokens:
                     if token in line:
                         snippet = line.strip()[:100]
                         findings.append(f"  [!] Residual template token '{token}' in {file_name}:{line_num} -> {snippet}")

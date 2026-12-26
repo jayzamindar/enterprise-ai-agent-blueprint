@@ -504,3 +504,53 @@ def test_fix_step_c_anti_skip_shadow_day1_and_137_loopholes(tmp_path: Path) -> N
     assert "67 GEM-LH + 70 EBP-LH" in studio_html
     assert "130/130" not in studio_html
 
+
+def test_sentinel_mcp_prefix_exempt_from_residual_audit(tmp_path: Path) -> None:
+    """Projects deriving mcp_prefix='sentinel' (e.g. sentinel-claim-guard) must pass residual audit cleanly."""
+    target = tmp_path / "sentinel-claim-guard"
+    res = _run_cli(
+        "--project-id",
+        "sentinel-claim-guard",
+        "--target-dir",
+        str(target),
+        "--scaffold-dirs",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "[PASS] Zero residual template strings found" in res.stdout
+    assert "Residual template token 'sentinel://'" not in res.stdout + res.stderr
+
+    # Projects with a different mcp_prefix must still catch accidental sentinel:// leaks
+    other_cfg = init_project.ProjectConfig(
+        project_id="alpha-claim-guard",
+        project_title="Alpha Claim Guard",
+        package_name="alpha_claim_guard",
+        cli_entrypoint="alpha-claim-guard",
+        mcp_prefix="alpha",
+        db_prefix="alpha",
+        env_prefix="ALPHA",
+        service_port=8080,
+        primary_model="gemini-3.8-flash-high",
+        webhook_secret="ALPHA_WEBHOOK_SECRET",
+        target_dir=tmp_path / "alpha-claim-guard",
+        dry_run=False,
+        force=False,
+        retrofit=False,
+        git_init=False,
+        scaffold_dirs=True,
+        domain_brief=False,
+        brief_file=None,
+        idea=None,
+        deploy_target="aws-free-tier",
+        deploy_target_label="AWS Free Tier (t3.micro / t4g.small)",
+        orchestrator="orchestrated",
+        orchestration_policy="orchestrated",
+        max_memory_mb=512,
+        memory_watch_mb=450,
+        max_output_tokens=4000,
+        cloud_deployment_guide="AWS_Deployment_Guide.md",
+    )
+    ok, msgs = init_project.audit_generated_files({"GEMINI.md": "MCP Prefix: sentinel://"}, other_cfg)
+    assert not ok
+    assert any("Residual template token 'sentinel://'" in m for m in msgs)
+
+
